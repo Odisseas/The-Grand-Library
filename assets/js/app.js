@@ -121,6 +121,18 @@ function scoreMatch(book, title, authors = []) {
   return score;
 }
 
+async function fetchJsonWithTimeout(url, timeoutMs = 9000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) throw new Error(`Request failed (${response.status})`);
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function fetchGoogleBooks(book) {
   const params = new URLSearchParams({
     q: `intitle:${book.title}${book.author ? ` inauthor:${book.author}` : ""}`,
@@ -128,10 +140,7 @@ async function fetchGoogleBooks(book) {
     printType: "books"
   });
 
-  const response = await fetch(`https://www.googleapis.com/books/v1/volumes?${params}`);
-  if (!response.ok) throw new Error("Google Books request failed");
-
-  const data = await response.json();
+  const data = await fetchJsonWithTimeout(`https://www.googleapis.com/books/v1/volumes?${params}`, 9000);
   const items = (data.items || [])
     .map(item => ({ item, info: item.volumeInfo || {} }))
     .map(entry => ({
@@ -177,10 +186,7 @@ async function fetchOpenLibrary(book) {
 
   if (book.author) params.set("author", book.author);
 
-  const response = await fetch(`https://openlibrary.org/search.json?${params}`);
-  if (!response.ok) throw new Error("Open Library search failed");
-
-  const data = await response.json();
+  const data = await fetchJsonWithTimeout(`https://openlibrary.org/search.json?${params}`, 9000);
   const docs = (data.docs || [])
     .map(doc => ({
       doc,
@@ -198,12 +204,9 @@ async function fetchOpenLibrary(book) {
   // is usually attached to the book's Work record, referenced by doc.key.
   if (doc.key && doc.key.startsWith("/works/")) {
     try {
-      const workResponse = await fetch(`https://openlibrary.org${doc.key}.json`);
-      if (workResponse.ok) {
-        const work = await workResponse.json();
-        description = cleanDescription(work.description) ||
-          cleanDescription(work.first_sentence);
-      }
+      const work = await fetchJsonWithTimeout(`https://openlibrary.org${doc.key}.json`, 5000);
+      description = cleanDescription(work.description) ||
+        cleanDescription(work.first_sentence);
     } catch {
       // Continue with any synopsis included in the search result.
     }
@@ -237,29 +240,20 @@ async function lookupBookMetadata(book, forceRefresh = false) {
     if (cached) return cached;
   }
 
-  let googleResult = null;
-  let openLibraryResult = null;
-
-  try {
-    googleResult = await fetchGoogleBooks(book);
-  } catch (error) {
-    console.warn("Google Books lookup failed:", error);
-  }
-
-  // A cover or publisher is not a substitute for a synopsis. Always try
-  // Open Library when Google Books has no description.
-  if (!googleResult || !googleResult.description) {
-    try {
-      openLibraryResult = await fetchOpenLibrary(book);
-    } catch (error) {
+  // Run both catalogue searches together so a slow Google Books response
+  // does not prevent Open Library from returning useful information.
+  const [googleResult, openLibraryResult] = await Promise.all([
+    fetchGoogleBooks(book).catch(error => {
+      console.warn("Google Books lookup failed:", error);
+      return null;
+    }),
+    fetchOpenLibrary(book).catch(error => {
       console.warn("Open Library lookup failed:", error);
-    }
-  }
+      return null;
+    })
+  ]);
 
   let result = googleResult || openLibraryResult;
-
-  // Keep the richer Google Books edition details and cover, but fill its
-  // missing synopsis from the Open Library Work record when possible.
   if (googleResult && !googleResult.description && openLibraryResult?.description) {
     result = {
       ...googleResult,
@@ -267,15 +261,12 @@ async function lookupBookMetadata(book, forceRefresh = false) {
       source: "Google Books + Open Library"
     };
   }
-
-  // If Google Books found nothing, use the Open Library record as the result.
-  if (!googleResult && openLibraryResult) {
-    result = openLibraryResult;
-  }
+  if (!googleResult && openLibraryResult) result = openLibraryResult;
 
   writeMetadataCache(book, result);
   return result;
 }
+
 function detailMeta(label,value) { return value?`<div class="detail-meta-item"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`:""; }
 function setDetailCover(url,title) { const image=$("detailCoverImage"),placeholder=$("detailCoverPlaceholder"); if(url){image.src=url;image.alt=`Cover of ${title}`;image.hidden=false;placeholder.hidden=true;image.onerror=()=>{image.hidden=true;placeholder.hidden=false;};}else{image.removeAttribute("src");image.hidden=true;placeholder.hidden=false;} }
 function renderPersonalDetails(book) {
