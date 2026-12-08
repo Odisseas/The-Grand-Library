@@ -353,18 +353,73 @@ async function lookupBookMetadata(book, forceRefresh = false, onUpdate = null) {
 
 function detailMeta(label,value) { return value?`<div class="detail-meta-item"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`:""; }
 function setDetailCover(url,title) { const image=$("detailCoverImage"),placeholder=$("detailCoverPlaceholder"); if(url){image.src=url;image.alt=`Cover of ${title}`;image.hidden=false;placeholder.hidden=true;image.onerror=()=>{image.hidden=true;placeholder.hidden=false;};}else{image.removeAttribute("src");image.hidden=true;placeholder.hidden=false;} }
+
 function renderPersonalDetails(book) {
-  const subgenres=(book.subgenres||[]).map(x=>renderChip(x,195,"soft","chip--subgenre"));
-  const themes=(book.themes||[]).map(x=>renderChip(x,278,"soft","chip--theme"));
-  const recordChips=[
-    book.genre?renderChip(book.genre,colorToHue((settings.genres||[]).find(x=>x.name===book.genre)?.color,215)):"",
-    book.readingStatus?renderChip(book.readingStatus,colorToHue(statusColors[book.readingStatus],215)):"",
-    book.ownershipStatus?renderChip(book.ownershipStatus,ownershipHue(book.ownershipStatus)):"",
-    book.purchasePriority?renderChip(book.purchasePriority,priorityHue(book.purchasePriority)):""
-  ].filter(Boolean).join("");
-  const tagChips=[...subgenres,...themes].join("");
-  $("detailPersonal").innerHTML=`<h3>Our library record</h3>${recordChips?`<div class="record-chips">${recordChips}</div>`:""}<div class="detail-meta-grid">${detailMeta("Our rating",book.rating?`${book.rating} / 5`:"")}${detailMeta("Our edition",book.pages?`${book.pages} pages`:"")}</div>${tagChips?`<div class="detail-tags">${tagChips}</div>`:""}${book.notes?`<div class="detail-notes"><span>Our notes</span><p>${escapeHtml(book.notes).replace(/\n/g,"<br>")}</p></div>`:""}`;
+  const chipGroup = (label, chips) => {
+    if (!chips) return "";
+
+    return `
+      <div class="detail-chip-group">
+        <span class="detail-chip-group__label">${escapeHtml(label)}</span>
+        <div class="detail-chip-group__chips">${chips}</div>
+      </div>
+    `;
+  };
+
+  const genreChip = book.genre
+    ? renderChip(book.genre, colorToHue((settings.genres || []).find(x => x.name === book.genre)?.color, 215))
+    : "";
+
+  const statusChip = book.readingStatus
+    ? renderChip(book.readingStatus, colorToHue(statusColors[book.readingStatus], 215))
+    : "";
+
+  const ownershipChip = book.ownershipStatus
+    ? renderChip(book.ownershipStatus, ownershipHue(book.ownershipStatus))
+    : "";
+
+  const priorityChip = book.purchasePriority
+    ? renderChip(book.purchasePriority, priorityHue(book.purchasePriority))
+    : "";
+
+  const subgenreChips = (book.subgenres || [])
+    .map(x => renderChip(x, 195, "soft", "chip--subgenre"))
+    .join("");
+
+  const themeChips = (book.themes || [])
+    .map(x => renderChip(x, 278, "soft", "chip--theme"))
+    .join("");
+
+  const recordGroups = [
+    chipGroup("Genre", genreChip),
+    chipGroup("Reading status", statusChip),
+    chipGroup("Ownership", ownershipChip),
+    chipGroup("Purchase priority", priorityChip),
+    chipGroup("Subgenres", subgenreChips),
+    chipGroup("Themes", themeChips)
+  ].join("");
+
+  $("detailPersonal").innerHTML = `
+    <h3>Our library record</h3>
+
+    <div class="detail-chip-groups">
+      ${recordGroups}
+    </div>
+
+    <div class="detail-meta-grid">
+      ${detailMeta("Our rating", book.rating ? `${book.rating} / 5` : "")}
+      ${detailMeta("Our edition", book.pages ? `${book.pages} pages` : "")}
+    </div>
+
+    ${book.notes ? `
+      <div class="detail-notes">
+        <span>Our notes</span>
+        <p>${escapeHtml(book.notes).replace(/\n/g, "<br>")}</p>
+      </div>
+    ` : ""}
+  `;
 }
+
 function renderOnlineDetails(book, metadata) {
   if (!metadata) {
     $("detailDescription").textContent="We couldn't find a matching online catalogue entry. Your library record is still available below.";
@@ -379,7 +434,17 @@ function renderOnlineDetails(book, metadata) {
   $("detailDescription").textContent=metadata.description||"No synopsis is available from this catalogue.";
   $("detailSource").textContent=`Online information from ${metadata.source}`;
   $("detailMetadata").innerHTML=[detailMeta("Publisher",metadata.publisher),detailMeta("Publication",metadata.publishedDate),detailMeta("Pages",metadata.pageCount),detailMeta("Language",metadata.language),detailMeta("ISBN",(metadata.identifiers||[]).join(" · "))].join("");
-  $("detailCategories").innerHTML=(metadata.categories||[]).slice(0,8).map(x=>renderChip(x,38,"soft","chip--catalogue")).join("");
+    const catalogueChips = (metadata.categories || [])
+    .slice(0, 8)
+    .map(x => renderChip(x, 38, "soft", "chip--catalogue"))
+    .join("");
+  
+  $("detailCategories").innerHTML = catalogueChips
+    ? `<div class="detail-chip-group">
+         <span class="detail-chip-group__label">Catalogue categories</span>
+         <div class="detail-chip-group__chips">${catalogueChips}</div>
+       </div>`
+    : "";
   if(metadata.infoLink){$("detailExternalLink").href=metadata.infoLink;$("detailExternalLink").hidden=false;}else{$("detailExternalLink").hidden=true;}
 }
 
