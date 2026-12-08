@@ -1,0 +1,98 @@
+{
+  "genres": [
+    {
+      "name": "Epic Fantasy",
+      "color": "#5944A6"
+    },
+    {
+      "name": "High Fantasy",
+      "color": "#6B5AA6"
+    },
+    {
+      "name": "Dark Fantasy",
+      "color": "#783B50"
+    },
+    {
+      "name": "Historical Fantasy",
+      "color": "#9A7046"
+    },
+    {
+      "name": "Gothic Fantasy",
+      "color": "#68465F"
+    },
+    {
+      "name": "Romantasy",
+      "color": "#A65B78"
+    },
+    {
+      "name": "Fantasy",
+      "color": "#65717B"
+    },
+    {
+      "name": "Historical Fiction",
+      "color": "#8A735B"
+    },
+    {
+      "name": "Science Fantasy",
+      "color": "#426A91"
+    },
+    {
+      "name": "Urban Fantasy",
+      "color": "#477A78"
+    }
+  ],
+  "subgenres": [
+    "Epic Fantasy",
+    "High Fantasy",
+    "Dark Fantasy",
+    "Historical Fantasy",
+    "Gothic Fantasy",
+    "Romantasy",
+    "Sword and Sorcery",
+    "Mythic Fantasy",
+    "Portal Fantasy",
+    "Urban Fantasy",
+    "Military Fantasy"
+  ],
+  "themes": [
+    "Politics",
+    "Royalty",
+    "Dynasties",
+    "Court Intrigue",
+    "War",
+    "Magic",
+    "Dragons",
+    "Prophecy",
+    "Religion",
+    "Mythology",
+    "Found Family",
+    "Romance",
+    "Betrayal",
+    "Revenge",
+    "Coming of Age",
+    "Good vs Evil",
+    "Survival",
+    "Adventure"
+  ],
+  "readingStatuses": [
+    "Not Started",
+    "Currently Reading",
+    "Completed",
+    "On Hold",
+    "DNF",
+    "Re-reading",
+    "Unknown / Verify"
+  ],
+  "ownershipStatuses": [
+    "Owned",
+    "Not Owned",
+    "Borrowed",
+    "Unknown / Verify"
+  ],
+  "priorities": [
+    "High",
+    "Medium",
+    "Low",
+    "Not Set"
+  ]
+}

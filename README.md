@@ -1,0 +1,38 @@
+# The Grand Library — online edition (preparation build)
+
+This converts the local PHP/JSON app into a static HTML/CSS/JavaScript app backed by Supabase. It keeps the existing visual design and book fields. PHP is no longer needed once deployed.
+
+## Architecture
+- **GitHub Pages:** serves the static front end (`index.html`, CSS and JS).
+- **Supabase Auth:** individual email/password sign-ins.
+- **Supabase Postgres:** shared books and library settings.
+- **Row Level Security:** database access is limited to user IDs explicitly entered in `library_members`.
+
+## Important security model
+The website URL is public, but the library is not. The browser only contains the Supabase project URL and publishable/anon key. RLS checks that the signed-in user is in `library_members`. Never put a `service_role` or secret key in this project or in GitHub.
+
+## Setup (when ready)
+1. Create a Supabase project.
+2. In Authentication settings, disable public sign-ups. Create the two email/password accounts yourself in the Supabase Dashboard (Authentication > Users).
+3. Run `supabase/schema.sql` in SQL Editor.
+4. Copy each user's UUID from Authentication > Users, then run this SQL with the real UUIDs:
+
+   ```sql
+   insert into public.library_members (user_id, display_name) values
+     ('FIRST-USER-UUID', 'You'),
+     ('SECOND-USER-UUID', 'Her');
+   ```
+
+5. Run `supabase/seed_initial_data.sql` once to import the current 31-book catalogue and settings.
+6. Copy `assets/js/config.example.js` to `assets/js/config.js`. Add the Supabase Project URL and the **publishable** key (or legacy anon key) from Project Settings > API.
+7. Push the contents of this folder to a GitHub repository. Enable GitHub Pages for the `main` branch / root folder.
+8. Open the published URL and sign in from both devices.
+
+## Current status
+This is a preparation build, not yet deployed or connected to a live Supabase project. It cannot sign in until `config.js` is filled in and the Supabase SQL setup is completed. No account credentials or keys are included.
+
+## Notes
+- The first version uses the existing JSON-shaped `library_settings` row to preserve the app's current genre/subgenre/theme options.
+- Book records are shared. Both authorised users can add, edit and delete.
+- Clicking a row currently opens its edit form; the richer online book-details modal (cover, description, publication metadata) is a separate next feature and can be added without changing this database structure.
+- Supabase Free currently includes 500 MB database storage and 50,000 monthly active users, but free projects pause after one week of inactivity. Check current plan details before relying on it long-term.
