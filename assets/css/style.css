@@ -51,7 +51,7 @@ tbody tr:hover{background:#f8f3e9}
 .book-author{margin-top:5px;color:#817b71;font-size:12px}
 /* One semantic chip system: hue carries identity; CSS owns all tonal values. */
 :root{--chip-text-lightness:42%;--chip-bg-mix:13%;--chip-border-mix:28%;--chip-chroma:.13}
-.chip{--chip-hue:38;--chip-color:oklch(var(--chip-text-lightness) var(--chip-chroma) var(--chip-hue));display:inline-flex;align-items:center;gap:7px;max-width:100%;border:1px solid color-mix(in oklch,var(--chip-color) var(--chip-border-mix),var(--paper-deep));border-radius:999px;padding:6px 10px;background:color-mix(in oklch,var(--chip-color) var(--chip-bg-mix),var(--card));color:var(--chip-color);font-size:11px;font-weight:650;line-height:1.2;white-space:nowrap}
+.chip{--chip-hue:38;--chip-color:oklch(var(--chip-text-lightness) var(--chip-chroma) var(--chip-hue));display:inline-flex;align-items:center;gap:7px;max-width:100%;border-radius:999px;padding:6px 10px;background:color-mix(in oklch,var(--chip-color) var(--chip-bg-mix),var(--card));color:var(--chip-color);font-size:11px;font-weight:650;line-height:1.2;white-space:nowrap}
 .chip__dot{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:currentColor;box-shadow:0 0 0 2px color-mix(in oklch,currentColor 13%,transparent)}
 .chip--strong{--chip-text-lightness:34%;--chip-bg-mix:21%;--chip-border-mix:42%}
 .chip--subgenre{--chip-hue:195}.chip--theme{--chip-hue:278}.chip--catalogue{--chip-hue:38;--chip-text-lightness:43%;--chip-chroma:.09}
