@@ -1,9 +1,12 @@
 let supabaseClient;
 let books = [];
 let settings = {};
+let visibleBooks = [];
+let activeDetailBookId = null;
 const $ = id => document.getElementById(id);
 const fields = ["title","author","series","bookNumber","genre","publicationYear","pages","readingStatus","ownershipStatus","purchasePriority","rating","notes"];
 const statusColors = {"Not Started":"#92999D","Currently Reading":"#426A91","Completed":"#426B53","On Hold":"#B18A43","DNF":"#783B50","Re-reading":"#8970A8","Unknown / Verify":"#65717B"};
+const metadataCachePrefix = "grandLibrary.metadata.v1.";
 
 function escapeHtml(value="") { return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c])); }
 function optionsFrom(items) { return (items || []).map(item => typeof item === "string" ? item : item.name); }
@@ -44,15 +47,77 @@ function populateFormOptions() {
 function render() {
   const query=$("searchInput").value.trim().toLowerCase(), status=$("statusFilter").value, genre=$("genreFilter").value;
   const filtered=books.filter(b=>{const hay=[b.title,b.author,b.series,...(b.themes||[]),...(b.subgenres||[])].join(" ").toLowerCase();return (!query||hay.includes(query))&&(!status||b.readingStatus===status)&&(!genre||b.genre===genre);}).sort((a,b)=>a.title.localeCompare(b.title));
+  visibleBooks=filtered;
   $("statTotal").textContent=books.length; $("statCompleted").textContent=books.filter(b=>b.readingStatus==="Completed").length;
   $("statReading").textContent=books.filter(b=>b.readingStatus==="Currently Reading").length; $("statWishlist").textContent=books.filter(b=>b.ownershipStatus==="Not Owned").length;
   $("resultCount").textContent=`${filtered.length} ${filtered.length===1?"book":"books"}`;
   $("emptyState").hidden=filtered.length!==0||books.length!==0;
   if(!filtered.length){$("bookRows").innerHTML=books.length?'<tr><td colspan="6" class="empty">No books match those filters.</td></tr>':"";return;}
-  $("bookRows").innerHTML=filtered.map(b=>{const g=(settings.genres||[]).find(x=>x.name===b.genre),gc=g?.color||"#65717B",sc=statusColors[b.readingStatus]||"#65717B";return `<tr data-row-id="${escapeHtml(b.id)}" class="book-row"><td><div class="book-title">${escapeHtml(b.title)}</div><div class="book-author">${escapeHtml(b.author||"Author not entered")}${b.series?" · "+escapeHtml(b.series):""}</div></td><td>${b.genre?`<span class="pill" style="background:${gc};color:#fff">${escapeHtml(b.genre)}</span>`:"—"}</td><td>${b.readingStatus?`<span class="pill" style="background:${sc};color:#fff">${escapeHtml(b.readingStatus)}</span>`:"—"}</td><td>${escapeHtml(b.ownershipStatus||"—")}</td><td>${escapeHtml(b.purchasePriority||"—")}</td><td><div class="row-actions"><button class="small-action" data-edit="${escapeHtml(b.id)}" type="button">Edit</button><button class="small-action" data-delete="${escapeHtml(b.id)}" type="button">Delete</button></div></td></tr>`;}).join("");
+  $("bookRows").innerHTML=filtered.map(b=>{const g=(settings.genres||[]).find(x=>x.name===b.genre),gc=g?.color||"#65717B",sc=statusColors[b.readingStatus]||"#65717B";return `<tr data-row-id="${escapeHtml(b.id)}" class="book-row" tabindex="0" aria-label="View details for ${escapeHtml(b.title)}"><td><div class="book-title">${escapeHtml(b.title)}</div><div class="book-author">${escapeHtml(b.author||"Author not entered")}${b.series?" · "+escapeHtml(b.series):""}</div></td><td>${b.genre?`<span class="pill" style="background:${gc};color:#fff">${escapeHtml(b.genre)}</span>`:"—"}</td><td>${b.readingStatus?`<span class="pill" style="background:${sc};color:#fff">${escapeHtml(b.readingStatus)}</span>`:"—"}</td><td>${escapeHtml(b.ownershipStatus||"—")}</td><td>${escapeHtml(b.purchasePriority||"—")}</td><td><div class="row-actions"><button class="small-action" data-edit="${escapeHtml(b.id)}" type="button">Edit</button><button class="small-action" data-delete="${escapeHtml(b.id)}" type="button">Delete</button></div></td></tr>`;}).join("");
 }
 function openDialog(book=null) { $("bookForm").reset(); $("bookId").value=book?.id||""; $("dialogTitle").textContent=book?"Edit book":"Add a book"; fields.forEach(id=>$(id).value=book?.[id]??""); setSelected("subgenres",book?.subgenres||[]);setSelected("themes",book?.themes||[]);$("bookDialog").showModal();$("title").focus(); }
-function closeDialog(){ $("bookDialog").close(); }
+function closeDialog(){ if($("bookDialog").open) $("bookDialog").close(); }
+function metadataKey(book) { return metadataCachePrefix+`${book.title||""}|${book.author||""}`.toLowerCase().replace(/\s+/g," ").trim(); }
+function readMetadataCache(book) { try { const raw=localStorage.getItem(metadataKey(book)); if(!raw)return null; const item=JSON.parse(raw); return Date.now()-item.savedAt<30*24*60*60*1000?item.data:null; } catch { return null; } }
+function writeMetadataCache(book,data) { try { localStorage.setItem(metadataKey(book),JSON.stringify({savedAt:Date.now(),data})); } catch {} }
+function normaliseTitle(value) { return String(value||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim(); }
+function cleanDescription(value) { const raw=typeof value==="string"?value:(value&&typeof value.value==="string"?value.value:Array.isArray(value)?value.join(" "):""); return raw.replace(/<[^>]*>/g," ").replace(/&nbsp;/gi," ").replace(/&amp;/gi,"&").replace(/&quot;/gi,'"').replace(/&#39;/gi,"'").replace(/\s+/g," ").trim(); }
+function scoreMatch(book,title,authors=[]) { const wanted=normaliseTitle(book.title), found=normaliseTitle(title); let score=found===wanted?10:found.includes(wanted)||wanted.includes(found)?5:0; const author=normaliseTitle(book.author); if(author&&authors.some(a=>normaliseTitle(a).includes(author)||author.includes(normaliseTitle(a))))score+=3; return score; }
+async function fetchGoogleBooks(book) {
+  const params=new URLSearchParams({q:`intitle:${book.title}${book.author?` inauthor:${book.author}`:""}`,maxResults:"8",printType:"books"});
+  const response=await fetch(`https://www.googleapis.com/books/v1/volumes?${params}`);
+  if(!response.ok) throw new Error("Google Books request failed");
+  const data=await response.json(); const items=data.items||[];
+  items.sort((a,b)=>scoreMatch(book,a.volumeInfo?.title,a.volumeInfo?.authors||[])-scoreMatch(book,b.volumeInfo?.title,b.volumeInfo?.authors||[]));
+  const best=items[items.length-1], info=best?.volumeInfo; if(!info||scoreMatch(book,info.title,info.authors||[])===0)return null;
+  const ids=(info.industryIdentifiers||[]).map(x=>`${x.type}: ${x.identifier}`);
+  return {source:"Google Books",title:info.title||"",subtitle:info.subtitle||"",authors:info.authors||[],description:cleanDescription(info.description),publisher:info.publisher||"",publishedDate:info.publishedDate||"",pageCount:info.pageCount||"",categories:info.categories||[],language:info.language||"",identifiers:ids,cover:(info.imageLinks?.thumbnail||info.imageLinks?.smallThumbnail||"").replace(/^http:/,"https:"),infoLink:info.infoLink||""};
+}
+async function fetchOpenLibrary(book) {
+  const params=new URLSearchParams({title:book.title,limit:"8"}); if(book.author)params.set("author",book.author);
+  const response=await fetch(`https://openlibrary.org/search.json?${params}`); if(!response.ok)throw new Error("Open Library request failed");
+  const data=await response.json(), docs=data.docs||[];
+  docs.sort((a,b)=>scoreMatch(book,a.title,a.author_name||[])-scoreMatch(book,b.title,b.author_name||[]));
+  const doc=docs[docs.length-1]; if(!doc||scoreMatch(book,doc.title,doc.author_name||[])===0)return null;
+  return {source:"Open Library",title:doc.title||"",authors:doc.author_name||[],description:cleanDescription(doc.first_sentence),publisher:(doc.publisher||[]).slice(0,3).join(", "),publishedDate:doc.first_publish_year?String(doc.first_publish_year):"",pageCount:doc.number_of_pages_median||"",categories:(doc.subject||[]).slice(0,8),language:(doc.language||[]).slice(0,3).join(", "),identifiers:(doc.isbn||[]).slice(0,3).map(x=>`ISBN: ${x}`),cover:doc.cover_i?`https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`:"",infoLink:doc.key?`https://openlibrary.org${doc.key}`:""};
+}
+async function lookupBookMetadata(book) {
+  const cached=readMetadataCache(book); if(cached)return cached;
+  let result=null;
+  try { result=await fetchGoogleBooks(book); } catch {}
+  if(!result||(!result.description&&!result.cover&&!result.publisher&&!result.publishedDate)) {
+    try { const fallback=await fetchOpenLibrary(book); if(fallback)result=fallback; } catch {}
+  }
+  writeMetadataCache(book,result); return result;
+}
+function detailMeta(label,value) { return value?`<div class="detail-meta-item"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`:""; }
+function setDetailCover(url,title) { const image=$("detailCoverImage"),placeholder=$("detailCoverPlaceholder"); if(url){image.src=url;image.alt=`Cover of ${title}`;image.hidden=false;placeholder.hidden=true;image.onerror=()=>{image.hidden=true;placeholder.hidden=false;};}else{image.removeAttribute("src");image.hidden=true;placeholder.hidden=false;} }
+function renderPersonalDetails(book) {
+  const chips=[...(book.subgenres||[]),...(book.themes||[])];
+  $("detailPersonal").innerHTML=`<h3>Our library record</h3><div class="detail-meta-grid">${detailMeta("Genre",book.genre)}${detailMeta("Reading status",book.readingStatus)}${detailMeta("Ownership",book.ownershipStatus)}${detailMeta("Purchase priority",book.purchasePriority)}${detailMeta("Our rating",book.rating?`${book.rating} / 5`:"")}${detailMeta("Our edition",book.pages?`${book.pages} pages`:"")}</div>${chips.length?`<div class="detail-tags">${chips.map(x=>`<span>${escapeHtml(x)}</span>`).join("")}</div>`:""}${book.notes?`<div class="detail-notes"><span>Our notes</span><p>${escapeHtml(book.notes).replace(/\n/g,"<br>")}</p></div>`:""}`;
+}
+async function openBookDetails(book) {
+  if(!book)return;
+  activeDetailBookId=book.id;
+  $("detailTitle").textContent=book.title; $("detailSubtitle").textContent=[book.author,book.series,book.bookNumber?`Book ${book.bookNumber}`:""].filter(Boolean).join(" · ");
+  $("detailDescription").textContent="Looking up book information…"; $("detailSource").textContent="Searching book catalogues";
+  $("detailMetadata").innerHTML=""; $("detailCategories").innerHTML=""; $("detailExternalLink").hidden=true; $("detailExternalLink").removeAttribute("href");
+  setDetailCover("",book.title); renderPersonalDetails(book); $("detailEditBtn").disabled=false;
+  const currentIndex=visibleBooks.findIndex(b=>b.id===book.id);
+  $("detailPrevBtn").disabled=currentIndex<=0; $("detailNextBtn").disabled=currentIndex<0||currentIndex>=visibleBooks.length-1;
+  $("detailsDialog").showModal();
+  const metadata=await lookupBookMetadata(book);
+  if(!$("detailsDialog").open||activeDetailBookId!==book.id)return;
+  if(!metadata){$("detailDescription").textContent="We couldn't find a matching online catalogue entry. Your library record is still available below.";$("detailSource").textContent="No online match found";return;}
+  setDetailCover(metadata.cover,book.title);
+  $("detailDescription").textContent=metadata.description||"No synopsis is available from this catalogue.";
+  $("detailSource").textContent=`Online information from ${metadata.source}`;
+  $("detailMetadata").innerHTML=[detailMeta("Publisher",metadata.publisher),detailMeta("Publication",metadata.publishedDate),detailMeta("Pages",metadata.pageCount),detailMeta("Language",metadata.language),detailMeta("ISBN",(metadata.identifiers||[]).join(" · "))].join("");
+  $("detailCategories").innerHTML=(metadata.categories||[]).slice(0,8).map(x=>`<span>${escapeHtml(x)}</span>`).join("");
+  if(metadata.infoLink){$("detailExternalLink").href=metadata.infoLink;$("detailExternalLink").hidden=false;}
+}
+function closeDetails(){ if($("detailsDialog").open)$("detailsDialog").close(); activeDetailBookId=null; }
+function moveDetail(direction) { const index=visibleBooks.findIndex(b=>b.id===activeDetailBookId), next=visibleBooks[index+direction]; if(next)openBookDetails(next); }
 async function saveBook(event) {
   event.preventDefault(); const book={}; fields.forEach(id=>book[id]=$(id).value.trim()); book.id=$("bookId").value||undefined; book.subgenres=selectedValues("subgenres");book.themes=selectedValues("themes");
   const {data,error}=await supabaseClient.from("books").upsert(book).select().single();
@@ -65,5 +130,9 @@ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!supaba
 $("signOutBtn").addEventListener("click",async()=>{const {error}=await supabaseClient.auth.signOut();if(error)toast(error.message);else showAuth("You have signed out.");});
 $("addBookBtn").addEventListener("click",()=>openDialog());$("emptyAddBtn").addEventListener("click",()=>openDialog());$("closeDialog").addEventListener("click",closeDialog);$("cancelDialog").addEventListener("click",closeDialog);
 $("bookForm").addEventListener("submit",saveBook);$("searchInput").addEventListener("input",render);$("statusFilter").addEventListener("change",render);$("genreFilter").addEventListener("change",render);$("exportBtn").addEventListener("click",exportJson);
-$("bookRows").addEventListener("click",e=>{const edit=e.target.closest("[data-edit]")?.dataset.edit,del=e.target.closest("[data-delete]")?.dataset.delete;if(edit){e.stopPropagation();openDialog(books.find(b=>b.id===edit));}else if(del){e.stopPropagation();deleteBook(del);}else{const row=e.target.closest("[data-row-id]");if(row){const book=books.find(b=>b.id===row.dataset.rowId);if(book)openDialog(book);}}});
+$("bookRows").addEventListener("click",e=>{const edit=e.target.closest("[data-edit]")?.dataset.edit,del=e.target.closest("[data-delete]")?.dataset.delete;if(edit){e.stopPropagation();openDialog(books.find(b=>b.id===edit));}else if(del){e.stopPropagation();deleteBook(del);}else{const row=e.target.closest("[data-row-id]");if(row){const book=books.find(b=>b.id===row.dataset.rowId);if(book)openBookDetails(book);}}});
+$("bookRows").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-row-id]")){e.preventDefault();const book=books.find(b=>b.id===e.target.dataset.rowId);if(book)openBookDetails(book);}});
+$("detailCloseBtn").addEventListener("click",closeDetails);$("detailEditBtn").addEventListener("click",()=>{const book=books.find(b=>b.id===activeDetailBookId);closeDetails();if(book)openDialog(book);});
+$("detailPrevBtn").addEventListener("click",()=>moveDetail(-1));$("detailNextBtn").addEventListener("click",()=>moveDetail(1));
+$("detailsDialog").addEventListener("click",e=>{if(e.target===$("detailsDialog"))closeDetails();});
 initialise();
