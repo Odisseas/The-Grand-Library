@@ -1,4 +1,3 @@
-
 let supabaseClient;
 let books = [];
 let settings = {};
@@ -70,17 +69,38 @@ function cleanDescription(value) {
     ? value
     : (value && typeof value.value === "string"
       ? value.value
-      : Array.isArray(value) ? value.join(" ") : "");
+      : Array.isArray(value) ? value.join("\n") : "");
 
   return raw
-    .replace(/<[^>]*>/g, " ")
+    // Convert common HTML paragraph breaks before removing any remaining tags.
+    .replace(/<\/(p|div|li|h[1-6])\s*>/gi, "\n\n")
+    .replace(/<br\s*\/?\s*>/gi, "\n")
+    .replace(/<[^>]*>/g, "")
+    // Markdown images and links: retain their readable labels, not the URLs.
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\[([^\]]+)\]\((?:[^()]|\([^()]*\))*\)/g, "$1")
+    .replace(/^\s{0,3}#{1,6}\s*/gm, "")
+    .replace(/^\s*>\s?/gm, "")
+    .replace(/^\s*[-*_]{3,}\s*$/gm, "")
+    .replace(/^\s*[-+*]\s+/gm, "• ")
+    .replace(/^\s*\d+[.)]\s+/gm, "• ")
+    .replace(/```[\s\S]*?```/g, match => match.replace(/```/g, ""))
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\*\*(.*?)\*\*/gs, "$1")
+    .replace(/__(.*?)__/gs, "$1")
+    .replace(/\*(.*?)\*/gs, "$1")
+    .replace(/_(.*?)_/gs, "$1")
+    .replace(/~~(.*?)~~/gs, "$1")
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
     .replace(/&quot;/gi, '"')
     .replace(/&#39;|&#x27;/gi, "'")
     .replace(/&lt;/gi, "<")
     .replace(/&gt;/gi, ">")
-    .replace(/\s+/g, " ")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n[ \t]+/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/[ \t]{2,}/g, " ")
     .trim();
 }
 
@@ -209,9 +229,13 @@ async function fetchOpenLibrary(book) {
   };
 }
 
-async function lookupBookMetadata(book) {
-  const cached = readMetadataCache(book);
-  if (cached) return cached;
+async function lookupBookMetadata(book, forceRefresh = false) {
+  if (forceRefresh) {
+    try { localStorage.removeItem(metadataKey(book)); } catch {}
+  } else {
+    const cached = readMetadataCache(book);
+    if (cached) return cached;
+  }
 
   let googleResult = null;
   let openLibraryResult = null;
@@ -258,6 +282,24 @@ function renderPersonalDetails(book) {
   const chips=[...(book.subgenres||[]),...(book.themes||[])];
   $("detailPersonal").innerHTML=`<h3>Our library record</h3><div class="detail-meta-grid">${detailMeta("Genre",book.genre)}${detailMeta("Reading status",book.readingStatus)}${detailMeta("Ownership",book.ownershipStatus)}${detailMeta("Purchase priority",book.purchasePriority)}${detailMeta("Our rating",book.rating?`${book.rating} / 5`:"")}${detailMeta("Our edition",book.pages?`${book.pages} pages`:"")}</div>${chips.length?`<div class="detail-tags">${chips.map(x=>`<span>${escapeHtml(x)}</span>`).join("")}</div>`:""}${book.notes?`<div class="detail-notes"><span>Our notes</span><p>${escapeHtml(book.notes).replace(/\n/g,"<br>")}</p></div>`:""}`;
 }
+function renderOnlineDetails(book, metadata) {
+  if (!metadata) {
+    $("detailDescription").textContent="We couldn't find a matching online catalogue entry. Your library record is still available below.";
+    $("detailSource").textContent="No online match found";
+    setDetailCover("", book.title);
+    $("detailMetadata").innerHTML="";
+    $("detailCategories").innerHTML="";
+    $("detailExternalLink").hidden=true;
+    return;
+  }
+  setDetailCover(metadata.cover,book.title);
+  $("detailDescription").textContent=metadata.description||"No synopsis is available from this catalogue.";
+  $("detailSource").textContent=`Online information from ${metadata.source}`;
+  $("detailMetadata").innerHTML=[detailMeta("Publisher",metadata.publisher),detailMeta("Publication",metadata.publishedDate),detailMeta("Pages",metadata.pageCount),detailMeta("Language",metadata.language),detailMeta("ISBN",(metadata.identifiers||[]).join(" · "))].join("");
+  $("detailCategories").innerHTML=(metadata.categories||[]).slice(0,8).map(x=>`<span>${escapeHtml(x)}</span>`).join("");
+  if(metadata.infoLink){$("detailExternalLink").href=metadata.infoLink;$("detailExternalLink").hidden=false;}else{$("detailExternalLink").hidden=true;}
+}
+
 async function openBookDetails(book) {
   if(!book)return;
   activeDetailBookId=book.id;
@@ -267,16 +309,36 @@ async function openBookDetails(book) {
   setDetailCover("",book.title); renderPersonalDetails(book); $("detailEditBtn").disabled=false;
   const currentIndex=visibleBooks.findIndex(b=>b.id===book.id);
   $("detailPrevBtn").disabled=currentIndex<=0; $("detailNextBtn").disabled=currentIndex<0||currentIndex>=visibleBooks.length-1;
+  $("detailRefreshBtn").disabled=false; $("detailRefreshBtn").textContent="↻ Refresh info";
   $("detailsDialog").showModal();
   const metadata=await lookupBookMetadata(book);
   if(!$("detailsDialog").open||activeDetailBookId!==book.id)return;
-  if(!metadata){$("detailDescription").textContent="We couldn't find a matching online catalogue entry. Your library record is still available below.";$("detailSource").textContent="No online match found";return;}
-  setDetailCover(metadata.cover,book.title);
-  $("detailDescription").textContent=metadata.description||"No synopsis is available from this catalogue.";
-  $("detailSource").textContent=`Online information from ${metadata.source}`;
-  $("detailMetadata").innerHTML=[detailMeta("Publisher",metadata.publisher),detailMeta("Publication",metadata.publishedDate),detailMeta("Pages",metadata.pageCount),detailMeta("Language",metadata.language),detailMeta("ISBN",(metadata.identifiers||[]).join(" · "))].join("");
-  $("detailCategories").innerHTML=(metadata.categories||[]).slice(0,8).map(x=>`<span>${escapeHtml(x)}</span>`).join("");
-  if(metadata.infoLink){$("detailExternalLink").href=metadata.infoLink;$("detailExternalLink").hidden=false;}
+  renderOnlineDetails(book,metadata);
+}
+
+async function refreshBookDetails() {
+  const book=books.find(b=>b.id===activeDetailBookId);
+  if(!book)return;
+  const button=$("detailRefreshBtn");
+  button.disabled=true; button.textContent="Refreshing…";
+  $("detailSource").textContent="Fetching fresh information from book catalogues";
+  $("detailDescription").textContent="Refreshing book information…";
+  try {
+    const metadata=await lookupBookMetadata(book,true);
+    if($("detailsDialog").open&&activeDetailBookId===book.id) {
+      renderOnlineDetails(book,metadata);
+      toast("Book information refreshed.");
+    }
+  } catch(error) {
+    if($("detailsDialog").open&&activeDetailBookId===book.id) {
+      $("detailSource").textContent="Refresh failed";
+      $("detailDescription").textContent="We couldn't refresh the online information. Please try again.";
+    }
+    console.warn("Book metadata refresh failed:",error);
+    toast("Could not refresh book information.");
+  } finally {
+    button.disabled=false; button.textContent="↻ Refresh info";
+  }
 }
 function closeDetails(){ if($("detailsDialog").open)$("detailsDialog").close(); activeDetailBookId=null; }
 function moveDetail(direction) { const index=visibleBooks.findIndex(b=>b.id===activeDetailBookId), next=visibleBooks[index+direction]; if(next)openBookDetails(next); }
@@ -295,6 +357,6 @@ $("bookForm").addEventListener("submit",saveBook);$("searchInput").addEventListe
 $("bookRows").addEventListener("click",e=>{const edit=e.target.closest("[data-edit]")?.dataset.edit,del=e.target.closest("[data-delete]")?.dataset.delete;if(edit){e.stopPropagation();openDialog(books.find(b=>b.id===edit));}else if(del){e.stopPropagation();deleteBook(del);}else{const row=e.target.closest("[data-row-id]");if(row){const book=books.find(b=>b.id===row.dataset.rowId);if(book)openBookDetails(book);}}});
 $("bookRows").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-row-id]")){e.preventDefault();const book=books.find(b=>b.id===e.target.dataset.rowId);if(book)openBookDetails(book);}});
 $("detailCloseBtn").addEventListener("click",closeDetails);$("detailEditBtn").addEventListener("click",()=>{const book=books.find(b=>b.id===activeDetailBookId);closeDetails();if(book)openDialog(book);});
-$("detailPrevBtn").addEventListener("click",()=>moveDetail(-1));$("detailNextBtn").addEventListener("click",()=>moveDetail(1));
+$("detailPrevBtn").addEventListener("click",()=>moveDetail(-1));$("detailNextBtn").addEventListener("click",()=>moveDetail(1));$("detailRefreshBtn").addEventListener("click",refreshBookDetails);
 $("detailsDialog").addEventListener("click",e=>{if(e.target===$("detailsDialog"))closeDetails();});
 initialise();
