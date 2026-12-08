@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#292b35"><title>The Grand Library</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">✦</span><span><strong>The Grand Library</strong><small>ROYAL ARCHIVE</small></span></a>
+    <div class="top-actions" id="topActions" hidden>
+      <span id="signedInAs" class="signed-in-as"></span>
+      <button class="button button-quiet" id="exportBtn" type="button">Export JSON</button>
+      <button class="button button-quiet" id="signOutBtn" type="button">Sign out</button>
+      <button class="button button-primary" id="addBookBtn" type="button">＋ Add book</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="auth-panel" id="authPanel">
+      <p class="eyebrow">A PRIVATE COLLECTION</p><h1>Welcome to <em>the library.</em></h1>
+      <p class="intro">Sign in to open your shared collection.</p>
+      <form id="loginForm" class="login-form">
+        <label class="field">Email address<input id="loginEmail" type="email" autocomplete="username" required></label>
+        <label class="field">Password<input id="loginPassword" type="password" autocomplete="current-password" required></label>
+        <button class="button button-primary" type="submit">Sign in</button>
+        <p id="authMessage" class="auth-message" role="status"></p>
+      </form>
+    </section>
+
+    <div id="libraryApp" hidden>
+      <section class="welcome"><div><p class="eyebrow">A PRIVATE COLLECTION</p><h1>Your library, <em>beautifully</em> catalogued.</h1><p class="intro">A home for stories, worlds and the books still waiting to be discovered.</p></div><div class="ornament" aria-hidden="true">❦</div></section>
+      <section class="stats" aria-label="Library statistics">
+        <article class="stat-card"><span>Total books</span><strong id="statTotal">0</strong></article>
+        <article class="stat-card"><span>Completed</span><strong id="statCompleted">0</strong></article>
+        <article class="stat-card"><span>Currently reading</span><strong id="statReading">0</strong></article>
+        <article class="stat-card"><span>Wishlist</span><strong id="statWishlist">0</strong></article>
+      </section>
+      <section class="library-panel">
+        <div class="panel-heading"><div><p class="eyebrow">THE COLLECTION</p><h2>Library catalogue</h2></div><span class="book-count" id="resultCount">0 books</span></div>
+        <div class="toolbar"><label class="search-wrap"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Search title, author or series…" autocomplete="off"></label><select id="statusFilter" aria-label="Filter by reading status"><option value="">All reading statuses</option></select><select id="genreFilter" aria-label="Filter by genre"><option value="">All genres</option></select></div>
+        <div class="table-wrap"><table><thead><tr><th>Book</th><th>Genre</th><th>Reading status</th><th>Ownership</th><th>Priority</th><th></th></tr></thead><tbody id="bookRows"><tr><td colspan="6" class="empty">Loading your library…</td></tr></tbody></table></div>
+        <div class="empty-state" id="emptyState" hidden><div class="empty-icon">✧</div><h3>Your shelves are waiting</h3><p>Add the first book to begin building the collection.</p><button class="button button-primary" id="emptyAddBtn" type="button">Add your first book</button></div>
+      </section>
+      <footer><span>✦ THE GRAND LIBRARY</span><span>Every story has a place.</span></footer>
+    </div>
+  </main>
+
+  <dialog id="bookDialog" class="book-dialog"><form id="bookForm" method="dialog">
+    <div class="dialog-heading"><div><p class="eyebrow">LIBRARY RECORD</p><h2 id="dialogTitle">Add a book</h2></div><button class="icon-button" type="button" id="closeDialog" aria-label="Close">×</button></div>
+    <input type="hidden" id="bookId">
+    <div class="form-grid">
+      <label class="field field-wide">Book title *<input id="title" required maxlength="300" placeholder="The name of the book"></label>
+      <label class="field">Author<input id="author" maxlength="300" placeholder="Author name"></label><label class="field">Series / Universe<input id="series" maxlength="300" placeholder="Series or universe"></label>
+      <label class="field">Book number<input id="bookNumber" maxlength="50" placeholder="e.g. 1, 2.5"></label><label class="field">Genre<select id="genre"></select></label>
+      <label class="field">Subgenres<select id="subgenres" multiple size="5"></select><small>Use Ctrl (Windows) to select multiple options.</small></label><label class="field">Themes<select id="themes" multiple size="7"></select><small>Use Ctrl (Windows) to select multiple options.</small></label>
+      <label class="field">Publication year<input id="publicationYear" inputmode="numeric" maxlength="10"></label><label class="field">Pages<input id="pages" inputmode="numeric" maxlength="10"></label>
+      <label class="field">Reading status<select id="readingStatus"></select></label><label class="field">Ownership status<select id="ownershipStatus"></select></label><label class="field">Purchase priority<select id="purchasePriority"></select></label><label class="field">Rating (out of 5)<input id="rating" inputmode="decimal"></label>
+      <label class="field field-wide">Notes<textarea id="notes" rows="3" placeholder="Edition details, impressions, gift ideas…"></textarea></label>
+    </div>
+    <div class="dialog-actions"><button class="button button-quiet" type="button" id="cancelDialog">Cancel</button><button class="button button-primary" type="submit" id="saveBookBtn">Save book</button></div>
+  </form></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/config.js"></script><script src="assets/js/app.js"></script>
+</body></html>
