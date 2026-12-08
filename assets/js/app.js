@@ -1,3 +1,4 @@
+
 let supabaseClient;
 let books = [];
 let settings = {};
@@ -6,7 +7,7 @@ let activeDetailBookId = null;
 const $ = id => document.getElementById(id);
 const fields = ["title","author","series","bookNumber","genre","publicationYear","pages","readingStatus","ownershipStatus","purchasePriority","rating","notes"];
 const statusColors = {"Not Started":"#92999D","Currently Reading":"#426A91","Completed":"#426B53","On Hold":"#B18A43","DNF":"#783B50","Re-reading":"#8970A8","Unknown / Verify":"#65717B"};
-const metadataCachePrefix = "grandLibrary.metadata.v1.";
+const metadataCachePrefix = "grandLibrary.metadata.v2.";
 
 function escapeHtml(value="") { return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c])); }
 function optionsFrom(items) { return (items || []).map(item => typeof item === "string" ? item : item.name); }
@@ -60,35 +61,196 @@ function closeDialog(){ if($("bookDialog").open) $("bookDialog").close(); }
 function metadataKey(book) { return metadataCachePrefix+`${book.title||""}|${book.author||""}`.toLowerCase().replace(/\s+/g," ").trim(); }
 function readMetadataCache(book) { try { const raw=localStorage.getItem(metadataKey(book)); if(!raw)return null; const item=JSON.parse(raw); return Date.now()-item.savedAt<30*24*60*60*1000?item.data:null; } catch { return null; } }
 function writeMetadataCache(book,data) { try { localStorage.setItem(metadataKey(book),JSON.stringify({savedAt:Date.now(),data})); } catch {} }
-function normaliseTitle(value) { return String(value||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim(); }
-function cleanDescription(value) { const raw=typeof value==="string"?value:(value&&typeof value.value==="string"?value.value:Array.isArray(value)?value.join(" "):""); return raw.replace(/<[^>]*>/g," ").replace(/&nbsp;/gi," ").replace(/&amp;/gi,"&").replace(/&quot;/gi,'"').replace(/&#39;/gi,"'").replace(/\s+/g," ").trim(); }
-function scoreMatch(book,title,authors=[]) { const wanted=normaliseTitle(book.title), found=normaliseTitle(title); let score=found===wanted?10:found.includes(wanted)||wanted.includes(found)?5:0; const author=normaliseTitle(book.author); if(author&&authors.some(a=>normaliseTitle(a).includes(author)||author.includes(normaliseTitle(a))))score+=3; return score; }
-async function fetchGoogleBooks(book) {
-  const params=new URLSearchParams({q:`intitle:${book.title}${book.author?` inauthor:${book.author}`:""}`,maxResults:"8",printType:"books"});
-  const response=await fetch(`https://www.googleapis.com/books/v1/volumes?${params}`);
-  if(!response.ok) throw new Error("Google Books request failed");
-  const data=await response.json(); const items=data.items||[];
-  items.sort((a,b)=>scoreMatch(book,a.volumeInfo?.title,a.volumeInfo?.authors||[])-scoreMatch(book,b.volumeInfo?.title,b.volumeInfo?.authors||[]));
-  const best=items[items.length-1], info=best?.volumeInfo; if(!info||scoreMatch(book,info.title,info.authors||[])===0)return null;
-  const ids=(info.industryIdentifiers||[]).map(x=>`${x.type}: ${x.identifier}`);
-  return {source:"Google Books",title:info.title||"",subtitle:info.subtitle||"",authors:info.authors||[],description:cleanDescription(info.description),publisher:info.publisher||"",publishedDate:info.publishedDate||"",pageCount:info.pageCount||"",categories:info.categories||[],language:info.language||"",identifiers:ids,cover:(info.imageLinks?.thumbnail||info.imageLinks?.smallThumbnail||"").replace(/^http:/,"https:"),infoLink:info.infoLink||""};
+function normaliseTitle(value) {
+  return String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
-async function fetchOpenLibrary(book) {
-  const params=new URLSearchParams({title:book.title,limit:"8"}); if(book.author)params.set("author",book.author);
-  const response=await fetch(`https://openlibrary.org/search.json?${params}`); if(!response.ok)throw new Error("Open Library request failed");
-  const data=await response.json(), docs=data.docs||[];
-  docs.sort((a,b)=>scoreMatch(book,a.title,a.author_name||[])-scoreMatch(book,b.title,b.author_name||[]));
-  const doc=docs[docs.length-1]; if(!doc||scoreMatch(book,doc.title,doc.author_name||[])===0)return null;
-  return {source:"Open Library",title:doc.title||"",authors:doc.author_name||[],description:cleanDescription(doc.first_sentence),publisher:(doc.publisher||[]).slice(0,3).join(", "),publishedDate:doc.first_publish_year?String(doc.first_publish_year):"",pageCount:doc.number_of_pages_median||"",categories:(doc.subject||[]).slice(0,8),language:(doc.language||[]).slice(0,3).join(", "),identifiers:(doc.isbn||[]).slice(0,3).map(x=>`ISBN: ${x}`),cover:doc.cover_i?`https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`:"",infoLink:doc.key?`https://openlibrary.org${doc.key}`:""};
+
+function cleanDescription(value) {
+  const raw = typeof value === "string"
+    ? value
+    : (value && typeof value.value === "string"
+      ? value.value
+      : Array.isArray(value) ? value.join(" ") : "");
+
+  return raw
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&#x27;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/\s+/g, " ")
+    .trim();
 }
-async function lookupBookMetadata(book) {
-  const cached=readMetadataCache(book); if(cached)return cached;
-  let result=null;
-  try { result=await fetchGoogleBooks(book); } catch {}
-  if(!result||(!result.description&&!result.cover&&!result.publisher&&!result.publishedDate)) {
-    try { const fallback=await fetchOpenLibrary(book); if(fallback)result=fallback; } catch {}
+
+function scoreMatch(book, title, authors = []) {
+  const wanted = normaliseTitle(book.title);
+  const found = normaliseTitle(title);
+
+  let score = found === wanted ? 10 : (found.includes(wanted) || wanted.includes(found) ? 5 : 0);
+
+  const author = normaliseTitle(book.author);
+  if (author && authors.some(a => {
+    const candidate = normaliseTitle(a);
+    return candidate && (candidate.includes(author) || author.includes(candidate));
+  })) {
+    score += 3;
   }
-  writeMetadataCache(book,result); return result;
+
+  return score;
+}
+
+async function fetchGoogleBooks(book) {
+  const params = new URLSearchParams({
+    q: `intitle:${book.title}${book.author ? ` inauthor:${book.author}` : ""}`,
+    maxResults: "20",
+    printType: "books"
+  });
+
+  const response = await fetch(`https://www.googleapis.com/books/v1/volumes?${params}`);
+  if (!response.ok) throw new Error("Google Books request failed");
+
+  const data = await response.json();
+  const items = (data.items || [])
+    .map(item => ({ item, info: item.volumeInfo || {} }))
+    .map(entry => ({
+      ...entry,
+      score: scoreMatch(book, entry.info.title, entry.info.authors || [])
+    }))
+    .filter(entry => entry.score > 0);
+
+  if (!items.length) return null;
+
+  // Prefer the strongest title/author match. Among equally good matches,
+  // prefer an edition that actually includes a description.
+  items.sort((a, b) =>
+    b.score - a.score ||
+    Number(Boolean(cleanDescription(b.info.description))) - Number(Boolean(cleanDescription(a.info.description)))
+  );
+
+  const info = items[0].info;
+  const ids = (info.industryIdentifiers || []).map(x => `${x.type}: ${x.identifier}`);
+
+  return {
+    source: "Google Books",
+    title: info.title || "",
+    subtitle: info.subtitle || "",
+    authors: info.authors || [],
+    description: cleanDescription(info.description),
+    publisher: info.publisher || "",
+    publishedDate: info.publishedDate || "",
+    pageCount: info.pageCount || "",
+    categories: info.categories || [],
+    language: info.language || "",
+    identifiers: ids,
+    cover: (info.imageLinks?.thumbnail || info.imageLinks?.smallThumbnail || "").replace(/^http:/, "https:"),
+    infoLink: info.infoLink || ""
+  };
+}
+
+async function fetchOpenLibrary(book) {
+  const params = new URLSearchParams({
+    title: book.title,
+    limit: "20"
+  });
+
+  if (book.author) params.set("author", book.author);
+
+  const response = await fetch(`https://openlibrary.org/search.json?${params}`);
+  if (!response.ok) throw new Error("Open Library search failed");
+
+  const data = await response.json();
+  const docs = (data.docs || [])
+    .map(doc => ({
+      doc,
+      score: scoreMatch(book, doc.title, doc.author_name || [])
+    }))
+    .filter(entry => entry.score > 0)
+    .sort((a, b) => b.score - a.score);
+
+  if (!docs.length) return null;
+
+  const doc = docs[0].doc;
+  let description = "";
+
+  // Search results are mainly bibliographic records. The actual synopsis
+  // is usually attached to the book's Work record, referenced by doc.key.
+  if (doc.key && doc.key.startsWith("/works/")) {
+    try {
+      const workResponse = await fetch(`https://openlibrary.org${doc.key}.json`);
+      if (workResponse.ok) {
+        const work = await workResponse.json();
+        description = cleanDescription(work.description) ||
+          cleanDescription(work.first_sentence);
+      }
+    } catch {
+      // Continue with any synopsis included in the search result.
+    }
+  }
+
+  if (!description) {
+    description = cleanDescription(doc.first_sentence);
+  }
+
+  return {
+    source: "Open Library",
+    title: doc.title || "",
+    authors: doc.author_name || [],
+    description,
+    publisher: (doc.publisher || []).slice(0, 3).join(", "),
+    publishedDate: doc.first_publish_year ? String(doc.first_publish_year) : "",
+    pageCount: doc.number_of_pages_median || "",
+    categories: (doc.subject || []).slice(0, 8),
+    language: (doc.language || []).slice(0, 3).join(", "),
+    identifiers: (doc.isbn || []).slice(0, 3).map(x => `ISBN: ${x}`),
+    cover: doc.cover_i ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg` : "",
+    infoLink: doc.key ? `https://openlibrary.org${doc.key}` : ""
+  };
+}
+
+async function lookupBookMetadata(book) {
+  const cached = readMetadataCache(book);
+  if (cached) return cached;
+
+  let googleResult = null;
+  let openLibraryResult = null;
+
+  try {
+    googleResult = await fetchGoogleBooks(book);
+  } catch (error) {
+    console.warn("Google Books lookup failed:", error);
+  }
+
+  // A cover or publisher is not a substitute for a synopsis. Always try
+  // Open Library when Google Books has no description.
+  if (!googleResult || !googleResult.description) {
+    try {
+      openLibraryResult = await fetchOpenLibrary(book);
+    } catch (error) {
+      console.warn("Open Library lookup failed:", error);
+    }
+  }
+
+  let result = googleResult || openLibraryResult;
+
+  // Keep the richer Google Books edition details and cover, but fill its
+  // missing synopsis from the Open Library Work record when possible.
+  if (googleResult && !googleResult.description && openLibraryResult?.description) {
+    result = {
+      ...googleResult,
+      description: openLibraryResult.description,
+      source: "Google Books + Open Library"
+    };
+  }
+
+  // If Google Books found nothing, use the Open Library record as the result.
+  if (!googleResult && openLibraryResult) {
+    result = openLibraryResult;
+  }
+
+  writeMetadataCache(book, result);
+  return result;
 }
 function detailMeta(label,value) { return value?`<div class="detail-meta-item"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`:""; }
 function setDetailCover(url,title) { const image=$("detailCoverImage"),placeholder=$("detailCoverPlaceholder"); if(url){image.src=url;image.alt=`Cover of ${title}`;image.hidden=false;placeholder.hidden=true;image.onerror=()=>{image.hidden=true;placeholder.hidden=false;};}else{image.removeAttribute("src");image.hidden=true;placeholder.hidden=false;} }
