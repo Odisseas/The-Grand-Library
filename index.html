@@ -3,11 +3,13 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#292b35"><title>The Grand Library</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/images/grand-library-favicon.png">
+  <link rel="apple-touch-icon" href="assets/images/grand-library-crest.png">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#"><span class="brand-mark">✦</span><span><strong>The Grand Library</strong><small>ROYAL ARCHIVE</small></span></a>
+    <a class="brand" href="#"><img class="brand-crest" src="assets/images/grand-library-crest.png" alt=""><span><strong>The Grand Library</strong><small>THE ROYAL ARCHIVE</small></span></a>
     <div class="top-actions" id="topActions" hidden>
       <span id="signedInAs" class="signed-in-as"></span>
       <button class="button button-quiet" id="exportBtn" type="button">Export JSON</button>
@@ -75,7 +77,7 @@
         </section>
       </div>
       <section class="details-personal" id="detailPersonal"></section>
-      <div class="details-footer"><div class="detail-navigation"><button class="button button-quiet" id="detailPrevBtn" type="button">← Previous</button><button class="button button-quiet" id="detailNextBtn" type="button">Next →</button></div><button class="button button-primary" id="detailEditBtn" type="button">Edit library record</button></div>
+      <div class="details-footer"><div class="detail-navigation"><button class="button button-quiet" id="detailPrevBtn" type="button">← Previous</button><button class="button button-quiet" id="detailNextBtn" type="button">Next →</button></div><div class="detail-footer-actions"><button class="button button-quiet" id="detailRefreshBtn" type="button">↻ Refresh info</button><button class="button button-primary" id="detailEditBtn" type="button">Edit library record</button></div></div>
     </div>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
