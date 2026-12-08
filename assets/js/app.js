@@ -73,24 +73,54 @@ function normaliseTitle(value) {
   return String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
+
 function cleanDescription(value) {
   const raw = typeof value === "string"
     ? value
     : (value && typeof value.value === "string"
       ? value.value
-      : Array.isArray(value) ? value.join(" ") : "");
+      : Array.isArray(value) ? value.join("\n") : "");
 
   return raw
-    .replace(/<[^>]*>/g, " ")
+    // Preserve paragraph and line breaks from HTML.
+    .replace(/<\/(p|div|li|h[1-6])\s*>/gi, "\n\n")
+    .replace(/<br\s*\/?\s*>/gi, "\n")
+    .replace(/<[^>]*>/g, "")
+
+    // Keep readable labels from Markdown links and images.
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\[([^\]]+)\]\((?:[^()]|\([^()]*\))*\)/g, "$1")
+
+    // Remove Markdown formatting while preserving readable content.
+    .replace(/^\s{0,3}#{1,6}\s*/gm, "")
+    .replace(/^\s*>\s?/gm, "")
+    .replace(/^\s*[-*_]{3,}\s*$/gm, "")
+    .replace(/^\s*[-+*]\s+/gm, "• ")
+    .replace(/^\s*\d+[.)]\s+/gm, "• ")
+    .replace(/```[\s\S]*?```/g, match => match.replace(/```/g, ""))
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\*\*(.*?)\*\*/gs, "$1")
+    .replace(/__(.*?)__/gs, "$1")
+    .replace(/\*(.*?)\*/gs, "$1")
+    .replace(/_(.*?)_/gs, "$1")
+    .replace(/~~(.*?)~~/gs, "$1")
+
+    // Decode common HTML entities.
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
     .replace(/&quot;/gi, '"')
     .replace(/&#39;|&#x27;/gi, "'")
     .replace(/&lt;/gi, "<")
     .replace(/&gt;/gi, ">")
-    .replace(/\s+/g, " ")
+
+    // Tidy spacing.
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n[ \t]+/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/[ \t]{2,}/g, " ")
     .trim();
 }
+
 
 function scoreMatch(book, title, authors = []) {
   const wanted = normaliseTitle(book.title);
