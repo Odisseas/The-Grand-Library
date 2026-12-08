@@ -113,6 +113,43 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
 .detail-meta-item strong{font-size:13px;line-height:1.45;color:#514b43;overflow-wrap:anywhere;font-weight:600}
 .detail-categories,.detail-tags,.record-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}
 .record-chips{margin:0 0 17px}
+
+/* Labelled chip groups in the book details modal */
+.detail-chip-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 15px 18px;
+  margin-bottom: 20px;
+}
+
+.detail-chip-group {
+  min-width: 0;
+}
+
+.detail-chip-group__label {
+  display: block;
+  margin-bottom: 7px;
+  color: #928879;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.detail-chip-group__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.detail-categories {
+  display: block;
+}
+
+tbody tr[data-book-id] {
+  cursor: pointer;
+}
+
 .detail-categories .chip,.detail-tags .chip{margin:0}
 .detail-external-link{display:inline-block;margin-top:17px;color:var(--wine);font-size:11px;font-weight:700;text-decoration:none}
 .detail-external-link:hover{text-decoration:underline}
