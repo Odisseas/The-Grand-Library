@@ -34,5 +34,5 @@ This is a preparation build, not yet deployed or connected to a live Supabase pr
 ## Notes
 - The first version uses the existing JSON-shaped `library_settings` row to preserve the app's current genre/subgenre/theme options.
 - Book records are shared. Both authorised users can add, edit and delete.
-- Clicking a row currently opens its edit form; the richer online book-details modal (cover, description, publication metadata) is a separate next feature and can be added without changing this database structure.
+- Clicking a book row opens a details modal. It looks up cover art and catalogue metadata through Google Books, with Open Library as a fallback. Results are cached locally in each browser for 30 days. Online metadata is display-only and never overwrites shared library fields or personal notes; no database schema change is required.
 - Supabase Free currently includes 500 MB database storage and 50,000 monthly active users, but free projects pause after one week of inactivity. Check current plan details before relying on it long-term.

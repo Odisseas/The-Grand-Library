@@ -60,6 +60,24 @@
     </div>
     <div class="dialog-actions"><button class="button button-quiet" type="button" id="cancelDialog">Cancel</button><button class="button button-primary" type="submit" id="saveBookBtn">Save book</button></div>
   </form></dialog>
+  <dialog id="detailsDialog" class="details-dialog">
+    <div class="details-shell">
+      <div class="details-topbar"><span class="eyebrow">THE ROYAL ARCHIVE · BOOK ENTRY</span><button class="icon-button" id="detailCloseBtn" type="button" aria-label="Close details">×</button></div>
+      <div class="details-main">
+        <aside class="details-cover-wrap"><div class="details-cover-placeholder" id="detailCoverPlaceholder"><span>✦</span><small>THE GRAND LIBRARY</small></div><img id="detailCoverImage" class="details-cover" alt="" hidden></aside>
+        <section class="details-content">
+          <p class="eyebrow">BOOK DETAILS</p><h2 id="detailTitle"></h2><p class="details-subtitle" id="detailSubtitle"></p>
+          <p class="details-description" id="detailDescription" aria-live="polite"></p>
+          <p class="details-source" id="detailSource"></p>
+          <div class="detail-meta-grid" id="detailMetadata"></div>
+          <div class="detail-categories" id="detailCategories"></div>
+          <a class="detail-external-link" id="detailExternalLink" target="_blank" rel="noopener noreferrer" hidden>View catalogue entry ↗</a>
+        </section>
+      </div>
+      <section class="details-personal" id="detailPersonal"></section>
+      <div class="details-footer"><div class="detail-navigation"><button class="button button-quiet" id="detailPrevBtn" type="button">← Previous</button><button class="button button-quiet" id="detailNextBtn" type="button">Next →</button></div><button class="button button-primary" id="detailEditBtn" type="button">Edit library record</button></div>
+    </div>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/js/config.js"></script><script src="assets/js/app.js"></script>
