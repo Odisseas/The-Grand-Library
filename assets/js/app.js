@@ -177,6 +177,11 @@ async function fetchGoogleBooks(book) {
     printType: "books"
   });
 
+  const cfg = window.GRAND_LIBRARY_CONFIG || {};
+  if (cfg.googleBooksApiKey) {
+    params.set("key", cfg.googleBooksApiKey.trim());
+  }
+
   const data = await fetchJsonWithTimeout(`https://www.googleapis.com/books/v1/volumes?${params}`, 9000);
   const items = (data.items || [])
     .map(item => ({ item, info: item.volumeInfo || {} }))
