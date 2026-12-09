@@ -183,13 +183,15 @@ tbody tr[data-book-id] {
   z-index: -1;
   inset: 0 50% 0 0;
   border-radius: inherit;
+
   background: repeating-linear-gradient(
     135deg,
     color-mix(in oklch, var(--chip-color) 22%, transparent) 0 7px,
     color-mix(in oklch, var(--chip-color) 42%, transparent) 7px 14px
   );
-  background-size: 28px 28px;
-  animation: reading-stripes 1.2s linear infinite;
+
+  background-size: 200% 100%;
+  animation: reading-stripes 2s linear infinite;
 }
 
 @keyframes reading-stripes {
