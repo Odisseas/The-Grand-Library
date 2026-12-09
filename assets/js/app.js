@@ -466,7 +466,7 @@ function mergeMetadata(first, second) {
   return merged;
 }
 
-async function lookupBookMetadata(book, forceRefresh = false, onUpdate = null) {
+async function lookupBookMetadataOriginal(book, forceRefresh = false, onUpdate = null) {
   if (forceRefresh) {
     try { localStorage.removeItem(metadataKey(book)); } catch {}
   } else {
@@ -506,6 +506,70 @@ async function lookupBookMetadata(book, forceRefresh = false, onUpdate = null) {
 
   writeMetadataCache(book, result);
   return result;
+}
+
+// Share one metadata request between row covers and the details modal.
+function lookupBookMetadata(book, forceRefresh = false, onUpdate = null) {
+  const key = metadataKey(book);
+  const existing = metadataRequests.get(key);
+
+  if (existing) {
+    if (forceRefresh) {
+      return existing.promise.then(() =>
+        lookupBookMetadata(book, true, onUpdate)
+      );
+    }
+
+    if (onUpdate) {
+      existing.listeners.add(onUpdate);
+
+      if (existing.latest) {
+        try {
+          onUpdate(existing.latest, false);
+        } catch (error) {
+          console.warn("Metadata callback failed:", error);
+        }
+      }
+    }
+
+    return existing.promise;
+  }
+
+  const request = {
+    listeners: new Set(onUpdate ? [onUpdate] : []),
+    latest: null,
+    promise: null
+  };
+
+  const notify = (metadata, fromCache = false) => {
+    request.latest = metadata;
+
+    request.listeners.forEach(listener => {
+      try {
+        listener(metadata, fromCache);
+      } catch (error) {
+        console.warn("Metadata callback failed:", error);
+      }
+    });
+  };
+
+  request.promise = lookupBookMetadataOriginal(
+    book,
+    forceRefresh,
+    notify
+  );
+
+  metadataRequests.set(key, request);
+
+  const cleanup = () => {
+    if (metadataRequests.get(key) === request) {
+      metadataRequests.delete(key);
+    }
+  };
+
+  request.promise.then(cleanup, cleanup);
+
+  return request.promise;
 }
 
 function detailMeta(label,value) { return value?`<div class="detail-meta-item"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`:""; }
@@ -625,6 +689,7 @@ async function openBookDetails(book) {
   const isCurrent = () => $("detailsDialog").open && activeDetailBookId===book.id;
   try {
     const metadata = await lookupBookMetadata(book, false, (updated, fromCache) => {
+      updateBookRowCover(book, updated?.cover);
       if (!isCurrent()) return;
       renderOnlineDetails(book, updated);
       if (!fromCache) {
@@ -658,6 +723,7 @@ async function refreshBookDetails() {
 
   try {
     const metadata=await lookupBookMetadata(book,true,(updated)=>{
+      updateBookRowCover(book, updated?.cover);
       if(isCurrent()) {
         renderOnlineDetails(book,updated);
         $("detailSource").textContent=`${updated.source} · checking other catalogue…`;
