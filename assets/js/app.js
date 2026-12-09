@@ -5,7 +5,15 @@ let visibleBooks = [];
 let activeDetailBookId = null;
 const $ = id => document.getElementById(id);
 const fields = ["title","author","series","bookNumber","genre","publicationYear","pages","readingStatus","ownershipStatus","purchasePriority","rating","notes"];
-const statusColors = {"Not Started":"#92999D","Currently Reading":"#426A91","Completed":"#426B53","On Hold":"#B18A43","DNF":"#783B50","Re-reading":"#8970A8","Unknown / Verify":"#65717B"};
+const statusHues = {
+  "Not Started": 215,
+  "Currently Reading": 215,
+  "Completed": 145,
+  "On Hold": 42,
+  "DNF": 345,
+  "Re-reading": 278,
+  "Unknown / Verify": 215
+};
 
 // Convert configured hex colours to hue angles; the chip system controls
 // lightness, chroma, text, dot and tint centrally in CSS.
@@ -81,7 +89,7 @@ function render() {
   $("bookRows").innerHTML=filtered.map(b=>{
     const genre=(settings.genres||[]).find(x=>x.name===b.genre);
     const genreHue=colorToHue(genre?.color,215);
-    const statusHue=colorToHue(statusColors[b.readingStatus],215);
+    const statusHue=statusHues[b.readingStatus] ?? 215;
     return `<tr data-row-id="${escapeHtml(b.id)}" class="book-row" tabindex="0" aria-label="View details for ${escapeHtml(b.title)}">
       <td><div class="book-title">${escapeHtml(b.title)}</div><div class="book-author">${escapeHtml(b.author||"Author not entered")}${b.series?" · "+escapeHtml(b.series):""}</div></td>
       <td>${b.genre?renderChip(b.genre,genreHue):"—"}</td>
@@ -376,7 +384,7 @@ function renderPersonalDetails(book) {
     : "";
 
   const statusChip = book.readingStatus
-    ? renderChip(book.readingStatus, colorToHue(statusColors[book.readingStatus], 215))
+    ? renderChip(book.readingStatus, statusHues[book.readingStatus] ?? 215)
     : "";
 
   const ownershipChip = book.ownershipStatus
