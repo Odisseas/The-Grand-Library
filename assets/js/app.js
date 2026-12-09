@@ -93,7 +93,15 @@ function render() {
     return `<tr data-row-id="${escapeHtml(b.id)}" class="book-row" tabindex="0" aria-label="View details for ${escapeHtml(b.title)}">
       <td><div class="book-title">${escapeHtml(b.title)}</div><div class="book-author">${escapeHtml(b.author||"Author not entered")}${b.series?" · "+escapeHtml(b.series):""}</div></td>
       <td>${b.genre?renderChip(b.genre,genreHue):"—"}</td>
-      <td>${b.readingStatus?renderChip(b.readingStatus,statusHue):"—"}</td>
+      <td>${b.readingStatus
+        ? renderChip(
+            b.readingStatus,
+            statusHue,
+            "soft",
+            b.readingStatus === "Currently Reading" ? "chip--reading" : ""
+          )
+        : "—"}
+      </td>
       <td>${b.ownershipStatus?renderChip(b.ownershipStatus,ownershipHue(b.ownershipStatus)):"—"}</td>
       <td>${b.purchasePriority?renderChip(b.purchasePriority,priorityHue(b.purchasePriority)):"—"}</td>
       <td><div class="row-actions"><button class="small-action" data-edit="${escapeHtml(b.id)}" type="button">Edit</button><button class="small-action" data-delete="${escapeHtml(b.id)}" type="button">Delete</button></div></td>
@@ -384,7 +392,12 @@ function renderPersonalDetails(book) {
     : "";
 
   const statusChip = book.readingStatus
-    ? renderChip(book.readingStatus, statusHues[book.readingStatus] ?? 215)
+    ? renderChip(
+        book.readingStatus,
+        colorToHue(statusColors[book.readingStatus], 215),
+        "soft",
+        book.readingStatus === "Currently Reading" ? "chip--reading" : ""
+      )
     : "";
 
   const ownershipChip = book.ownershipStatus
