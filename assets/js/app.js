@@ -6,13 +6,13 @@ let activeDetailBookId = null;
 const $ = id => document.getElementById(id);
 const fields = ["title","author","series","bookNumber","genre","publicationYear","pages","readingStatus","ownershipStatus","purchasePriority","rating","notes"];
 const statusHues = {
-  "Not Started": 215,
+  "Not Started": 105,
   "Currently Reading": 215,
   "Completed": 145,
   "On Hold": 42,
   "DNF": 345,
   "Re-reading": 278,
-  "Unknown / Verify": 215
+  "Unknown / Verify": 285
 };
 
 // Convert configured hex colours to hue angles; the chip system controls
