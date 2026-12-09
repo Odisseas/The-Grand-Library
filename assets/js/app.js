@@ -394,7 +394,7 @@ function renderPersonalDetails(book) {
   const statusChip = book.readingStatus
     ? renderChip(
         book.readingStatus,
-        colorToHue(statusColors[book.readingStatus], 215),
+        statusHues[book.readingStatus] ?? 215,
         "soft",
         book.readingStatus === "Currently Reading" ? "chip--reading" : ""
       )
