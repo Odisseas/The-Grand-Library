@@ -49,6 +49,58 @@ td{padding:16px 17px;border-top:1px solid #eee8dd;font-size:13px}
 tbody tr:hover{background:#f8f3e9}
 .book-title{font:600 16px "Playfair Display",serif;color:var(--ink);white-space:normal}
 .book-author{margin-top:5px;color:#817b71;font-size:12px}
+/* Book-cover thumbnails in library rows */
+.book-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 230px;
+  white-space: normal;
+}
+
+.book-cover-slot {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 62px;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklch, var(--gold) 38%, var(--line));
+  border-radius: 4px;
+  background: linear-gradient(145deg, #292b35, #4b303c 58%, #783b50);
+  box-shadow: 0 3px 8px rgba(41, 43, 53, .13);
+}
+
+.book-row-cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.book-row-cover-placeholder {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  color: var(--gold-light);
+  font: 23px "Playfair Display", serif;
+}
+
+.book-info {
+  min-width: 0;
+}
+
+@media(max-width:760px) {
+  .book-cell {
+    gap: 9px;
+    min-width: 205px;
+  }
+
+  .book-cover-slot {
+    flex-basis: 38px;
+    width: 38px;
+    height: 56px;
+  }
+}
 /* One semantic chip system: hue carries identity; CSS owns all tonal values. */
 :root{--chip-text-lightness:42%;--chip-bg-mix:13%;--chip-border-mix:28%;--chip-chroma:.13}
 .chip{--chip-hue:38;--chip-color:oklch(var(--chip-text-lightness) var(--chip-chroma) var(--chip-hue));display:inline-flex;align-items:center;gap:7px;max-width:100%;border-radius:999px;padding:6px 10px;background:color-mix(in oklch,var(--chip-color) var(--chip-bg-mix),var(--card));color:var(--chip-color);font-size:11px;font-weight:650;line-height:1.2;white-space:nowrap}
