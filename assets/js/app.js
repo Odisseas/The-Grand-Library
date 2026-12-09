@@ -40,6 +40,125 @@ function priorityHue(value) {
   return /high|urgent|first/.test(v)?8:/medium|normal/.test(v)?42:/low|later/.test(v)?145:215;
 }
 const metadataCachePrefix = "grandLibrary.metadata.v3.";
+const metadataRequests = new Map();
+
+let rowCoverObserver = null;
+const rowCoverQueue = [];
+const rowCoverQueued = new Set();
+let activeRowCoverLookups = 0;
+const MAX_ROW_COVER_LOOKUPS = 2;
+
+function writeMetadataCache(book,data) { try { localStorage.setItem(metadataKey(book),JSON.stringify({savedAt:Date.now(),data})); } catch {} }
+function updateBookRowCover(book, coverUrl) {
+  if (!coverUrl) return;
+
+  let url;
+  try {
+    url = new URL(coverUrl);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return;
+  } catch {
+    return;
+  }
+
+  const slot = [...$("bookRows").querySelectorAll(".book-cover-slot")]
+    .find(element => element.dataset.coverId === String(book.id));
+
+  if (!slot) return;
+
+  const image = document.createElement("img");
+  image.className = "book-row-cover";
+  image.alt = `Cover of ${book.title}`;
+  image.loading = "lazy";
+  image.decoding = "async";
+
+  image.onerror = () => {
+    if (image.isConnected && slot.contains(image)) {
+      const placeholder = document.createElement("span");
+      placeholder.className = "book-row-cover-placeholder";
+      placeholder.setAttribute("aria-hidden", "true");
+      placeholder.textContent = "✧";
+      slot.replaceChildren(placeholder);
+    }
+  };
+
+  image.src = url.href;
+  slot.replaceChildren(image);
+}
+
+function observeBookRowCovers() {
+  if (rowCoverObserver) rowCoverObserver.disconnect();
+
+  const slots = $("bookRows").querySelectorAll(".book-cover-slot");
+
+  if (!("IntersectionObserver" in window)) {
+    slots.forEach(queueBookCoverLookup);
+    return;
+  }
+
+  rowCoverObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      rowCoverObserver.unobserve(entry.target);
+      queueBookCoverLookup(entry.target);
+    });
+  }, { root: null, rootMargin: "120px 0px", threshold: 0 });
+
+  slots.forEach(slot => {
+    const book = books.find(item => item.id === slot.dataset.coverId);
+    if (!book) return;
+
+    const cached = readMetadataCache(book);
+
+    if (cached) {
+      updateBookRowCover(book, cached.cover);
+    } else {
+      rowCoverObserver.observe(slot);
+    }
+  });
+}
+
+function queueBookCoverLookup(slot) {
+  const book = books.find(item => item.id === slot.dataset.coverId);
+  if (!book) return;
+
+  const key = metadataKey(book);
+  const cached = readMetadataCache(book);
+
+  if (cached) {
+    updateBookRowCover(book, cached.cover);
+    return;
+  }
+
+  if (rowCoverQueued.has(key)) return;
+
+  rowCoverQueued.add(key);
+  rowCoverQueue.push(book);
+  processRowCoverQueue();
+}
+
+function processRowCoverQueue() {
+  while (activeRowCoverLookups < MAX_ROW_COVER_LOOKUPS && rowCoverQueue.length) {
+    const book = rowCoverQueue.shift();
+    const key = metadataKey(book);
+
+    if (!visibleBooks.some(item => item.id === book.id)) {
+      rowCoverQueued.delete(key);
+      continue;
+    }
+
+    activeRowCoverLookups++;
+
+    lookupBookMetadata(book, false, metadata => {
+      updateBookRowCover(book, metadata?.cover);
+    })
+      .then(metadata => updateBookRowCover(book, metadata?.cover))
+      .catch(error => console.warn("Row cover lookup failed:", error))
+      .finally(() => {
+        activeRowCoverLookups--;
+        processRowCoverQueue();
+      });
+  }
+}
 
 function escapeHtml(value="") { return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c])); }
 function optionsFrom(items) { return (items || []).map(item => typeof item === "string" ? item : item.name); }
@@ -85,13 +204,28 @@ function render() {
   $("statReading").textContent=books.filter(b=>b.readingStatus==="Currently Reading").length; $("statWishlist").textContent=books.filter(b=>b.ownershipStatus==="Not Owned").length;
   $("resultCount").textContent=`${filtered.length} ${filtered.length===1?"book":"books"}`;
   $("emptyState").hidden=filtered.length!==0||books.length!==0;
-  if(!filtered.length){$("bookRows").innerHTML=books.length?'<tr><td colspan="6" class="empty">No books match those filters.</td></tr>':"";return;}
+  if(!filtered.length){
+    if(rowCoverObserver) rowCoverObserver.disconnect();
+    $("bookRows").innerHTML=books.length?'<tr><td colspan="6" class="empty">No books match those filters.</td></tr>':"";
+    return;
+  }
   $("bookRows").innerHTML=filtered.map(b=>{
     const genre=(settings.genres||[]).find(x=>x.name===b.genre);
     const genreHue=colorToHue(genre?.color,215);
     const statusHue=statusHues[b.readingStatus] ?? 215;
     return `<tr data-row-id="${escapeHtml(b.id)}" class="book-row" tabindex="0" aria-label="View details for ${escapeHtml(b.title)}">
-      <td><div class="book-title">${escapeHtml(b.title)}</div><div class="book-author">${escapeHtml(b.author||"Author not entered")}${b.series?" · "+escapeHtml(b.series):""}</div></td>
+      <td>
+        <div class="book-cell">
+          <div class="book-cover-slot" data-cover-id="${escapeHtml(b.id)}">
+            <span class="book-row-cover-placeholder" aria-hidden="true">✧</span>
+          </div>
+      
+          <div class="book-info">
+            <div class="book-title">${escapeHtml(b.title)}</div>
+            <div class="book-author">${escapeHtml(b.author||"Author not entered")}${b.series?" · "+escapeHtml(b.series):""}</div>
+          </div>
+        </div>
+      </td>
       <td>${b.genre?renderChip(b.genre,genreHue):"—"}</td>
       <td>${b.readingStatus
         ? renderChip(
@@ -107,6 +241,8 @@ function render() {
       <td><div class="row-actions"><button class="small-action" data-edit="${escapeHtml(b.id)}" type="button">Edit</button><button class="small-action" data-delete="${escapeHtml(b.id)}" type="button">Delete</button></div></td>
     </tr>`;
   }).join("");
+
+  observeBookRowCovers();
 }
 function openDialog(book=null) { $("bookForm").reset(); $("bookId").value=book?.id||""; $("dialogTitle").textContent=book?"Edit book":"Add a book"; fields.forEach(id=>$(id).value=book?.[id]??""); setSelected("subgenres",book?.subgenres||[]);setSelected("themes",book?.themes||[]);$("bookDialog").showModal();$("title").focus(); }
 function closeDialog(){ if($("bookDialog").open) $("bookDialog").close(); }
