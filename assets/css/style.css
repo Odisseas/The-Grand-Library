@@ -168,3 +168,38 @@ tbody tr[data-book-id] {
 #detailRefreshBtn:disabled{opacity:.6;cursor:wait}
 .details-description{white-space:pre-line}
 @media(max-width:760px){.brand-crest{width:46px;height:46px}.brand small{font-size:8px;letter-spacing:2px}.top-actions{gap:6px}.detail-footer-actions{width:100%;flex-direction:column}.detail-footer-actions .button{width:100%}}
+
+/* Animated Currently Reading chip */
+.chip--reading {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: color-mix(in oklch, var(--chip-color) 13%, var(--card));
+}
+
+.chip--reading::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 50% 0 0;
+  border-radius: inherit;
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in oklch, var(--chip-color) 22%, transparent) 0 7px,
+    color-mix(in oklch, var(--chip-color) 42%, transparent) 7px 14px
+  );
+  background-size: 28px 28px;
+  animation: reading-stripes 1.2s linear infinite;
+}
+
+@keyframes reading-stripes {
+  to {
+    background-position: 28px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip--reading::before {
+    animation: none;
+  }
+}
