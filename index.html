@@ -54,8 +54,44 @@
         <article class="stat-card"><span>Wishlist</span><strong id="statWishlist">0</strong></article>
       </section>
       <section class="library-panel">
-        <div class="panel-heading"><div><p class="eyebrow">THE COLLECTION</p><h2>Library catalogue</h2></div><span class="book-count" id="resultCount">0 books</span></div>
-        <div class="toolbar"><label class="search-wrap"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Search title, author or series…" autocomplete="off"></label><select id="statusFilter" aria-label="Filter by reading status"><option value="">All reading statuses</option></select><select id="genreFilter" aria-label="Filter by genre"><option value="">All genres</option></select></div>
+        <div class="panel-heading"><div><p class="eyebrow">THE COLLECTION</p><h2>Library catalogue</h2></div><span class="book-count" id="resultCount">0 books</span></div>        
+        <div class="toolbar" id="toolbar">
+          <label class="search-wrap">
+            <span aria-hidden="true">⌕</span>
+            <input id="searchInput" type="search" placeholder="Search title, author or series…" autocomplete="off">
+          </label>
+        
+          <select id="statusFilter" aria-label="Filter by reading status">
+            <option value="">All reading statuses</option>
+          </select>
+        
+          <select id="genreFilter" aria-label="Filter by genre">
+            <option value="">All genres</option>
+          </select>
+        
+          <details class="filter-dropdown" id="subgenreFilter">
+            <summary>All subgenres</summary>
+            <div class="filter-dropdown__menu">
+              <div class="filter-dropdown__actions">
+                <span>Select any</span>
+                <button type="button" data-clear-filter="subgenre">Clear</button>
+              </div>
+              <div class="filter-dropdown__list" id="subgenreFilterOptions" role="group" aria-label="Subgenre options"></div>
+            </div>
+          </details>
+        
+          <details class="filter-dropdown" id="themeFilter">
+            <summary>All themes</summary>
+            <div class="filter-dropdown__menu">
+              <div class="filter-dropdown__actions">
+                <span>Select any</span>
+                <button type="button" data-clear-filter="theme">Clear</button>
+              </div>
+              <div class="filter-dropdown__list" id="themeFilterOptions" role="group" aria-label="Theme options"></div>
+            </div>
+          </details>
+        </div>
+
         <div class="table-wrap"><table><thead><tr><th>Book</th><th>Genre</th><th>Reading status</th><th>Ownership</th><th>Priority</th><th></th></tr></thead><tbody id="bookRows"><tr><td colspan="6" class="empty">Loading your library…</td></tr></tbody></table></div>
         <div class="empty-state" id="emptyState" hidden><div class="empty-icon">✧</div><h3>Your shelves are waiting</h3><p>Add the first book to begin building the collection.</p><button class="button button-primary" id="emptyAddBtn" type="button">Add your first book</button></div>
       </section>
