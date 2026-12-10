@@ -850,4 +850,7 @@ $("bookRows").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&
 $("detailCloseBtn").addEventListener("click",closeDetails);$("detailEditBtn").addEventListener("click",()=>{const book=books.find(b=>b.id===activeDetailBookId);closeDetails();if(book)openDialog(book);});
 $("detailPrevBtn").addEventListener("click",()=>moveDetail(-1));$("detailNextBtn").addEventListener("click",()=>moveDetail(1));$("detailRefreshBtn").addEventListener("click",refreshBookDetails);
 $("detailsDialog").addEventListener("click",e=>{if(e.target===$("detailsDialog"))closeDetails();});
+$("subgenreFilter").addEventListener("change", render);
+$("themeFilter").addEventListener("change", render);
+$("toolbar").addEventListener("click", clearMultiFilter);
 initialise();
