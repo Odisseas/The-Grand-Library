@@ -290,9 +290,6 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
   );
   background-size: 32px 32px;   /* square tile = seamless */
   animation: reading-stripes 1s linear infinite;
-
-  /* optional: gives the "progress" a defined leading edge */
-  box-shadow: inset -2px 0 0 color-mix(in oklch, var(--chip-color) 55%, transparent);
 }
 
 @keyframes reading-stripes {
