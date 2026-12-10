@@ -166,6 +166,45 @@ function fillSelect(id, items, placeholder="— Select —") { const el=$(id), v
 function fillMulti(id, items) { $(id).innerHTML=optionsFrom(items).map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join(""); }
 function selectedValues(id) { return [...$(id).selectedOptions].map(o=>o.value); }
 function setSelected(id, values=[]) { const chosen=new Set(values||[]); [...$(id).options].forEach(o=>o.selected=chosen.has(o.value)); }
+
+function populateFilterOptions(id, items) {
+  const values = optionsFrom(items);
+
+  $(id).innerHTML = values.length
+    ? values.map(value => `
+        <label class="filter-option">
+          <input type="checkbox" value="${escapeHtml(value)}">
+          <span>${escapeHtml(value)}</span>
+        </label>
+      `).join("")
+    : '<p class="filter-empty">No options configured.</p>';
+}
+
+function selectedFilterValues(id) {
+  return [...$(id).querySelectorAll('input:checked')]
+    .map(input => input.value);
+}
+
+function updateFilterSummary(id, label, count) {
+  $(id).querySelector("summary").textContent =
+    count ? `${label} (${count})` : `All ${label.toLowerCase()}`;
+}
+
+function clearMultiFilter(event) {
+  const button = event.target.closest("[data-clear-filter]");
+  if (!button) return;
+
+  const listId = button.dataset.clearFilter === "subgenre"
+    ? "subgenreFilterOptions"
+    : "themeFilterOptions";
+
+  $(listId).querySelectorAll("input").forEach(input => {
+    input.checked = false;
+  });
+
+  render();
+}
+
 function toast(message) { const el=$("toast"); el.textContent=message; el.classList.add("show"); clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove("show"),2600); }
 function showAuth(message="") { $("authPanel").hidden=false; $("libraryApp").hidden=true; $("topActions").hidden=true; $("authMessage").textContent=message; }
 function showLibrary(email) { $("authPanel").hidden=true; $("libraryApp").hidden=false; $("topActions").hidden=false; $("signedInAs").textContent=email||"Signed in"; }
@@ -192,14 +231,52 @@ async function loadLibrary() {
   populateFormOptions(); render();
 }
 function populateFormOptions() {
-  fillSelect("genre",settings.genres); fillMulti("subgenres",settings.subgenres); fillMulti("themes",settings.themes);
-  fillSelect("readingStatus",settings.readingStatuses); fillSelect("ownershipStatus",settings.ownershipStatuses); fillSelect("purchasePriority",settings.priorities);
-  fillSelect("statusFilter",settings.readingStatuses,"All reading statuses"); fillSelect("genreFilter",settings.genres,"All genres");
+  fillSelect("genre", settings.genres);
+  fillMulti("subgenres", settings.subgenres);
+  fillMulti("themes", settings.themes);
+
+  fillSelect("readingStatus", settings.readingStatuses);
+  fillSelect("ownershipStatus", settings.ownershipStatuses);
+  fillSelect("purchasePriority", settings.priorities);
+
+  fillSelect("statusFilter", settings.readingStatuses, "All reading statuses");
+  fillSelect("genreFilter", settings.genres, "All genres");
+
+  populateFilterOptions("subgenreFilterOptions", settings.subgenres);
+  populateFilterOptions("themeFilterOptions", settings.themes);
 }
 function render() {
-  const query=$("searchInput").value.trim().toLowerCase(), status=$("statusFilter").value, genre=$("genreFilter").value;
-  const filtered=books.filter(b=>{const hay=[b.title,b.author,b.series,...(b.themes||[]),...(b.subgenres||[])].join(" ").toLowerCase();return (!query||hay.includes(query))&&(!status||b.readingStatus===status)&&(!genre||b.genre===genre);}).sort((a,b)=>a.title.localeCompare(b.title));
-  visibleBooks=filtered;
+  const query = $("searchInput").value.trim().toLowerCase();
+  const status = $("statusFilter").value;
+  const genre = $("genreFilter").value;
+
+  const selectedSubgenres = selectedFilterValues("subgenreFilterOptions");
+  const selectedThemes = selectedFilterValues("themeFilterOptions");
+
+  updateFilterSummary("subgenreFilter", "Subgenres", selectedSubgenres.length);
+  updateFilterSummary("themeFilter", "Themes", selectedThemes.length);
+
+  const matchesAny = (bookValues, selectedValues) =>
+    !selectedValues.length ||
+    selectedValues.some(value => (bookValues || []).includes(value));
+
+  const filtered = books.filter(b => {
+    const hay = [
+      b.title,
+      b.author,
+      b.series,
+      ...(b.themes || []),
+      ...(b.subgenres || [])
+    ].join(" ").toLowerCase();
+
+    return (
+      (!query || hay.includes(query)) &&
+      (!status || b.readingStatus === status) &&
+      (!genre || b.genre === genre) &&
+      matchesAny(b.subgenres, selectedSubgenres) &&
+      matchesAny(b.themes, selectedThemes)
+    );
+  }).sort((a, b) => a.title.localeCompare(b.title));
   $("statTotal").textContent=books.length; $("statCompleted").textContent=books.filter(b=>b.readingStatus==="Completed").length;
   $("statReading").textContent=books.filter(b=>b.readingStatus==="Currently Reading").length; $("statWishlist").textContent=books.filter(b=>b.ownershipStatus==="Not Owned").length;
   $("resultCount").textContent=`${filtered.length} ${filtered.length===1?"book":"books"}`;
