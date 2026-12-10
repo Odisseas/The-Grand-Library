@@ -271,15 +271,15 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
   isolation: isolate;
   overflow: hidden;
 
-  --stripe-a: color-mix(in oklch, var(--chip-color) 20%, transparent);
-  --stripe-b: color-mix(in oklch, var(--chip-color) 38%, transparent);
+  --stripe-a: color-mix(in oklch, var(--chip-color) 12%, transparent);
+  --stripe-b: color-mix(in oklch, var(--chip-color) 24%, transparent);
 }
 
 .chip--reading::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 0 50% 0 0;
+  inset: 0;
 
   background-image: linear-gradient(
     135deg,
