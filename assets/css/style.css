@@ -27,6 +27,25 @@ h1 em{color:var(--wine);font-weight:500}
 .emblem-line{fill:none;stroke:#b18a43;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .emblem-detail{fill:none;stroke:#d1bd91;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .emblem-jewel{fill:#783b50;stroke:#b18a43;stroke-width:2}
+.seal-orbit {
+  transform-origin: center;
+  animation: orbit-spin 24s linear infinite;
+}
+
+@keyframes orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seal-orbit {
+    animation: none;
+  }
+}
+.welcome svg {
+  fill: #9BC6A9;
+}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
 .stat-card{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:17px 19px;box-shadow:0 3px 12px rgba(41,43,53,.025)}
 .stat-card span{display:block;color:#77736d;font-size:13px}
