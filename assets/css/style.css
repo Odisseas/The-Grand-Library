@@ -266,7 +266,7 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
   margin-bottom: .5rem;
 }
 
-detail-chip-group__chips {
+.detail-chip-group__chips {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
