@@ -265,3 +265,41 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
   font-weight: bold;
   margin-bottom: .5rem;
 }
+
+.chip--reading {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  --stripe-a: color-mix(in oklch, var(--chip-color) 20%, transparent);
+  --stripe-b: color-mix(in oklch, var(--chip-color) 38%, transparent);
+}
+
+.chip--reading::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 50% 0 0;
+
+  background-image: linear-gradient(
+    135deg,
+    var(--stripe-a) 25%,
+    var(--stripe-b) 25% 50%,
+    var(--stripe-a) 50% 75%,
+    var(--stripe-b) 75%
+  );
+  background-size: 32px 32px;   /* square tile = seamless */
+  animation: reading-stripes 1s linear infinite;
+
+  /* optional: gives the "progress" a defined leading edge */
+  box-shadow: inset -2px 0 0 color-mix(in oklch, var(--chip-color) 55%, transparent);
+}
+
+@keyframes reading-stripes {
+  from { background-position: 0 0; }
+  to   { background-position: 32px 0; }  /* exactly one tile width */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip--reading::before { animation: none; }
+}
