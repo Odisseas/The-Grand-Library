@@ -244,7 +244,7 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
 .detail-notes{margin-top:17px;padding:13px 15px;background:#f4efe6;border-left:3px solid var(--gold);border-radius:0 5px 5px 0}
 .detail-notes p{font-size:12px;line-height:1.65;color:#514b43;margin:7px 0 0;white-space:normal}
 .details-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:17px}
-.detail-navigation{display:flex;gap:7px}
+.detail-navigation, .detail-footer-actions {display:flex;gap:7px}
 .details-footer .button{font-size:12px}
 
 /* Labelled chip groups in the book details modal */
