@@ -259,7 +259,7 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
   min-width: 0;
 }
 
-detail-chip-group__label {
+.detail-chip-group__label {
   display: inline-block;
   font-size: .75rem;
   font-weight: bold;
