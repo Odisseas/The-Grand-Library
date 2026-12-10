@@ -185,6 +185,61 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
 .detail-meta-item strong{font-size:13px;line-height:1.45;color:#514b43;overflow-wrap:anywhere;font-weight:600}
 .detail-categories,.detail-tags,.record-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}
 .record-chips{margin:0 0 17px}
+/* External catalogue link */
+.details-content .detail-external-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+
+  margin-top: 18px;
+  padding: 10px 15px;
+
+  background: linear-gradient(135deg, #f3ead9, #eee2cc);
+  border: 1px solid #d9c49b;
+  border-radius: 6px;
+
+  color: var(--wine);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .2px;
+  text-decoration: none;
+
+  box-shadow: 0 2px 5px rgba(41, 43, 53, .06);
+
+  transition:
+    background .2s ease,
+    color .2s ease,
+    border-color .2s ease,
+    box-shadow .2s ease,
+    transform .2s ease;
+}
+
+.details-content .detail-external-link:hover {
+  background: linear-gradient(135deg, #783b50, #592b3d);
+  border-color: var(--gold);
+  color: #f3efe6;
+
+  box-shadow: 0 4px 12px rgba(120, 59, 80, .2);
+  transform: translateY(-2px);
+}
+
+.details-content .detail-external-link:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.details-content .detail-external-link:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.details-content .detail-external-link:visited {
+  color: var(--wine);
+}
+
+.details-content .detail-external-link:hover:visited {
+  color: #f3efe6;
+}
 
 /* Labelled chip groups in the book details modal */
 .detail-chip-groups {
