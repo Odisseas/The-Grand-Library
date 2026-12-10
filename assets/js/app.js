@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id);
 const fields = ["title","author","series","bookNumber","genre","publicationYear","pages","readingStatus","ownershipStatus","purchasePriority","rating","notes"];
 const statusHues = {
   "Not Started": 105,
-  "Currently Reading": 215,
+  "Currently Reading": 115,
   "Completed": 145,
   "On Hold": 42,
   "DNF": 345,
