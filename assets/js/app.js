@@ -339,6 +339,8 @@ function render() {
   $("statReading").textContent=books.filter(b=>b.readingStatus==="Currently Reading").length; $("statWishlist").textContent=books.filter(b=>b.ownershipStatus==="Not Owned").length;
   $("resultCount").textContent=`${filtered.length} ${filtered.length===1?"book":"books"}`;
   $("emptyState").hidden=filtered.length!==0||books.length!==0;
+  // After filtering and sorting:
+  visibleBooks = filtered;
   if(!filtered.length){
     if(rowCoverObserver) rowCoverObserver.disconnect();
     $("bookRows").innerHTML=books.length?'<tr><td colspan="6" class="empty">No books match those filters.</td></tr>':"";
@@ -847,7 +849,9 @@ async function saveReadingProgress() {
     return;
   }
 
-  if (book.pages && pagesRead > totalPages) {
+  const hasTotalPages = Number.isSafeInteger(totalPages) && totalPages > 0;
+  
+  if (hasTotalPages && pagesRead > totalPages) {
     toast("Pages read cannot exceed the total page count.");
     return;
   }
