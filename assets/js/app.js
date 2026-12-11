@@ -255,7 +255,10 @@ async function initialise() {
   if (error) { showAuth(error.message); return; }
   if (!session) { showAuth(); return; }
   await enterLibrary(session.user);
-  supabaseClient.auth.onAuthStateChange((_event,newSession)=>{ if(newSession) enterLibrary(newSession.user); else showAuth(); });
+  supabaseClient.auth.onAuthStateChange((event,newSession)=>{
+    if(event==="SIGNED_IN" && newSession) enterLibrary(newSession.user);
+    else if(event==="SIGNED_OUT" || !newSession) showAuth();
+  });
 }
 async function enterLibrary(user) { showLibrary(user.email); try { await loadLibrary(); } catch(e) { toast(e.message||"Could not load the library."); } }
 async function loadLibrary() {
