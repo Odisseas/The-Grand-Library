@@ -27,18 +27,56 @@ function colorToHue(color, fallback=215) {
   let hue=max===r?((g-b)/delta)%6:max===g?(b-r)/delta+2:(r-g)/delta+4;
   return Math.round((hue*60+360)%360);
 }
+
 function renderChip(label,hue=215,variant="soft",extraClass="") {
   if(!label) return "";
   return `<span class="chip chip--${variant} ${extraClass}" style="--chip-hue:${Number(hue)||0}"><span class="chip__dot" aria-hidden="true"></span>${escapeHtml(label)}</span>`;
 }
+
 function ownershipHue(value) {
   const v=String(value||"").toLowerCase();
   return /not owned|wishlist|want/.test(v)?345:/borrow|loan/.test(v)?210:/unknown|verify/.test(v)?215:145;
 }
+
 function priorityHue(value) {
   const v=String(value||"").toLowerCase();
   return /high|urgent|first/.test(v)?8:/medium|normal/.test(v)?42:/low|later/.test(v)?145:215;
 }
+
+function semanticChipHue(label, type) {
+  const value = String(label || "").toLowerCase();
+
+  const rules = {
+    subgenre: [
+      [280, /fantasy|magic|mythic|fairy|sorcery|sword & sorcery|portal|gaslamp|flintlock|romantasy|gothic/],
+      [210, /science fiction|sci-fi|cyberpunk|biopunk|steampunk|dieselpunk|solarpunk|space opera|post-apocalyptic|time travel|first contact/],
+      [38, /historical|medieval|renaissance|victorian|regency|ancient world|western/],
+      [8, /crime|thriller|noir|detective|mystery|espionage|spy|procedural|whodunit/],
+      [340, /romance|romantic/],
+      [250, /horror|occult|supernatural|cosmic|folk horror|body horror|slasher/],
+      [145, /adventure|survival|exploration|travel|maritime|swashbuckler/],
+      [195, /literary|realism|psychological|social realism|bildungsroman|epistolary|experimental/]
+    ],
+
+    theme: [
+      [75, /politic|royalty|dynast|court intrigue|power|corruption|empire|conquest|leadership|ambition/],
+      [280, /magic|dragon|prophecy|mytholog|religion|faith|god|deit|monster|immortal/],
+      [210, /science|technology|artificial intelligence|humanity|progress/],
+      [340, /romance|love|friendship|loyalty|family|parenthood|belonging|jealousy|forgiveness|betrayal|grief|loss/],
+      [8, /revenge|war|violence|oppression|rebellion|revolution|conflict|justice|discrimination|prejudice/],
+      [38, /social class|class conflict|colonialism|ancient civilisation|lost knowledge|forbidden knowledge/],
+      [145, /nature|environment|survival|resistance|courage|honour|duty|sacrifice|exploration|adventure/],
+      [195, /identity|coming of age|self-discovery|morality|good vs evil|redemption|fate|free will|transformation/],
+      [250, /death|afterlife|isolation|dream|reality|apocalypse|parallel world|time|memory|obsession/]
+    ]
+  };
+
+  const matchingRule = (rules[type] || [])
+    .find(([, pattern]) => pattern.test(value));
+
+  return matchingRule ? matchingRule[0] : 38;
+}
+
 const metadataCachePrefix = "grandLibrary.metadata.v3.";
 const metadataRequests = new Map();
 
@@ -686,11 +724,11 @@ function renderPersonalDetails(book) {
     : "";
 
   const subgenreChips = (book.subgenres || [])
-    .map(x => renderChip(x, 195, "soft", "chip--subgenre"))
+    .map(x => renderChip(x, semanticChipHue(x, "subgenre"), "soft", "chip--subgenre"))
     .join("");
-
+  
   const themeChips = (book.themes || [])
-    .map(x => renderChip(x, 278, "soft", "chip--theme"))
+    .map(x => renderChip(x, semanticChipHue(x, "theme"), "soft", "chip--theme"))
     .join("");
 
   const recordGroups = [
