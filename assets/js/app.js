@@ -4,7 +4,12 @@ let settings = {};
 let visibleBooks = [];
 let activeDetailBookId = null;
 const $ = id => document.getElementById(id);
-const fields = ["title","author","series","bookNumber","genre","publicationYear","pages","readingStatus","ownershipStatus","purchasePriority","rating","notes"];
+const fields = [
+  "title", "author", "series", "bookNumber", "genre",
+  "publicationYear", "pages", "pages_read",
+  "readingStatus", "ownershipStatus", "purchasePriority",
+  "rating", "notes"
+];
 const statusHues = {
   "Not Started": 105,
   "Currently Reading": 115,
@@ -741,7 +746,7 @@ function renderPersonalDetails(book) {
   const subgenreChips = (book.subgenres || [])
     .map(x => renderChip(x, semanticChipHue(x, "subgenre"), "soft", "chip--subgenre"))
     .join("");
-  
+
   const themeChips = (book.themes || [])
     .map(x => renderChip(x, semanticChipHue(x, "theme"), "soft", "chip--theme"))
     .join("");
@@ -755,6 +760,14 @@ function renderPersonalDetails(book) {
     chipGroup("Themes", themeChips)
   ].join("");
 
+  const pagesRead = Number(book.pages_read) || 0;
+  const totalPages = Number(book.pages);
+  const hasTotalPages = Number.isSafeInteger(totalPages) && totalPages > 0;
+
+  const progress = hasTotalPages
+    ? Math.min(100, Math.round((pagesRead / totalPages) * 100))
+    : 0;
+
   $("detailPersonal").innerHTML = `
     <h3>Our library record</h3>
 
@@ -764,7 +777,51 @@ function renderPersonalDetails(book) {
 
     <div class="detail-meta-grid">
       ${detailMeta("Our rating", book.rating ? `${book.rating} / 5` : "")}
-      ${detailMeta("Our edition", book.pages ? `${book.pages} pages` : "")}
+      ${detailMeta("Our edition", hasTotalPages ? `${totalPages} pages` : "")}
+    </div>
+
+    <div class="reading-progress">
+      <div class="reading-progress__heading">
+        <div>
+          <span class="detail-chip-group__label">READING PROGRESS</span>
+          <strong>${hasTotalPages ? `${progress}%` : "Not calculated"}</strong>
+        </div>
+        <span class="reading-progress__count">
+          ${pagesRead.toLocaleString()}${hasTotalPages ? ` / ${totalPages.toLocaleString()} pages` : " pages read"}
+        </span>
+      </div>
+
+      <div
+        class="reading-progress__track"
+        role="progressbar"
+        aria-label="Reading progress"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="${progress}"
+      >
+        <div class="reading-progress__fill" style="width: ${progress}%"></div>
+      </div>
+
+      <div class="reading-progress__update">
+        <label for="detailPagesRead">Pages read</label>
+        <input
+          id="detailPagesRead"
+          type="number"
+          min="0"
+          ${hasTotalPages ? `max="${totalPages}"` : ""}
+          step="1"
+          value="${pagesRead}"
+        >
+        <button class="button button-primary" id="saveProgressBtn" type="button">
+          Update
+        </button>
+      </div>
+
+      ${!hasTotalPages ? `
+        <p class="reading-progress__hint">
+          Add the page count of your edition to calculate reading progress.
+        </p>
+      ` : ""}
     </div>
 
     ${book.notes ? `
@@ -774,6 +831,55 @@ function renderPersonalDetails(book) {
       </div>
     ` : ""}
   `;
+}
+
+async function saveReadingProgress() {
+  const book = books.find(b => b.id === activeDetailBookId);
+  if (!book) return;
+
+  const input = $("detailPagesRead");
+  const button = $("saveProgressBtn");
+  const pagesRead = Number(input.value);
+  const totalPages = Number(book.pages);
+
+  if (!Number.isSafeInteger(pagesRead) || pagesRead < 0) {
+    toast("Enter a valid non-negative page number.");
+    return;
+  }
+
+  if (book.pages && pagesRead > totalPages) {
+    toast("Pages read cannot exceed the total page count.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Saving…";
+
+  const { data, error } = await supabaseClient
+    .from("books")
+    .update({ pages_read: pagesRead })
+    .eq("id", book.id)
+    .select()
+    .single();
+
+  if (error) {
+    toast(error.message);
+    button.disabled = false;
+    button.textContent = "Update";
+    return;
+  }
+
+  const index = books.findIndex(b => b.id === data.id);
+
+  if (index >= 0) {
+    books[index] = data;
+  }
+
+  if (activeDetailBookId === data.id && $("detailsDialog").open) {
+    renderPersonalDetails(data);
+  }
+
+  toast("Reading progress updated.");
 }
 
 function renderOnlineDetails(book, metadata) {
@@ -887,9 +993,58 @@ async function refreshBookDetails() {
 function closeDetails(){ if($("detailsDialog").open)$("detailsDialog").close(); activeDetailBookId=null; }
 function moveDetail(direction) { const index=visibleBooks.findIndex(b=>b.id===activeDetailBookId), next=visibleBooks[index+direction]; if(next)openBookDetails(next); }
 async function saveBook(event) {
-  event.preventDefault(); const book={}; fields.forEach(id=>book[id]=$(id).value.trim()); book.id=$("bookId").value||undefined; book.subgenres=selectedValues("subgenres");book.themes=selectedValues("themes");
-  const {data,error}=await supabaseClient.from("books").upsert(book).select().single();
-  if(error){toast(error.message);return;} const i=books.findIndex(x=>x.id===data.id);if(i>=0)books[i]=data;else books.push(data);closeDialog();render();toast("Book saved to the shared library.");
+  event.preventDefault();
+
+  const book = {};
+
+  fields.forEach(id => {
+    const value = $(id).value.trim();
+
+    book[id] = id === "pages_read"
+      ? (value === "" ? 0 : Number(value))
+      : value;
+  });
+
+  book.id = $("bookId").value || undefined;
+  book.subgenres = selectedValues("subgenres");
+  book.themes = selectedValues("themes");
+
+  const totalPages = Number(book.pages);
+
+  if (!Number.isSafeInteger(book.pages_read) || book.pages_read < 0) {
+    toast("Pages read must be a non-negative whole number.");
+    return;
+  }
+
+  if (book.pages && (!Number.isSafeInteger(totalPages) || totalPages < 1)) {
+    toast("Total pages must be a positive whole number.");
+    return;
+  }
+
+  if (book.pages && book.pages_read > totalPages) {
+    toast("Pages read cannot exceed the total page count.");
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("books")
+    .upsert(book)
+    .select()
+    .single();
+
+  if (error) {
+    toast(error.message);
+    return;
+  }
+
+  const i = books.findIndex(x => x.id === data.id);
+
+  if (i >= 0) books[i] = data;
+  else books.push(data);
+
+  closeDialog();
+  render();
+  toast("Book saved to the shared library.");
 }
 async function deleteBook(id) { const b=books.find(x=>x.id===id);if(!b||!confirm(`Remove “${b.title}” from the library?`))return;const {error}=await supabaseClient.from("books").delete().eq("id",id);if(error){toast(error.message);return;}books=books.filter(x=>x.id!==id);render();toast("Book removed."); }
 function exportJson(){const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),books,settings},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="grand-library-backup.json";a.click();URL.revokeObjectURL(url);toast("Library backup exported.");}
@@ -905,5 +1060,9 @@ $("detailPrevBtn").addEventListener("click",()=>moveDetail(-1));$("detailNextBtn
 $("detailsDialog").addEventListener("click",e=>{if(e.target===$("detailsDialog"))closeDetails();});
 $("subgenreFilter").addEventListener("change", render);
 $("themeFilter").addEventListener("change", render);
-$("toolbar").addEventListener("click", clearMultiFilter);
+$("toolbar").addEventListener("click", clearMultiFilter);$("detailPersonal").addEventListener("click", e => {
+  if (e.target.closest("#saveProgressBtn")) {
+    saveReadingProgress();
+  }
+});
 initialise();
