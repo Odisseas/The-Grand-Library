@@ -899,7 +899,26 @@ function renderOnlineDetails(book, metadata) {
   setDetailCover(metadata.cover,book.title);
   $("detailDescription").textContent=metadata.description||"No synopsis is available from this catalogue.";
   $("detailSource").textContent=`Online information from ${metadata.source}`;
-  $("detailMetadata").innerHTML=[detailMeta("Publisher",metadata.publisher),detailMeta("Publication",metadata.publishedDate),detailMeta("Pages",metadata.pageCount),detailMeta("Language",metadata.language),detailMeta("ISBN",(metadata.identifiers||[]).join(" · "))].join("");
+  const onlinePageCount = Number(metadata.pageCount);
+  const hasOnlinePageCount = Number.isSafeInteger(onlinePageCount) && onlinePageCount > 0;
+
+  $("detailMetadata").innerHTML = [
+    detailMeta("Publisher", metadata.publisher),
+    detailMeta("Publication", metadata.publishedDate),
+    detailMeta("Pages", metadata.pageCount),
+    detailMeta("Language", metadata.language),
+    detailMeta("ISBN", (metadata.identifiers || []).join(" · ")),
+    hasOnlinePageCount
+      ? `<div class="detail-page-count-action">
+           <button
+             type="button"
+             id="useOnlinePageCountBtn"
+             data-page-count="${onlinePageCount}">
+             Use this page count
+           </button>
+         </div>`
+      : ""
+  ].join("");
     const catalogueChips = (metadata.categories || [])
     .slice(0, 8)
     .map(x => renderChip(x, 38, "soft", "chip--catalogue"))
