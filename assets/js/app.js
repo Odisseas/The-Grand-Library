@@ -968,7 +968,7 @@ function renderOnlineDetails(book, metadata) {
              id="useOnlinePageCountBtn"
              class="detail-meta-action"
              data-page-count="${onlinePageCount}">
-             Use
+             Use this
            </button>
          </div>
        </div>`
