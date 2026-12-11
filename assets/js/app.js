@@ -255,18 +255,19 @@ async function initialise() {
   if (error) { showAuth(error.message); return; }
   if (!session) { showAuth(); return; }
   await enterLibrary(session.user);
+  let activeUserId = session.user.id;
   supabaseClient.auth.onAuthStateChange((event, newSession) => {
-    console.log("[AUTH EVENT]", event, {
-      hasSession: !!newSession,
-      userId: newSession?.user?.id
-    });
+    console.log("[AUTH EVENT]", event);
   
-    if (event === "SIGNED_IN" && newSession) {
-      console.log("[AUTH EVENT] Entering library");
-      enterLibrary(newSession.user);
-    } else if (event === "SIGNED_OUT" || !newSession) {
-      console.log("[AUTH EVENT] Showing auth screen");
+    if (!newSession) {
+      activeUserId = null;
       showAuth();
+      return;
+    }
+  
+    if (event === "SIGNED_IN" && newSession.user.id !== activeUserId) {
+      activeUserId = newSession.user.id;
+      enterLibrary(newSession.user);
     }
   });
 }
