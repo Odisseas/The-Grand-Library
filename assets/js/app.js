@@ -955,24 +955,31 @@ function renderOnlineDetails(book, metadata) {
   $("detailDescription").textContent=metadata.description||"No synopsis is available from this catalogue.";
   $("detailSource").textContent=`Online information from ${metadata.source}`;
   const onlinePageCount = Number(metadata.pageCount);
-  const hasOnlinePageCount = Number.isSafeInteger(onlinePageCount) && onlinePageCount > 0;
-
-  $("detailMetadata").innerHTML = [
-    detailMeta("Publisher", metadata.publisher),
-    detailMeta("Publication", metadata.publishedDate),
-    detailMeta("Pages", metadata.pageCount),
-    detailMeta("Language", metadata.language),
-    detailMeta("ISBN", (metadata.identifiers || []).join(" · ")),
-    hasOnlinePageCount
-      ? `<div class="detail-page-count-action">
+  const hasOnlinePageCount =
+    Number.isSafeInteger(onlinePageCount) && onlinePageCount > 0;
+  
+  const pagesMeta = hasOnlinePageCount
+    ? `<div class="detail-meta-item">
+         <span>Pages</span>
+         <div class="detail-meta-value">
+           <strong>${escapeHtml(metadata.pageCount)}</strong>
            <button
              type="button"
              id="useOnlinePageCountBtn"
+             class="detail-meta-action"
              data-page-count="${onlinePageCount}">
-             Use this page count
+             Use
            </button>
-         </div>`
-      : ""
+         </div>
+       </div>`
+    : detailMeta("Pages", metadata.pageCount);
+  
+  $("detailMetadata").innerHTML = [
+    detailMeta("Publisher", metadata.publisher),
+    detailMeta("Publication", metadata.publishedDate),
+    pagesMeta,
+    detailMeta("Language", metadata.language),
+    detailMeta("ISBN", (metadata.identifiers || []).join(" · "))
   ].join("");
     const catalogueChips = (metadata.categories || [])
     .slice(0, 8)
