@@ -107,7 +107,13 @@
       <label class="field">Author<input id="author" maxlength="300" placeholder="Author name"></label><label class="field">Series / Universe<input id="series" maxlength="300" placeholder="Series or universe"></label>
       <label class="field">Book number<input id="bookNumber" maxlength="50" placeholder="e.g. 1, 2.5"></label><label class="field">Genre<select id="genre"></select></label>
       <label class="field">Subgenres<select id="subgenres" multiple size="5"></select><small>Use Ctrl (Windows) to select multiple options.</small></label><label class="field">Themes<select id="themes" multiple size="7"></select><small>Use Ctrl (Windows) to select multiple options.</small></label>
-      <label class="field">Publication year<input id="publicationYear" inputmode="numeric" maxlength="10"></label><label class="field">Pages<input id="pages" inputmode="numeric" maxlength="10"></label>
+      <label class="field">Publication year<input id="publicationYear" inputmode="numeric" maxlength="10"></label>
+      <label class="field">Total pages
+        <input id="pages" type="number" min="1" step="1" inputmode="numeric" placeholder="Edition page count">
+      </label>
+      <label class="field">Pages read
+        <input id="pages_read" type="number" min="0" step="1" inputmode="numeric" value="0">
+      </label>
       <label class="field">Reading status<select id="readingStatus"></select></label><label class="field">Ownership status<select id="ownershipStatus"></select></label><label class="field">Purchase priority<select id="purchasePriority"></select></label><label class="field">Rating (out of 5)<input id="rating" inputmode="decimal"></label>
       <label class="field field-wide">Notes<textarea id="notes" rows="3" placeholder="Edition details, impressions, gift ideas…"></textarea></label>
     </div>
