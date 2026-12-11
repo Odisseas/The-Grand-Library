@@ -256,6 +256,7 @@ async function initialise() {
   if (!session) { showAuth(); return; }
   await enterLibrary(session.user);
   let activeUserId = session.user.id;
+  
   supabaseClient.auth.onAuthStateChange((event, newSession) => {
     console.log("[AUTH EVENT]", event);
   
