@@ -433,47 +433,44 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
     right: auto;
   }
 }
-.detail-page-count-action {
-  margin-top: 8px;
+.detail-meta-value {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
 }
 
-.detail-page-count-action button {
+.detail-meta-action {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 7px 12px;
+  padding: 3px 7px;
   border: 1px solid var(--border, #d8dce2);
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--surface, #fff);
   color: var(--text-secondary, #626b78);
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 10px;
   font-weight: 600;
+  line-height: 1.4;
   cursor: pointer;
   transition:
     background 160ms ease,
     border-color 160ms ease,
-    color 160ms ease,
-    transform 160ms ease;
+    color 160ms ease;
 }
 
-.detail-page-count-action button:hover:not(:disabled) {
+.detail-meta-action:hover:not(:disabled) {
   background: var(--surface-hover, #f3f1fa);
   border-color: var(--accent, #886bf2);
   color: var(--accent, #5944a6);
-  transform: translateY(-1px);
 }
 
-.detail-page-count-action button:active:not(:disabled) {
-  transform: translateY(0);
-}
-
-.detail-page-count-action button:disabled {
+.detail-meta-action:disabled {
   opacity: 0.65;
   cursor: default;
 }
 
-.detail-page-count-action button:focus-visible {
+.detail-meta-action:focus-visible {
   outline: 2px solid var(--accent, #886bf2);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
