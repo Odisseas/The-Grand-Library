@@ -255,9 +255,19 @@ async function initialise() {
   if (error) { showAuth(error.message); return; }
   if (!session) { showAuth(); return; }
   await enterLibrary(session.user);
-  supabaseClient.auth.onAuthStateChange((event,newSession)=>{
-    if(event==="SIGNED_IN" && newSession) enterLibrary(newSession.user);
-    else if(event==="SIGNED_OUT" || !newSession) showAuth();
+  supabaseClient.auth.onAuthStateChange((event, newSession) => {
+    console.log("[AUTH EVENT]", event, {
+      hasSession: !!newSession,
+      userId: newSession?.user?.id
+    });
+  
+    if (event === "SIGNED_IN" && newSession) {
+      console.log("[AUTH EVENT] Entering library");
+      enterLibrary(newSession.user);
+    } else if (event === "SIGNED_OUT" || !newSession) {
+      console.log("[AUTH EVENT] Showing auth screen");
+      showAuth();
+    }
   });
 }
 async function enterLibrary(user) { showLibrary(user.email); try { await loadLibrary(); } catch(e) { toast(e.message||"Could not load the library."); } }
