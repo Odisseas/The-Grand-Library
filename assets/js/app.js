@@ -835,6 +835,61 @@ function renderPersonalDetails(book) {
   `;
 }
 
+async function saveOnlinePageCount(pageCount) {
+  const book = books.find(b => b.id === activeDetailBookId);
+  if (!book) return;
+
+  if (!Number.isSafeInteger(pageCount) || pageCount < 1) {
+    toast("Invalid page count.");
+    return;
+  }
+
+  const pagesRead = Number(book.pages_read) || 0;
+
+  if (pagesRead > pageCount) {
+    toast("This page count is lower than your existing reading progress. Update your progress first.");
+    return;
+  }
+
+  const button = $("useOnlinePageCountBtn");
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Saving…";
+  }
+
+  const { data, error } = await supabaseClient
+    .from("books")
+    .update({ pages: String(pageCount) })
+    .eq("id", book.id)
+    .select()
+    .single();
+
+  if (error) {
+    toast(error.message);
+
+    if (button) {
+      button.disabled = false;
+      button.textContent = "Use this page count";
+    }
+    return;
+  }
+
+  const index = books.findIndex(b => b.id === data.id);
+  if (index >= 0) {
+    books[index] = data;
+  }
+
+  if (activeDetailBookId === data.id && $("detailsDialog").open) {
+    renderPersonalDetails(data);
+  }
+
+  if (button) {
+    button.textContent = "Page count saved";
+  }
+
+  toast("Edition page count updated.");
+}
+
 async function saveReadingProgress() {
   const book = books.find(b => b.id === activeDetailBookId);
   if (!book) return;
@@ -1086,6 +1141,12 @@ $("themeFilter").addEventListener("change", render);
 $("toolbar").addEventListener("click", clearMultiFilter);$("detailPersonal").addEventListener("click", e => {
   if (e.target.closest("#saveProgressBtn")) {
     saveReadingProgress();
+  }
+});
+$("detailMetadata").addEventListener("click", e => {
+  const button = e.target.closest("#useOnlinePageCountBtn");
+  if (button) {
+    saveOnlinePageCount(Number(button.dataset.pageCount));
   }
 });
 initialise();
