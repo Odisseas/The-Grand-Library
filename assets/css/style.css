@@ -307,6 +307,199 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
   .chip--reading::before { animation: none; }
 }
 
+
+/* ── Reading progress ─────────────────────────── */
+
+.reading-progress {
+  margin-top: 20px;
+  padding: 17px 18px;
+  border: 1px solid color-mix(in oklch, #886bf2 18%, transparent);
+  border-radius: 12px;
+  background: color-mix(in oklch, #886bf2 5%, var(--surface, #fff));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Heading and percentage */
+
+.reading-progress__heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.reading-progress__heading > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.reading-progress__heading .detail-chip-group__label {
+  font-size: 9px;
+  letter-spacing: 1.4px;
+}
+
+.reading-progress__heading strong {
+  font-size: 27px;
+  line-height: 1;
+  font-weight: 750;
+  letter-spacing: -1px;
+  color: #5944a6;
+}
+
+.reading-progress__count {
+  color: #928879;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  padding-bottom: 2px;
+}
+
+/* Progress track */
+
+.reading-progress__track {
+  position: relative;
+  height: 11px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: color-mix(in oklch, #886bf2 12%, #e8e4ed);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 5%);
+}
+
+.reading-progress__fill {
+  position: relative;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    #5944a6,
+    #886bf2
+  );
+  transition: width 650ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.reading-progress__fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 8%) 25%,
+    rgb(255 255 255 / 24%) 25% 50%,
+    rgb(255 255 255 / 8%) 50% 75%,
+    rgb(255 255 255 / 24%) 75%
+  );
+  background-size: 32px 32px;
+  animation: progress-stripes 1.2s linear infinite;
+}
+
+@keyframes progress-stripes {
+  from { background-position: 0 0; }
+  to { background-position: 32px 0; }
+}
+
+/* Update controls */
+
+.reading-progress__update {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in oklch, #886bf2 13%, transparent);
+}
+
+.reading-progress__update label {
+  margin-right: auto;
+  color: #71695f;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.reading-progress__update input {
+  width: 90px;
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1px solid #ded8eb;
+  border-radius: 7px;
+  background: var(--surface, #fff);
+  color: #514b43;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.reading-progress__update input:focus {
+  border-color: #886bf2;
+  box-shadow: 0 0 0 3px rgb(136 107 242 / 13%);
+}
+
+.reading-progress__update .button {
+  padding: 7px 13px;
+  border-radius: 7px;
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.reading-progress__update .button:hover {
+  transform: translateY(-1px);
+}
+
+/* Missing page count hint */
+
+.reading-progress__hint {
+  margin: -3px 0 0;
+  color: #928879;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .reading-progress__fill,
+  .reading-progress__fill::after,
+  .reading-progress__update input,
+  .reading-progress__update .button {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Small screens */
+
+@media (max-width: 480px) {
+  .reading-progress {
+    padding: 14px;
+  }
+
+  .reading-progress__heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .reading-progress__count {
+    text-align: left;
+  }
+
+  .reading-progress__update {
+    flex-wrap: wrap;
+  }
+}
+
+
 /* Multi-select catalogue filters */
 .filter-dropdown {
   position: relative;
