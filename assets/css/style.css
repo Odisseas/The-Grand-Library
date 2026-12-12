@@ -457,15 +457,15 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
 }
 
 .reading-progress.is-complete .reading-progress__fill {
-  background: linear-gradient(90deg, #b99550, #e0bd72);
+  background: linear-gradient(90deg, #7FAF91, #9BC6A9);
 }
 
 .reading-progress.is-complete .reading-progress__heading strong {
-  color: #b99550;
+  color: #9BC6A9;
 }
 
 .reading-progress.is-complete .reading-progress__track {
-  background: color-mix(in oklch, #c9a45e 15%, transparent);
+  background: color-mix(in oklch, #9BC6A9 18%, transparent);
 }
 
 /* Missing page count hint */
