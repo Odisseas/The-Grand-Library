@@ -907,7 +907,6 @@ async function saveReadingProgress() {
   }
 
   const hasTotalPages = Number.isSafeInteger(totalPages) && totalPages > 0;
-  const isComplete = hasTotalPages && progress === 100;
   
   if (hasTotalPages && pagesRead > totalPages) {
     toast("Pages read cannot exceed the total page count.");
