@@ -456,6 +456,11 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
   transform: translateY(-1px);
 }
 
+.reading-progress.is-complete {
+  border: 1px solid color-mix(in oklch, #9BC6A9 18%, transparent);
+  background: color-mix(in oklch, #9BC6A9 8%, var(--surface, #fff));
+}
+
 .reading-progress.is-complete .reading-progress__fill {
   background: linear-gradient(90deg, #7FAF91, #9BC6A9);
 }
