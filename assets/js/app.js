@@ -765,10 +765,12 @@ function renderPersonalDetails(book) {
   const pagesRead = Number(book.pages_read) || 0;
   const totalPages = Number(book.pages);
   const hasTotalPages = Number.isSafeInteger(totalPages) && totalPages > 0;
+  
 
   const progress = hasTotalPages
     ? Math.min(100, Math.round((pagesRead / totalPages) * 100))
     : 0;
+  const isComplete = hasTotalPages && progress === 100;
 
   $("detailPersonal").innerHTML = `
     <h3>Our library record</h3>
