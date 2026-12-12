@@ -782,11 +782,11 @@ function renderPersonalDetails(book) {
       ${detailMeta("Our edition", hasTotalPages ? `${totalPages} pages` : "")}
     </div>
 
-    <div class="reading-progress">
+    <div class="reading-progress ${isComplete ? "is-complete" : ""}">
       <div class="reading-progress__heading">
         <div>
           <span class="detail-chip-group__label">READING PROGRESS</span>
-          <strong>${hasTotalPages ? `${progress}%` : "Not calculated"}</strong>
+          <strong> ${isComplete ? "✓ Completed" : hasTotalPages ? `${progress}%` : "Not calculated"} </strong>
         </div>
         <span class="reading-progress__count">
           ${pagesRead.toLocaleString()}${hasTotalPages ? ` / ${totalPages.toLocaleString()} pages` : " pages read"}
@@ -905,6 +905,7 @@ async function saveReadingProgress() {
   }
 
   const hasTotalPages = Number.isSafeInteger(totalPages) && totalPages > 0;
+  const isComplete = hasTotalPages && progress === 100;
   
   if (hasTotalPages && pagesRead > totalPages) {
     toast("Pages read cannot exceed the total page count.");
