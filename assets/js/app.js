@@ -898,7 +898,7 @@ async function saveReadingProgress() {
 
   const input = $("detailPagesRead");
   const button = $("saveProgressBtn");
-  const pagesRead = Number(input.value);
+  const enteredPagesRead = Number(input.value);
   const totalPages = Number(book.pages);
 
   if (!Number.isSafeInteger(pagesRead) || pagesRead < 0) {
@@ -907,11 +907,10 @@ async function saveReadingProgress() {
   }
 
   const hasTotalPages = Number.isSafeInteger(totalPages) && totalPages > 0;
-  
-  if (hasTotalPages && pagesRead > totalPages) {
-    toast("Pages read cannot exceed the total page count.");
-    return;
-  }
+
+  const pagesRead = hasTotalPages
+  ? Math.min(enteredPagesRead, totalPages)
+  : enteredPagesRead;
 
   button.disabled = true;
   button.textContent = "Saving…";
