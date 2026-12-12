@@ -901,16 +901,19 @@ async function saveReadingProgress() {
   const enteredPagesRead = Number(input.value);
   const totalPages = Number(book.pages);
 
-  if (!Number.isSafeInteger(pagesRead) || pagesRead < 0) {
+  const enteredPagesRead = Number(input.value);
+  const totalPages = Number(book.pages);
+  
+  if (!Number.isSafeInteger(enteredPagesRead) || enteredPagesRead < 0) {
     toast("Enter a valid non-negative page number.");
     return;
   }
-
+  
   const hasTotalPages = Number.isSafeInteger(totalPages) && totalPages > 0;
-
+  
   const pagesRead = hasTotalPages
-  ? Math.min(enteredPagesRead, totalPages)
-  : enteredPagesRead;
+    ? Math.min(enteredPagesRead, totalPages)
+    : enteredPagesRead;
 
   button.disabled = true;
   button.textContent = "Saving…";
