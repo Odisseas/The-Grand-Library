@@ -900,9 +900,6 @@ async function saveReadingProgress() {
   const button = $("saveProgressBtn");
   const enteredPagesRead = Number(input.value);
   const totalPages = Number(book.pages);
-
-  const enteredPagesRead = Number(input.value);
-  const totalPages = Number(book.pages);
   
   if (!Number.isSafeInteger(enteredPagesRead) || enteredPagesRead < 0) {
     toast("Enter a valid non-negative page number.");
