@@ -862,9 +862,11 @@ function renderPersonalDetails(book) {
           <button class="button button-primary" id="saveProgressBtn" type="button">
             Update
           </button>
-            <button class="button" id="holdReadingBtn" type="button">
+           ${isCurrentlyReading ? `
+            <button class="button button-hold" id="holdReadingBtn" type="button">
               Put on hold
             </button>
+          ` : ""}
         </div>
         
         ${canResume ? `
@@ -980,28 +982,28 @@ async function loadReadingHistory(bookId) {
   const sessionEntries = [...sessions].reverse().map((session, index) => {
     const originalIndex = sessions.length - 1 - index;
     const isFirstRead = originalIndex === 0;
-    const progressLabel = progressPercent !== null
-    ? `In progress (${progressPercent}%)`
-    : "In progress";
-
+    const isActive = !session.completed_at;
+  
     const label = isFirstRead
       ? "First read"
       : `Re-read #${originalIndex + 1}`;
-
+  
+    const progressLabel = progressPercent !== null
+      ? `In progress (${progressPercent}%)`
+      : "In progress";
+  
     return `
-      <article class="reading-history__item ${isActive ? progressLabel : "is-complete"}">
+      <article class="reading-history__item ${isActive ? "is-active" : "is-complete"}">
         <strong class="reading-history__label">${label}</strong>
-
+  
         <span class="reading-history__date">
           ${formatReadingDate(session.started_at)}
         </span>
-
+  
         <span class="reading-history__separator">→</span>
-
+  
         <span class="reading-history__date ${isActive ? "is-current" : ""}">
-          ${session.completed_at
-            ? formatReadingDate(session.completed_at)
-            : "In progress"}
+          ${isActive ? progressLabel : formatReadingDate(session.completed_at)}
         </span>
       </article>
     `;
