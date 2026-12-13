@@ -869,12 +869,119 @@ function renderPersonalDetails(book) {
       `}
     </div>
 
+    <section class="reading-history" id="readingHistory">
+      <div class="reading-history__heading">
+        <h4>Reading history</h4>
+        <span class="reading-history__count">Loading…</span>
+      </div>
+      <p class="reading-history__empty">Loading reading sessions…</p>
+    </section>
+
     ${book.notes ? `
       <div class="detail-notes">
         <span>Our notes</span>
         <p>${escapeHtml(book.notes).replace(/\n/g, "<br>")}</p>
       </div>
     ` : ""}
+  `;
+}
+
+function formatReadingDate(value) {
+  if (!value) return "Unknown date";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "Unknown date";
+
+  return new Intl.DateTimeFormat(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  }).format(date);
+}
+
+async function loadReadingHistory(bookId) {
+  const container = $("readingHistory");
+  if (!container) return;
+
+  const { data, error } = await supabaseClient
+    .from("reading_sessions")
+    .select("id, started_at, completed_at")
+    .eq("book_id", bookId)
+    .order("started_at", { ascending: true });
+
+  // The user may have switched books or closed the modal while loading.
+  if (
+    activeDetailBookId !== bookId ||
+    !$("detailsDialog").open
+  ) {
+    return;
+  }
+
+  if (error) {
+    console.error("[READING HISTORY ERROR]", error);
+
+    container.innerHTML = `
+      <div class="reading-history__heading">
+        <h4>Reading history</h4>
+      </div>
+      <p class="reading-history__empty">
+        Reading history couldn't be loaded.
+      </p>
+    `;
+    return;
+  }
+
+  const sessions = data || [];
+  const completedCount = sessions.filter(session => session.completed_at).length;
+
+  const sessionEntries = [...sessions].reverse().map((session, index) => {
+    const originalIndex = sessions.length - 1 - index;
+    const isFirstRead = originalIndex === 0;
+    const isActive = !session.completed_at;
+
+    const label = isFirstRead
+      ? "First read"
+      : `Re-read #${originalIndex + 1}`;
+
+    return `
+      <article class="reading-history__item ${isActive ? "is-active" : ""}">
+        <div class="reading-history__item-heading">
+          <strong>${label}</strong>
+          ${isActive
+            ? '<span class="reading-history__active">Currently reading</span>'
+            : ""}
+        </div>
+
+        <div class="reading-history__dates">
+          <span>
+            <span class="reading-history__date-label">Started</span>
+            ${formatReadingDate(session.started_at)}
+          </span>
+
+          ${session.completed_at ? `
+            <span>
+              <span class="reading-history__date-label">Finished</span>
+              ${formatReadingDate(session.completed_at)}
+            </span>
+          ` : ""}
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  container.innerHTML = `
+    <div class="reading-history__heading">
+      <h4>Reading history</h4>
+      <span class="reading-history__count">
+        ${completedCount} ${completedCount === 1 ? "completed read" : "completed reads"}
+      </span>
+    </div>
+
+    ${sessions.length
+      ? `<div class="reading-history__list">${sessionEntries}</div>`
+      : `<p class="reading-history__empty">No reading sessions recorded yet.</p>`
+    }
   `;
 }
 
@@ -981,6 +1088,7 @@ async function saveReadingProgress() {
   // Refresh both the detail view and the library row/status filters.
   if (activeDetailBookId === data.id && $("detailsDialog").open) {
     renderPersonalDetails(data);
+    loadReadingHistory(data.id);
   }
 
   render();
@@ -1098,6 +1206,8 @@ async function openBookDetails(book) {
   $("detailPrevBtn").disabled=currentIndex<=0; $("detailNextBtn").disabled=currentIndex<0||currentIndex>=visibleBooks.length-1;
   $("detailRefreshBtn").disabled=false; $("detailRefreshBtn").textContent="↻ Refresh info";
   $("detailsDialog").showModal();
+
+  loadReadingHistory(book.id);
 
   const isCurrent = () => $("detailsDialog").open && activeDetailBookId===book.id;
   try {
