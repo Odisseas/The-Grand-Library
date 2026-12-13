@@ -862,15 +862,10 @@ function renderPersonalDetails(book) {
           <button class="button button-primary" id="saveProgressBtn" type="button">
             Update
           </button>
-        </div>
-        
-        ${isCurrentlyReading ? `
-          <div class="reading-progress__update reading-progress__state-action">
             <button class="button" id="holdReadingBtn" type="button">
               Put on hold
             </button>
-          </div>
-        ` : ""}
+        </div>
         
         ${canResume ? `
           <div class="reading-progress__update reading-progress__state-action">
