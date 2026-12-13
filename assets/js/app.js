@@ -928,14 +928,13 @@ async function saveReadingProgress() {
   const button = $("saveProgressBtn");
   const enteredPagesRead = Number(input.value);
   const totalPages = Number(book.pages);
-  
+
   if (!Number.isSafeInteger(enteredPagesRead) || enteredPagesRead < 0) {
     toast("Enter a valid non-negative page number.");
     return;
   }
-  
+
   const hasTotalPages = Number.isSafeInteger(totalPages) && totalPages > 0;
-  
   const pagesRead = hasTotalPages
     ? Math.min(enteredPagesRead, totalPages)
     : enteredPagesRead;
@@ -943,31 +942,38 @@ async function saveReadingProgress() {
   button.disabled = true;
   button.textContent = "Saving…";
 
-  const { data, error } = await supabaseClient
-    .from("books")
-    .update({ pages_read: pagesRead })
-    .eq("id", book.id)
-    .select()
-    .single();
+  const { data, error } = await supabaseClient.rpc("transition_reading", {
+    p_book_id: book.id,
+    p_action: "progress",
+    p_pages_read: pagesRead
+  });
 
   if (error) {
     toast(error.message);
-    button.disabled = false;
-    button.textContent = "Update";
+
+    if (button.isConnected) {
+      button.disabled = false;
+      button.textContent = "Update";
+    }
+
     return;
   }
 
   const index = books.findIndex(b => b.id === data.id);
-
   if (index >= 0) {
     books[index] = data;
   }
 
+  // Refresh both the detail view and the library row/status filters.
   if (activeDetailBookId === data.id && $("detailsDialog").open) {
     renderPersonalDetails(data);
   }
 
-  toast("Reading progress updated.");
+  render();
+
+  toast(data.readingStatus === "Completed"
+    ? "Book completed! Reading session saved."
+    : "Reading progress updated.");
 }
 
 function renderOnlineDetails(book, metadata) {
