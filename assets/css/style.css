@@ -408,9 +408,18 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
 .reading-progress__update {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding-top: 12px;
-  border-top: 1px solid color-mix(in oklch, #886bf2 13%, transparent);
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.button-hold {
+  background: #8a641f;
+  color: #fff;
+  border-color: #8a641f;
+}
+
+.button-hold:hover {
+  background: #725119;
 }
 
 .reading-progress__update label {
@@ -471,6 +480,18 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
 
 .reading-progress.is-complete .reading-progress__track {
   background: color-mix(in oklch, #9BC6A9 18%, transparent);
+}
+
+.reading-history__hide {
+  display: none;
+}
+
+.reading-history__collapse[open] .reading-history__expand {
+  display: none;
+}
+
+.reading-history__collapse[open] .reading-history__hide {
+  display: inline;
 }
 
 /* Missing page count hint */
