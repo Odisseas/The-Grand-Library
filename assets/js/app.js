@@ -288,6 +288,27 @@ async function loadLibrary() {
   books=bookResult.data||[]; settings=settingsResult.data.settings||{};
   populateFormOptions(); render();
 }
+
+const DORMANT_AFTER_MS = 60 * 24 * 60 * 60 * 1000;
+
+function getEffectiveReadingStatus(book, now = Date.now()) {
+  const status = book.readingStatus || "";
+
+  // Only actively reading books can become Dormant.
+  if (status !== "Currently Reading") return status;
+
+  // Legacy books without timestamps retain their existing status.
+  const lastActivity = book.progress_updated_at || book.reading_started_at;
+  if (!lastActivity) return status;
+
+  const timestamp = Date.parse(lastActivity);
+  if (!Number.isFinite(timestamp)) return status;
+
+  return now - timestamp >= DORMANT_AFTER_MS
+    ? "Dormant"
+    : status;
+}
+
 function populateFormOptions() {
   fillSelect("genre", settings.genres);
   fillMulti("subgenres", settings.subgenres);
@@ -297,7 +318,7 @@ function populateFormOptions() {
   fillSelect("ownershipStatus", settings.ownershipStatuses);
   fillSelect("purchasePriority", settings.priorities);
 
-  fillSelect("statusFilter", settings.readingStatuses, "All reading statuses");
+  fillSelect("statusFilter",[...optionsFrom(settings.readingStatuses), "Dormant"],"All reading statuses");
   fillSelect("genreFilter", settings.genres, "All genres");
 
   populateFilterOptions("subgenreFilterOptions", settings.subgenres);
@@ -329,7 +350,7 @@ function render() {
 
     return (
       (!query || hay.includes(query)) &&
-      (!status || b.readingStatus === status) &&
+      (!status || getEffectiveReadingStatus(b) === status) &&
       (!genre || b.genre === genre) &&
       matchesAny(b.subgenres, selectedSubgenres) &&
       matchesAny(b.themes, selectedThemes)
@@ -349,7 +370,10 @@ function render() {
   $("bookRows").innerHTML=filtered.map(b=>{
     const genre=(settings.genres||[]).find(x=>x.name===b.genre);
     const genreHue=colorToHue(genre?.color,215);
-    const statusHue=statusHues[b.readingStatus] ?? 215;
+    const effectiveStatus = getEffectiveReadingStatus(b);
+    const statusHue = effectiveStatus === "Dormant"
+      ? 215
+      : statusHues[effectiveStatus] ?? 215;
     return `<tr data-row-id="${escapeHtml(b.id)}" class="book-row" tabindex="0" aria-label="View details for ${escapeHtml(b.title)}">
       <td>
         <div class="book-cell">
@@ -364,12 +388,12 @@ function render() {
         </div>
       </td>
       <td>${b.genre?renderChip(b.genre,genreHue):"—"}</td>
-      <td>${b.readingStatus
+      <td>${effectiveStatus
         ? renderChip(
-            b.readingStatus,
+            effectiveStatus,
             statusHue,
             "soft",
-            b.readingStatus === "Currently Reading" ? "chip--reading" : ""
+            effectiveStatus === "Currently Reading" ? "chip--reading" : ""
           )
         : "—"}
       </td>
@@ -728,12 +752,16 @@ function renderPersonalDetails(book) {
     ? renderChip(book.genre, colorToHue((settings.genres || []).find(x => x.name === book.genre)?.color, 215))
     : "";
 
-  const statusChip = book.readingStatus
+  const effectiveStatus = getEffectiveReadingStatus(book);
+  
+  const statusChip = effectiveStatus
     ? renderChip(
-        book.readingStatus,
-        statusHues[book.readingStatus] ?? 215,
+        effectiveStatus,
+        effectiveStatus === "Dormant"
+          ? 215
+          : statusHues[effectiveStatus] ?? 215,
         "soft",
-        book.readingStatus === "Currently Reading" ? "chip--reading" : ""
+        effectiveStatus === "Currently Reading" ? "chip--reading" : ""
       )
     : "";
 
