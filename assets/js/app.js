@@ -790,15 +790,15 @@ function renderPersonalDetails(book) {
     chipGroup("Themes", themeChips)
   ].join("");
 
-  const pagesRead = Number(book.pages_read) || 0;
+    const pagesRead = Number(book.pages_read) || 0;
   const totalPages = Number(book.pages);
   const hasTotalPages = Number.isSafeInteger(totalPages) && totalPages > 0;
-  
 
   const progress = hasTotalPages
     ? Math.min(100, Math.round((pagesRead / totalPages) * 100))
     : 0;
-  const isComplete = hasTotalPages && progress === 100;
+
+  const isComplete = book.readingStatus === "Completed";
 
   $("detailPersonal").innerHTML = `
     <h3>Our library record</h3>
@@ -816,8 +816,9 @@ function renderPersonalDetails(book) {
       <div class="reading-progress__heading">
         <div>
           <span class="detail-chip-group__label">READING PROGRESS</span>
-          <strong> ${isComplete ? "✓ Completed" : hasTotalPages ? `${progress}%` : "Not calculated"} </strong>
+          <strong>${isComplete ? "✓ Completed" : hasTotalPages ? `${progress}%` : "Not calculated"}</strong>
         </div>
+
         <span class="reading-progress__count">
           ${pagesRead.toLocaleString()}${hasTotalPages ? ` / ${totalPages.toLocaleString()} pages` : " pages read"}
         </span>
@@ -834,26 +835,38 @@ function renderPersonalDetails(book) {
         <div class="reading-progress__fill" style="width: ${progress}%"></div>
       </div>
 
-      <div class="reading-progress__update">
-        <label for="detailPagesRead">Pages read</label>
-        <input
-          id="detailPagesRead"
-          type="number"
-          min="0"
-          ${hasTotalPages ? `max="${totalPages}"` : ""}
-          step="1"
-          value="${pagesRead}"
-        >
-        <button class="button button-primary" id="saveProgressBtn" type="button">
-          Update
-        </button>
-      </div>
+      ${isComplete ? `
+        <div class="reading-progress__update">
+          <button
+            class="button button-primary"
+            id="rereadBookBtn"
+            type="button"
+          >
+            Re-read
+          </button>
+        </div>
+      ` : `
+        <div class="reading-progress__update">
+          <label for="detailPagesRead">Pages read</label>
+          <input
+            id="detailPagesRead"
+            type="number"
+            min="0"
+            ${hasTotalPages ? `max="${totalPages}"` : ""}
+            step="1"
+            value="${pagesRead}"
+          >
+          <button class="button button-primary" id="saveProgressBtn" type="button">
+            Update
+          </button>
+        </div>
 
-      ${!hasTotalPages ? `
-        <p class="reading-progress__hint">
-          Add the page count of your edition to calculate reading progress.
-        </p>
-      ` : ""}
+        ${!hasTotalPages ? `
+          <p class="reading-progress__hint">
+            Add the page count of your edition to calculate reading progress.
+          </p>
+        ` : ""}
+      `}
     </div>
 
     ${book.notes ? `
@@ -975,6 +988,49 @@ async function saveReadingProgress() {
   toast(data.readingStatus === "Completed"
     ? "Book completed! Reading session saved."
     : "Reading progress updated.");
+}
+
+async function rereadBook() {
+  const book = books.find(b => b.id === activeDetailBookId);
+  if (!book) return;
+
+  const button = $("rereadBookBtn");
+  if (!button) return;
+
+  button.disabled = true;
+  button.textContent = "Starting…";
+
+  const { data, error } = await supabaseClient.rpc("transition_reading", {
+    p_book_id: book.id,
+    p_action: "reread",
+    p_pages_read: null
+  });
+
+  if (error) {
+    console.error("[REREAD RPC ERROR]", error);
+    toast(error.message);
+
+    if (button.isConnected) {
+      button.disabled = false;
+      button.textContent = "Re-read";
+    }
+
+    return;
+  }
+
+  const index = books.findIndex(b => b.id === data.id);
+
+  if (index >= 0) {
+    books[index] = data;
+  }
+
+  if (activeDetailBookId === data.id && $("detailsDialog").open) {
+    renderPersonalDetails(data);
+  }
+
+  render();
+
+  toast("New reading session started!");
 }
 
 function renderOnlineDetails(book, metadata) {
@@ -1181,9 +1237,15 @@ $("detailPrevBtn").addEventListener("click",()=>moveDetail(-1));$("detailNextBtn
 $("detailsDialog").addEventListener("click",e=>{if(e.target===$("detailsDialog"))closeDetails();});
 $("subgenreFilter").addEventListener("change", render);
 $("themeFilter").addEventListener("change", render);
-$("toolbar").addEventListener("click", clearMultiFilter);$("detailPersonal").addEventListener("click", e => {
+$("toolbar").addEventListener("click", clearMultiFilter);
+$("detailPersonal").addEventListener("click", e => {
   if (e.target.closest("#saveProgressBtn")) {
     saveReadingProgress();
+    return;
+  }
+
+  if (e.target.closest("#rereadBookBtn")) {
+    rereadBook();
   }
 });
 $("detailMetadata").addEventListener("click", e => {
