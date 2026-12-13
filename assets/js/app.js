@@ -3,6 +3,7 @@ let books = [];
 let settings = {};
 let visibleBooks = [];
 let activeDetailBookId = null;
+let readingHistoryRequest = 0;
 const $ = id => document.getElementById(id);
 const fields = [
   "title", "author", "series", "bookNumber", "genre",
@@ -799,6 +800,8 @@ function renderPersonalDetails(book) {
     : 0;
 
   const isComplete = book.readingStatus === "Completed";
+  const isCurrentlyReading = effectiveStatus === "Currently Reading";
+  const canResume = effectiveStatus === "On Hold" || effectiveStatus === "Dormant";
 
   $("detailPersonal").innerHTML = `
     <h3>Our library record</h3>
@@ -860,6 +863,22 @@ function renderPersonalDetails(book) {
             Update
           </button>
         </div>
+        
+        ${isCurrentlyReading ? `
+          <div class="reading-progress__update reading-progress__state-action">
+            <button class="button" id="holdReadingBtn" type="button">
+              Put on hold
+            </button>
+          </div>
+        ` : ""}
+        
+        ${canResume ? `
+          <div class="reading-progress__update reading-progress__state-action">
+            <button class="button button-primary" id="resumeReadingBtn" type="button">
+              Resume reading
+            </button>
+          </div>
+        ` : ""}
 
         ${!hasTotalPages ? `
           <p class="reading-progress__hint">
@@ -908,6 +927,9 @@ function formatReadingDate(value) {
 async function loadReadingHistory(bookId) {
   if (!$("readingHistory")) return;
 
+  // Every new request invalidates any older history request.
+  const requestId = ++readingHistoryRequest;
+
   const { data, error } = await supabaseClient
     .from("reading_sessions")
     .select("id, started_at, completed_at")
@@ -915,6 +937,7 @@ async function loadReadingHistory(bookId) {
     .order("started_at", { ascending: true });
 
   if (
+    requestId !== readingHistoryRequest ||
     activeDetailBookId !== bookId ||
     !$("detailsDialog").open
   ) {
@@ -1114,6 +1137,57 @@ async function saveReadingProgress() {
     : "Reading progress updated.");
 }
 
+async function changeReadingState(action) {
+  const book = books.find(b => b.id === activeDetailBookId);
+  if (!book) return;
+
+  const buttonId = action === "hold"
+    ? "holdReadingBtn"
+    : "resumeReadingBtn";
+
+  const button = $(buttonId);
+  if (!button) return;
+
+  const originalText = button.textContent;
+
+  button.disabled = true;
+  button.textContent = action === "hold"
+    ? "Pausing…"
+    : "Resuming…";
+
+  const { data, error } = await supabaseClient.rpc("transition_reading", {
+    p_book_id: book.id,
+    p_action: action,
+    p_pages_read: null
+  });
+
+  if (error) {
+    console.error("[READING STATE ERROR]", error);
+    toast(error.message);
+
+    if (button.isConnected) {
+      button.disabled = false;
+      button.textContent = originalText;
+    }
+
+    return;
+  }
+
+  const index = books.findIndex(b => b.id === data.id);
+  if (index >= 0) books[index] = data;
+
+  if (activeDetailBookId === data.id && $("detailsDialog").open) {
+    renderPersonalDetails(data);
+    await loadReadingHistory(data.id);
+  }
+
+  render();
+
+  toast(action === "hold"
+    ? "Book put on hold."
+    : "Reading resumed.");
+}
+
 async function rereadBook() {
   const book = books.find(b => b.id === activeDetailBookId);
   if (!book) return;
@@ -1143,18 +1217,15 @@ async function rereadBook() {
   }
 
   const index = books.findIndex(b => b.id === data.id);
-
-  if (index >= 0) {
-    books[index] = data;
-  }
-
+  if (index >= 0) books[index] = data;
+  
   if (activeDetailBookId === data.id && $("detailsDialog").open) {
     renderPersonalDetails(data);
+    await loadReadingHistory(data.id);
   }
-
+  
   render();
-
-  toast("New reading session started!");
+  toast("Re-reading started!");
 }
 
 function renderOnlineDetails(book, metadata) {
@@ -1372,6 +1443,16 @@ $("detailPersonal").addEventListener("click", e => {
 
   if (e.target.closest("#rereadBookBtn")) {
     rereadBook();
+    return;
+  }
+
+  if (e.target.closest("#holdReadingBtn")) {
+    changeReadingState("hold");
+    return;
+  }
+
+  if (e.target.closest("#resumeReadingBtn")) {
+    changeReadingState("resume");
   }
 });
 $("detailMetadata").addEventListener("click", e => {
