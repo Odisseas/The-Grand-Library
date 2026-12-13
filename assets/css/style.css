@@ -751,14 +751,18 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
   background: var(--surface, #fff);
 }
 
+.reading-history__item {
+  border: 1px solid var(--border, #dce1e5);
+}
+
 .reading-history__item.is-active {
   background: rgba(136, 107, 242, 0.09);
-  border-left: 3px solid #886BF2;
+  border-color: rgba(136, 107, 242, 0.45);
 }
 
 .reading-history__item.is-complete {
   background: rgba(46, 160, 110, 0.045);
-  border-left: 3px solid #75b99a;
+  border-color: rgba(46, 160, 110, 0.2);
 }
 
 .reading-history__label {
