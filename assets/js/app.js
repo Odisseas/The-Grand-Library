@@ -969,17 +969,27 @@ async function loadReadingHistory(bookId) {
     session => session.completed_at
   ).length;
 
+  const book = books.find(b => b.id === bookId);
+  const totalPages = Number.parseInt(book?.pages, 10);
+  const pagesRead = Number.parseInt(book?.pages_read, 10) || 0;
+  
+  const progressPercent = totalPages > 0
+    ? Math.min(100, Math.round((pagesRead / totalPages) * 100))
+    : null;
+
   const sessionEntries = [...sessions].reverse().map((session, index) => {
     const originalIndex = sessions.length - 1 - index;
     const isFirstRead = originalIndex === 0;
-    const isActive = !session.completed_at;
+    const progressLabel = progressPercent !== null
+    ? `In progress (${progressPercent}%)`
+    : "In progress";
 
     const label = isFirstRead
       ? "First read"
       : `Re-read #${originalIndex + 1}`;
 
     return `
-      <article class="reading-history__item ${isActive ? "is-active" : "is-complete"}">
+      <article class="reading-history__item ${isActive ? progressLabel : "is-complete"}">
         <strong class="reading-history__label">${label}</strong>
 
         <span class="reading-history__date">
@@ -1006,7 +1016,10 @@ async function loadReadingHistory(bookId) {
           ${completedCount} ${completedCount === 1 ? "completed read" : "completed reads"}
         </span>
 
-        <span class="reading-history__chevron">⌄</span>
+        <span class="reading-history__toggle">
+          <span class="reading-history__expand">Expand</span>
+          <span class="reading-history__hide">Hide</span>
+        </span>
       </summary>
 
       <div class="reading-history__content">
