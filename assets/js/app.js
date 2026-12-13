@@ -948,7 +948,8 @@ async function saveReadingProgress() {
     p_pages_read: pagesRead
   });
 
-  if (error) {
+  if (error) {    
+    console.error("[READING RPC ERROR]", error);
     toast(error.message);
 
     if (button.isConnected) {
