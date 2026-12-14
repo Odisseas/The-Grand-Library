@@ -2,7 +2,8 @@ console.info("[Grand Library] bookDetailsController.js loaded");
 
 import {
   updateBookIdentity,
-  updateBookCatalogueCategories
+  updateBookCatalogueCategories,
+  updateBookClassification
 } from "./data.js";
 import { getMetadataIdentitySuggestions, writeMetadataCache } from "./metadata.js";
 
@@ -226,6 +227,46 @@ export function createBookDetailsController({
     }
   }
 
+  async function applyClassificationSuggestions() {
+    const book = getBooks().find(item => item.id === getActiveDetailBookId());
+    if (!book || !activeMetadata) return;
+
+    const selected = detailUI.getSelectedClassificationSuggestions();
+    if (!selected.genre && !selected.subgenres.length && !selected.themes.length) {
+      toast("Select at least one classification suggestion first.");
+      return;
+    }
+
+    const classification = {
+      genre: selected.genre || book.genre || "",
+      subgenres: [...new Set([...(book.subgenres || []), ...selected.subgenres])],
+      themes: [...new Set([...(book.themes || []), ...selected.themes])]
+    };
+
+    const button = $("detailClassification").querySelector("[data-apply-classification]");
+    if (button) button.disabled = true;
+
+    try {
+      const { data, error } = await updateBookClassification(
+        getSupabaseClient(),
+        book.id,
+        classification
+      );
+      if (error) throw error;
+      if (!data) throw new Error("The classification was not saved.");
+
+      updateBook(data);
+      detailUI.renderPersonalDetails(data);
+      detailUI.renderClassificationSuggestions(data, activeMetadata);
+      renderLibrary();
+      toast("Classification saved to the shared library.");
+    } catch (error) {
+      console.warn("Book classification update failed:", error);
+      toast(error.message || "Could not save the classification.");
+      if (button) button.disabled = false;
+    }
+  }
+
   function closeDetails() {
     if ($("detailsDialog").open) $("detailsDialog").close();
     setActiveDetailBookId(null);
@@ -244,6 +285,7 @@ export function createBookDetailsController({
     openBookDetails,
     refreshBookDetails,
     applyMetadataCorrection,
+    applyClassificationSuggestions,
     closeDetails,
     moveDetail
   };
