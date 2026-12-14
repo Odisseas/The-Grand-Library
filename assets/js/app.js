@@ -1,12 +1,4 @@
-import {
-  colorToHue,
-  renderChip,
-  ownershipHue,
-  priorityHue,
-  semanticChipHue,
-  escapeHtml,
-  optionsFrom
-} from "./utils.js";
+import { escapeHtml, optionsFrom } from "./utils.js";
 import {
   metadataKey,
   readMetadataCache,
@@ -23,12 +15,9 @@ import { createRowCoverManager } from "./covers.js";
 import { createBookDetailsRenderer } from "./details.js";
 import { createReadingController } from "./readingController.js";
 import { createBookFormController } from "./bookForm.js";
-import {
-  filterBooks,
-  isWishlistBook
-} from "./library.js";
 import { createFilterController } from "./filters.js";
 import { createBookDetailsController } from "./bookDetailsController.js";
+import { createLibraryView } from "./libraryView.js";
 
 
 let supabaseClient;
@@ -64,6 +53,20 @@ const detailUI = createBookDetailsRenderer({
   statusHues
 });
 
+const filters = createFilterController({
+  $,
+  renderLibrary: render
+});
+const libraryView = createLibraryView({
+  $,
+  getBooks: () => books,
+  getSettings: () => settings,
+  setVisibleBooks: filtered => { visibleBooks = filtered; },
+  filters,
+  rowCovers,
+  statusHues
+});
+
 const readingController = createReadingController({
   $,
   getSupabaseClient: () => supabaseClient,
@@ -90,10 +93,7 @@ const bookDetails = createBookDetailsController({
   lookupBookMetadata,
   toast
 });
-const filters = createFilterController({
-  $,
-  renderLibrary: render
-});
+
 const bookForm = createBookFormController({
   $,
   getSupabaseClient: () => supabaseClient,
@@ -158,74 +158,7 @@ function populateFormOptions() {
 
   filters.populateOptions(settings);
 }
-function render() {
-  const query = $("searchInput").value.trim().toLowerCase();
-  const status = $("statusFilter").value;
-  const genre = $("genreFilter").value;
-
-  const selectedSubgenres = filters.selectedValues("subgenreFilterOptions");
-  const selectedThemes = filters.selectedValues("themeFilterOptions");
-
-  filters.updateSummary("subgenreFilter", "Subgenres", selectedSubgenres.length);
-  filters.updateSummary("themeFilter", "Themes", selectedThemes.length);
-
-  const filtered = filterBooks(books, {
-    query,
-    status,
-    genre,
-    selectedSubgenres,
-    selectedThemes
-  });
-  $("statTotal").textContent=books.length; $("statCompleted").textContent=books.filter(b=>b.readingStatus==="Completed").length;
-  $("statReading").textContent=books.filter(b=>b.readingStatus==="Currently Reading").length;
-  $("statWishlist").textContent = books.filter(isWishlistBook).length;
-  $("resultCount").textContent=`${filtered.length} ${filtered.length===1?"book":"books"}`;
-  $("emptyState").hidden=filtered.length!==0||books.length!==0;
-  // After filtering and sorting:
-  visibleBooks = filtered;
-  if(!filtered.length){
-    rowCovers.disconnect();
-    $("bookRows").innerHTML=books.length?'<tr><td colspan="6" class="empty">No books match those filters.</td></tr>':"";
-    return;
-  }
-  $("bookRows").innerHTML=filtered.map(b=>{
-    const genre=(settings.genres||[]).find(x=>x.name===b.genre);
-    const genreHue=colorToHue(genre?.color,215);
-    const effectiveStatus = getEffectiveReadingStatus(b);
-    const statusHue = effectiveStatus === "Dormant"
-      ? 215
-      : statusHues[effectiveStatus] ?? 215;
-    return `<tr data-row-id="${escapeHtml(b.id)}" class="book-row" tabindex="0" aria-label="View details for ${escapeHtml(b.title)}">
-      <td>
-        <div class="book-cell">
-          <div class="book-cover-slot" data-cover-id="${escapeHtml(b.id)}">
-            <span class="book-row-cover-placeholder" aria-hidden="true">✧</span>
-          </div>
-      
-          <div class="book-info">
-            <div class="book-title">${escapeHtml(b.title)}</div>
-            <div class="book-author">${escapeHtml(b.author||"Author not entered")}${b.series?" · "+escapeHtml(b.series):""}</div>
-          </div>
-        </div>
-      </td>
-      <td>${b.genre?renderChip(b.genre,genreHue):"—"}</td>
-      <td>${effectiveStatus
-        ? renderChip(
-            effectiveStatus,
-            statusHue,
-            "soft",
-            effectiveStatus === "Currently Reading" ? "chip--reading" : ""
-          )
-        : "—"}
-      </td>
-      <td>${b.ownershipStatus?renderChip(b.ownershipStatus,ownershipHue(b.ownershipStatus)):"—"}</td>
-      <td>${b.purchasePriority?renderChip(b.purchasePriority,priorityHue(b.purchasePriority)):"—"}</td>
-      <td><div class="row-actions"><button class="small-action" data-edit="${escapeHtml(b.id)}" type="button">Edit</button><button class="small-action" data-delete="${escapeHtml(b.id)}" type="button">Delete</button></div></td>
-    </tr>`;
-  }).join("");
-
-  rowCovers.observe();
-}
+function render() { libraryView.render(); }
 async function deleteBook(id) { const b=books.find(x=>x.id===id);if(!b||!confirm(`Remove “${b.title}” from the library?`))return;const {error}=await deleteBookRecord(supabaseClient, id);if(error){toast(error.message);return;}books=books.filter(x=>x.id!==id);render();toast("Book removed."); }
 function exportJson(){const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),books,settings},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="grand-library-backup.json";a.click();URL.revokeObjectURL(url);toast("Library backup exported.");}
 
