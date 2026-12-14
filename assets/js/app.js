@@ -25,6 +25,10 @@ import {
   upsertBookRecord,
   deleteBookRecord
 } from "./data.js";
+import {
+  filterBooks,
+  isWishlistBook
+} from "./library.js";
 
 
 let supabaseClient;
@@ -49,24 +53,6 @@ const statusHues = {
   "Re-reading": 278,
   "Unknown / Verify": 285
 };
-
-const WISHLIST_THRESHOLD = 3;
-
-const PRIORITY_SCORES = {
-  Low: 1,
-  Medium: 3,
-  High: 5
-};
-
-function isWishlistBook(book) {
-  if (book.ownershipStatus !== "Not Owned") return false;
-
-  const priorityScore = PRIORITY_SCORES[book.purchasePriority] ?? 0;
-  const manualScore = book.wishlist_override ? 5 : 0;
-
-  return Math.max(priorityScore, manualScore) >= WISHLIST_THRESHOLD;
-}
-
 
 let rowCoverObserver = null;
 const rowCoverQueue = [];
@@ -294,27 +280,13 @@ function render() {
   updateFilterSummary("subgenreFilter", "Subgenres", selectedSubgenres.length);
   updateFilterSummary("themeFilter", "Themes", selectedThemes.length);
 
-  const matchesAny = (bookValues, selectedValues) =>
-    !selectedValues.length ||
-    selectedValues.some(value => (bookValues || []).includes(value));
-
-  const filtered = books.filter(b => {
-    const hay = [
-      b.title,
-      b.author,
-      b.series,
-      ...(b.themes || []),
-      ...(b.subgenres || [])
-    ].join(" ").toLowerCase();
-
-    return (
-      (!query || hay.includes(query)) &&
-      (!status || getEffectiveReadingStatus(b) === status) &&
-      (!genre || b.genre === genre) &&
-      matchesAny(b.subgenres, selectedSubgenres) &&
-      matchesAny(b.themes, selectedThemes)
-    );
-  }).sort((a, b) => a.title.localeCompare(b.title));
+  const filtered = filterBooks(books, {
+    query,
+    status,
+    genre,
+    selectedSubgenres,
+    selectedThemes
+  });
   $("statTotal").textContent=books.length; $("statCompleted").textContent=books.filter(b=>b.readingStatus==="Completed").length;
   $("statReading").textContent=books.filter(b=>b.readingStatus==="Currently Reading").length;
   $("statWishlist").textContent = books.filter(isWishlistBook).length;
