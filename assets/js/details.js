@@ -238,12 +238,13 @@ export function createBookDetailsRenderer({ $, getSettings, statusHues }) {
   function renderClassificationSuggestions(book, metadata) {
     const suggestions = suggestBookClassification(metadata, getSettings());
     const existingGenre = (book?.genre || "").trim().toLocaleLowerCase();
-    const existingSubgenres = new Set(book?.subgenres || []);
-    const existingThemes = new Set(book?.themes || []);
+    const normalise = value => String(value || "").trim().toLocaleLowerCase();
+    const existingSubgenres = new Set((book?.subgenres || []).map(normalise));
+    const existingThemes = new Set((book?.themes || []).map(normalise));
     // Never propose replacing an existing genre; genre changes belong in an explicit edit flow.
     const genres = existingGenre ? [] : suggestions.genres;
-    const subgenres = suggestions.subgenres.filter(item => !existingSubgenres.has(item.name));
-    const themes = suggestions.themes.filter(item => !existingThemes.has(item.name));
+    const subgenres = suggestions.subgenres.filter(item => !existingSubgenres.has(normalise(item.name)));
+    const themes = suggestions.themes.filter(item => !existingThemes.has(normalise(item.name)));
 
     const slot = $("detailClassification");
     if (!metadata) {
