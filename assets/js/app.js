@@ -13,20 +13,16 @@ import {
   lookupBookMetadata
 } from "./metadata.js";
 import {
-  getEffectiveReadingStatus,
-  renderReadingHistoryMarkup
+  getEffectiveReadingStatus
 } from "./reading.js";
 import {
   fetchLibraryData,
-  fetchReadingSessions,
-  updateBookPageCount,
-  completeReadingRecord,
-  transitionReading,
   upsertBookRecord,
   deleteBookRecord
 } from "./data.js";
 import { createRowCoverManager } from "./covers.js";
 import { createBookDetailsRenderer } from "./details.js";
+import { createReadingController } from "./readingController.js";
 import {
   filterBooks,
   isWishlistBook
@@ -38,7 +34,6 @@ let books = [];
 let settings = {};
 let visibleBooks = [];
 let activeDetailBookId = null;
-let readingHistoryRequest = 0;
 const $ = id => document.getElementById(id);
 const fields = [
   "title", "author", "series", "bookNumber", "genre",
@@ -70,6 +65,21 @@ const detailUI = createBookDetailsRenderer({
   $,
   getSettings: () => settings,
   statusHues
+});
+
+const readingController = createReadingController({
+  $,
+  getSupabaseClient: () => supabaseClient,
+  getBooks: () => books,
+  getActiveDetailBookId: () => activeDetailBookId,
+  isDetailsOpen: () => $("detailsDialog").open,
+  updateBook: updated => {
+    const index = books.findIndex(book => book.id === updated.id);
+    if (index >= 0) books[index] = updated;
+  },
+  renderPersonalDetails: book => detailUI.renderPersonalDetails(book),
+  renderLibrary: render,
+  toast
 });
 
 function fillSelect(id, items, placeholder="— Select —") { const el=$(id), values=optionsFrom(items); el.innerHTML=`<option value="">${escapeHtml(placeholder)}</option>`+values.map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join(""); }
@@ -240,274 +250,6 @@ function render() {
 }
 function openDialog(book=null) { $("bookForm").reset(); $("bookId").value=book?.id||""; $("dialogTitle").textContent=book?"Edit book":"Add a book"; fields.forEach(id=>$(id).value=book?.[id]??""); $("wishlistOverride").checked = Boolean(book?.wishlist_override); setSelected("subgenres",book?.subgenres||[]);setSelected("themes",book?.themes||[]);$("bookDialog").showModal();$("title").focus(); }
 function closeDialog(){ if($("bookDialog").open) $("bookDialog").close(); }
-async function loadReadingHistory(bookId) {
-  if (!$("readingHistory")) return;
-
-  // Every new request invalidates any older history request.
-  const requestId = ++readingHistoryRequest;
-
-  const { data, error } = await fetchReadingSessions(supabaseClient, bookId);
-
-  if (
-    requestId !== readingHistoryRequest ||
-    activeDetailBookId !== bookId ||
-    !$("detailsDialog").open
-  ) {
-    return;
-  }
-
-  const container = $("readingHistory");
-  if (!container) return;
-
-  const wasOpen = container.querySelector("details")?.open || false;
-
-  if (error) {
-    console.error("[READING HISTORY ERROR]", error);
-
-    container.innerHTML = `
-      <details class="reading-history__collapse" ${wasOpen ? "open" : ""}>
-        <summary class="reading-history__summary">
-          <span class="reading-history__title">Reading history</span>
-          <span class="reading-history__count">Unavailable</span>
-          <span class="reading-history__chevron">⌄</span>
-        </summary>
-        <div class="reading-history__content">
-          <p class="reading-history__empty">
-            Reading history couldn't be loaded.
-          </p>
-        </div>
-      </details>
-    `;
-    return;
-  }
-
-  const sessions = data || [];
-  const book = books.find(b => b.id === bookId);
-
-  container.innerHTML = renderReadingHistoryMarkup(sessions, book, wasOpen);
-}
-
-async function saveOnlinePageCount(pageCount) {
-  const book = books.find(b => b.id === activeDetailBookId);
-  if (!book) return;
-
-  if (!Number.isSafeInteger(pageCount) || pageCount < 1) {
-    toast("Invalid page count.");
-    return;
-  }
-
-  const pagesRead = Number(book.pages_read) || 0;
-
-  if (pagesRead > pageCount) {
-    toast("This page count is lower than your existing reading progress. Update your progress first.");
-    return;
-  }
-
-  const button = $("useOnlinePageCountBtn");
-  if (button) {
-    button.disabled = true;
-    button.textContent = "Saving…";
-  }
-
-  const { data, error } = await updateBookPageCount(supabaseClient, book.id, pageCount);
-
-  if (error) {
-    toast(error.message);
-
-    if (button) {
-      button.disabled = false;
-      button.textContent = "Use this page count";
-    }
-    return;
-  }
-
-  const index = books.findIndex(b => b.id === data.id);
-  if (index >= 0) {
-    books[index] = data;
-  }
-
-  if (activeDetailBookId === data.id && $("detailsDialog").open) {
-    detailUI.renderPersonalDetails(data);
-  }
-
-  if (button) {
-    button.textContent = "Page count saved";
-  }
-
-  toast("Edition page count updated.");
-}
-
-async function completeReading() {
-  const book = books.find(b => b.id === activeDetailBookId);
-  if (!book) return;
-
-  if (!confirm(`Mark "${book.title}" as completed?`)) return;
-
-  const button = $("completeReadingBtn");
-  button.disabled = true;
-  button.textContent = "Completing…";
-
-  const { data, error } = await completeReadingRecord(supabaseClient, book.id);
-
-  if (error) {
-    toast(error.message);
-
-    if (button.isConnected) {
-      button.disabled = false;
-      button.innerHTML = '<span aria-hidden="true">✓</span> Complete';
-    }
-    return;
-  }
-
-  const index = books.findIndex(b => b.id === data.id);
-  if (index >= 0) books[index] = data;
-
-  if (activeDetailBookId === data.id && $("detailsDialog").open) {
-    detailUI.renderPersonalDetails(data);
-    loadReadingHistory(data.id);
-  }
-
-  render();
-  toast("Book completed! Reading session saved.");
-}
-
-async function saveReadingProgress() {
-  const book = books.find(b => b.id === activeDetailBookId);
-  if (!book) return;
-
-  const input = $("detailPagesRead");
-  const button = $("saveProgressBtn");
-  const enteredPagesRead = Number(input.value);
-  const totalPages = Number(book.pages);
-
-  if (!Number.isSafeInteger(enteredPagesRead) || enteredPagesRead < 0) {
-    toast("Enter a valid non-negative page number.");
-    return;
-  }
-
-  const hasTotalPages = Number.isSafeInteger(totalPages) && totalPages > 0;
-  const pagesRead = hasTotalPages
-    ? Math.min(enteredPagesRead, totalPages)
-    : enteredPagesRead;
-
-  button.disabled = true;
-  button.textContent = "Saving…";
-
-  const { data, error } = await transitionReading(supabaseClient, book.id, "progress", pagesRead);
-
-  if (error) {    
-    console.error("[READING RPC ERROR]", error);
-    toast(error.message);
-
-    if (button.isConnected) {
-      button.disabled = false;
-      button.textContent = "Update";
-    }
-
-    return;
-  }
-
-  const index = books.findIndex(b => b.id === data.id);
-  if (index >= 0) {
-    books[index] = data;
-  }
-
-  // Refresh both the detail view and the library row/status filters.
-  if (activeDetailBookId === data.id && $("detailsDialog").open) {
-    detailUI.renderPersonalDetails(data);
-    loadReadingHistory(data.id);
-  }
-
-  render();
-
-  toast(data.readingStatus === "Completed"
-    ? "Book completed! Reading session saved."
-    : "Reading progress updated.");
-}
-
-async function changeReadingState(action) {
-  const book = books.find(b => b.id === activeDetailBookId);
-  if (!book) return;
-
-  const buttonId = action === "hold"
-    ? "holdReadingBtn"
-    : "resumeReadingBtn";
-
-  const button = $(buttonId);
-  if (!button) return;
-
-  const originalText = button.textContent;
-
-  button.disabled = true;
-  button.textContent = action === "hold"
-    ? "Pausing…"
-    : "Resuming…";
-
-  const { data, error } = await transitionReading(supabaseClient, book.id, action, null);
-
-  if (error) {
-    console.error("[READING STATE ERROR]", error);
-    toast(error.message);
-
-    if (button.isConnected) {
-      button.disabled = false;
-      button.textContent = originalText;
-    }
-
-    return;
-  }
-
-  const index = books.findIndex(b => b.id === data.id);
-  if (index >= 0) books[index] = data;
-
-  if (activeDetailBookId === data.id && $("detailsDialog").open) {
-    detailUI.renderPersonalDetails(data);
-    await loadReadingHistory(data.id);
-  }
-
-  render();
-
-  toast(action === "hold"
-    ? "Book put on hold."
-    : "Reading resumed.");
-}
-
-async function rereadBook() {
-  const book = books.find(b => b.id === activeDetailBookId);
-  if (!book) return;
-
-  const button = $("rereadBookBtn");
-  if (!button) return;
-
-  button.disabled = true;
-  button.textContent = "Starting…";
-
-  const { data, error } = await transitionReading(supabaseClient, book.id, "reread", null);
-
-  if (error) {
-    console.error("[REREAD RPC ERROR]", error);
-    toast(error.message);
-
-    if (button.isConnected) {
-      button.disabled = false;
-      button.textContent = "Re-read";
-    }
-
-    return;
-  }
-
-  const index = books.findIndex(b => b.id === data.id);
-  if (index >= 0) books[index] = data;
-  
-  if (activeDetailBookId === data.id && $("detailsDialog").open) {
-    detailUI.renderPersonalDetails(data);
-    await loadReadingHistory(data.id);
-  }
-  
-  render();
-  toast("Re-reading started!");
-}
-
 async function openBookDetails(book) {
   if(!book)return;
   activeDetailBookId=book.id;
@@ -520,7 +262,7 @@ async function openBookDetails(book) {
   $("detailRefreshBtn").disabled=false; $("detailRefreshBtn").textContent="↻ Refresh info";
   $("detailsDialog").showModal();
 
-  loadReadingHistory(book.id);
+  readingController.loadReadingHistory(book.id);
 
   const isCurrent = () => $("detailsDialog").open && activeDetailBookId===book.id;
   try {
@@ -660,32 +402,32 @@ $("themeFilter").addEventListener("change", render);
 $("toolbar").addEventListener("click", clearMultiFilter);
 $("detailPersonal").addEventListener("click", e => {
   if (e.target.closest("#saveProgressBtn")) {
-    saveReadingProgress();
+    readingController.saveReadingProgress();
     return;
   }
 
   if (e.target.closest("#rereadBookBtn")) {
-    rereadBook();
+    readingController.rereadBook();
     return;
   }
 
   if (e.target.closest("#holdReadingBtn")) {
-    changeReadingState("hold");
+    readingController.changeReadingState("hold");
     return;
   }
 
   if (e.target.closest("#resumeReadingBtn")) {
-    changeReadingState("resume");
+    readingController.changeReadingState("resume");
   }
   if (e.target.closest("#completeReadingBtn")) {
-    completeReading();
+    readingController.completeReading();
     return;
   }
 });
 $("detailMetadata").addEventListener("click", e => {
   const button = e.target.closest("#useOnlinePageCountBtn");
   if (button) {
-    saveOnlinePageCount(Number(button.dataset.pageCount));
+    readingController.saveOnlinePageCount(Number(button.dataset.pageCount));
   }
 });
 initialise();
