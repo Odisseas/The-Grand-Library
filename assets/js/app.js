@@ -801,6 +801,7 @@ function renderPersonalDetails(book) {
 
   const isComplete = book.readingStatus === "Completed";
   const isCurrentlyReading = effectiveStatus === "Currently Reading";
+  const canComplete = ["Currently Reading", "Dormant", "On Hold"].includes(effectiveStatus);
   const canResume = effectiveStatus === "On Hold" || effectiveStatus === "Dormant";
 
   $("detailPersonal").innerHTML = `
@@ -841,7 +842,7 @@ function renderPersonalDetails(book) {
       ${isComplete ? `
         <div class="reading-progress__update">
           <button
-            class="button button-primary"
+            class="button button-complete"
             id="rereadBookBtn"
             type="button"
           >
@@ -864,7 +865,17 @@ function renderPersonalDetails(book) {
           </button>
            ${isCurrentlyReading ? `
             <button class="button button-hold" id="holdReadingBtn" type="button">
-              Put on hold
+              <span aria-hidden="true">Ⅱ</span> Put on hold
+            </button>
+          ` : ""}
+          ${canComplete ? `
+            <button
+              class="button button-complete"
+              id="completeReadingBtn"
+              type="button"
+            >
+              <span aria-hidden="true">✓</span>
+              Complete
             </button>
           ` : ""}
         </div>
@@ -1087,6 +1098,42 @@ async function saveOnlinePageCount(pageCount) {
   }
 
   toast("Edition page count updated.");
+}
+
+async function completeReading() {
+  const book = books.find(b => b.id === activeDetailBookId);
+  if (!book) return;
+
+  if (!confirm(`Mark "${book.title}" as completed?`)) return;
+
+  const button = $("completeReadingBtn");
+  button.disabled = true;
+  button.textContent = "Completing…";
+
+  const { data, error } = await supabaseClient.rpc("complete_reading", {
+    p_book_id: book.id
+  });
+
+  if (error) {
+    toast(error.message);
+
+    if (button.isConnected) {
+      button.disabled = false;
+      button.innerHTML = '<span aria-hidden="true">✓</span> Complete';
+    }
+    return;
+  }
+
+  const index = books.findIndex(b => b.id === data.id);
+  if (index >= 0) books[index] = data;
+
+  if (activeDetailBookId === data.id && $("detailsDialog").open) {
+    renderPersonalDetails(data);
+    loadReadingHistory(data.id);
+  }
+
+  render();
+  toast("Book completed! Reading session saved.");
 }
 
 async function saveReadingProgress() {
@@ -1463,6 +1510,10 @@ $("detailPersonal").addEventListener("click", e => {
 
   if (e.target.closest("#resumeReadingBtn")) {
     changeReadingState("resume");
+  }
+  if (e.target.closest("#completeReadingBtn")) {
+    completeReading();
+    return;
   }
 });
 $("detailMetadata").addEventListener("click", e => {
