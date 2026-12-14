@@ -14,31 +14,77 @@ export function getMetadataIdentitySuggestions(book, metadata) {
 
   const normaliseIdentity = value => String(value || "")
     .normalize("NFKD")
-    .replace(/\p{M}/gu, "")
+    .replace(/\\p{M}/gu, "")
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .replace(/[^\\p{L}\\p{N}]+/gu, " ")
     .trim();
 
-  const suggestions = {};
-  const currentTitle = String(book.title || "").trim();
-  const suggestedTitle = String(metadata.title || "").trim();
+  const editDistance = (left, right) => {
+    const previous = Array.from({ length: right.length + 1 }, (_, i) => i);
 
-  if (
-    currentTitle &&
-    suggestedTitle &&
-    currentTitle !== suggestedTitle &&
-    normaliseIdentity(currentTitle) === normaliseIdentity(suggestedTitle)
-  ) {
-    suggestions.title = suggestedTitle;
+    for (let i = 1; i <= left.length; i++) {
+      let diagonal = previous[0];
+      previous[0] = i;
+
+      for (let j = 1; j <= right.length; j++) {
+        const above = previous[j];
+        previous[j] = Math.min(
+          previous[j] + 1,
+          previous[j - 1] + 1,
+          diagonal + (left[i - 1] === right[j - 1] ? 0 : 1)
+        );
+        diagonal = above;
+      }
+    }
+
+    return previous[right.length];
+  };
+
+  const titleWithoutArticle = value =>
+    value.replace(/^(the|a|an)\\s+/, "");
+
+  const currentTitle = normaliseIdentity(book.title);
+  const suggestedTitle = normaliseIdentity(metadata.title);
+  const currentAuthor = normaliseIdentity(book.author);
+  const metadataAuthors = (metadata.authors || [])
+    .map(normaliseIdentity)
+    .filter(Boolean);
+
+  const authorMatches = Boolean(
+    currentAuthor && metadataAuthors.includes(currentAuthor)
+  );
+
+  const suggestions = {};
+  const displayTitle = String(metadata.title || "").trim();
+
+  if (currentTitle && suggestedTitle && displayTitle && book.title !== displayTitle) {
+    const currentComparable = titleWithoutArticle(currentTitle);
+    const suggestedComparable = titleWithoutArticle(suggestedTitle);
+    const distance = editDistance(currentComparable, suggestedComparable);
+    const longestLength = Math.max(currentComparable.length, suggestedComparable.length);
+    const similarity = longestLength
+      ? 1 - distance / longestLength
+      : 0;
+
+    const exactFormattingMatch = currentTitle === suggestedTitle;
+    const confidentSpellingMatch =
+      authorMatches &&
+      longestLength >= 6 &&
+      distance <= 2 &&
+      similarity >= 0.88;
+
+    if (exactFormattingMatch || confidentSpellingMatch) {
+      suggestions.title = displayTitle;
+    }
   }
 
-  const currentAuthor = String(book.author || "").trim();
+  const currentAuthorDisplay = String(book.author || "").trim();
   const matchingAuthor = (metadata.authors || [])
     .map(author => String(author || "").trim())
     .find(author =>
       author &&
-      author !== currentAuthor &&
-      normaliseIdentity(author) === normaliseIdentity(currentAuthor)
+      author !== currentAuthorDisplay &&
+      normaliseIdentity(author) === currentAuthor
     );
 
   if (matchingAuthor) suggestions.author = matchingAuthor;
