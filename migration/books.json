@@ -5,7 +5,7 @@
     "author": "J.R.R. Tolkien",
     "series": "The Lord of the Rings",
     "bookNumber": "1",
-    "genre": "High Fantasy",
+    "genre": "Fantasy",
     "publicationYear": "",
     "pages": "",
     "readingStatus": "Completed",
@@ -13,7 +13,9 @@
     "purchasePriority": "",
     "rating": "",
     "notes": "Previously identified as read.",
-    "subgenres": [],
+    "subgenres": [
+      "High Fantasy"
+    ],
     "themes": []
   },
   {
@@ -22,7 +24,7 @@
     "author": "J.R.R. Tolkien",
     "series": "The Lord of the Rings",
     "bookNumber": "2",
-    "genre": "High Fantasy",
+    "genre": "Fantasy",
     "publicationYear": "",
     "pages": "",
     "readingStatus": "Completed",
@@ -30,7 +32,9 @@
     "purchasePriority": "",
     "rating": "",
     "notes": "Previously identified as read.",
-    "subgenres": [],
+    "subgenres": [
+      "High Fantasy"
+    ],
     "themes": []
   },
   {
@@ -39,7 +43,7 @@
     "author": "J.R.R. Tolkien",
     "series": "The Lord of the Rings",
     "bookNumber": "3",
-    "genre": "High Fantasy",
+    "genre": "Fantasy",
     "publicationYear": "",
     "pages": "",
     "readingStatus": "Completed",
@@ -47,7 +51,9 @@
     "purchasePriority": "",
     "rating": "",
     "notes": "Previously identified as read.",
-    "subgenres": [],
+    "subgenres": [
+      "High Fantasy"
+    ],
     "themes": []
   },
   {
@@ -56,7 +62,7 @@
     "author": "Andrzej Sapkowski",
     "series": "The Witcher",
     "bookNumber": "",
-    "genre": "Dark Fantasy",
+    "genre": "Fantasy",
     "publicationYear": "",
     "pages": "",
     "readingStatus": "Completed",
@@ -64,7 +70,9 @@
     "purchasePriority": "",
     "rating": "",
     "notes": "Previously identified as read.",
-    "subgenres": [],
+    "subgenres": [
+      "Dark Fantasy"
+    ],
     "themes": []
   },
   {
@@ -73,7 +81,7 @@
     "author": "Brandon Sanderson",
     "series": "Mistborn Era 1",
     "bookNumber": "1",
-    "genre": "Epic Fantasy",
+    "genre": "Fantasy",
     "publicationYear": "",
     "pages": "",
     "readingStatus": "Completed",
@@ -81,7 +89,9 @@
     "purchasePriority": "",
     "rating": "",
     "notes": "Previously identified as read.",
-    "subgenres": [],
+    "subgenres": [
+      "Epic Fantasy"
+    ],
     "themes": []
   },
   {
@@ -90,7 +100,7 @@
     "author": "Brandon Sanderson",
     "series": "Mistborn Era 1",
     "bookNumber": "2",
-    "genre": "Epic Fantasy",
+    "genre": "Fantasy",
     "publicationYear": "",
     "pages": "",
     "readingStatus": "Completed",
@@ -98,7 +108,9 @@
     "purchasePriority": "",
     "rating": "",
     "notes": "Previously identified as read.",
-    "subgenres": [],
+    "subgenres": [
+      "Epic Fantasy"
+    ],
     "themes": []
   },
   {
@@ -107,7 +119,7 @@
     "author": "Brandon Sanderson",
     "series": "Mistborn Era 1",
     "bookNumber": "3",
-    "genre": "Epic Fantasy",
+    "genre": "Fantasy",
     "publicationYear": "",
     "pages": "",
     "readingStatus": "Completed",
@@ -115,7 +127,9 @@
     "purchasePriority": "",
     "rating": "",
     "notes": "Previously identified as read.",
-    "subgenres": [],
+    "subgenres": [
+      "Epic Fantasy"
+    ],
     "themes": []
   },
   {
@@ -175,7 +189,7 @@
     "author": "Christopher Buehlman",
     "series": "",
     "bookNumber": "",
-    "genre": "Historical Fantasy",
+    "genre": "Fantasy",
     "publicationYear": "",
     "pages": "",
     "readingStatus": "Completed",
@@ -183,7 +197,9 @@
     "purchasePriority": "",
     "rating": "",
     "notes": "Previously identified as read.",
-    "subgenres": [],
+    "subgenres": [
+      "Historical Fantasy"
+    ],
     "themes": []
   },
   {
@@ -192,7 +208,7 @@
     "author": "Brandon Sanderson",
     "series": "Mistborn Era 2",
     "bookNumber": "1",
-    "genre": "Epic Fantasy",
+    "genre": "Fantasy",
     "publicationYear": "",
     "pages": "",
     "readingStatus": "Unknown / Verify",
@@ -200,7 +216,9 @@
     "purchasePriority": "",
     "rating": "",
     "notes": "Identified among her owned books; reading status not confirmed.",
-    "subgenres": [],
+    "subgenres": [
+      "Epic Fantasy"
+    ],
     "themes": []
   },
   {
@@ -209,7 +227,7 @@
     "author": "Brandon Sanderson",
     "series": "Mistborn Era 2",
     "bookNumber": "2",
-    "genre": "Epic Fantasy",
+    "genre": "Fantasy",
     "publicationYear": "",
     "pages": "",
     "readingStatus": "Unknown / Verify",
@@ -217,7 +235,9 @@
     "purchasePriority": "",
     "rating": "",
     "notes": "Identified among her owned books; reading status not confirmed.",
-    "subgenres": [],
+    "subgenres": [
+      "Epic Fantasy"
+    ],
     "themes": []
   },
   {
@@ -226,7 +246,7 @@
     "author": "Brandon Sanderson",
     "series": "Mistborn Era 2",
     "bookNumber": "3",
-    "genre": "Epic Fantasy",
+    "genre": "Fantasy",
     "publicationYear": "",
     "pages": "",
     "readingStatus": "Unknown / Verify",
@@ -234,7 +254,9 @@
     "purchasePriority": "",
     "rating": "",
     "notes": "Identified among her owned books; reading status not confirmed.",
-    "subgenres": [],
+    "subgenres": [
+      "Epic Fantasy"
+    ],
     "themes": []
   },
   {
@@ -243,7 +265,7 @@
     "author": "Brandon Sanderson",
     "series": "The Stormlight Archive",
     "bookNumber": "2.5",
-    "genre": "Epic Fantasy",
+    "genre": "Fantasy",
     "publicationYear": "",
     "pages": "",
     "readingStatus": "Unknown / Verify",
@@ -251,7 +273,9 @@
     "purchasePriority": "",
     "rating": "",
     "notes": "Identified among her owned books; reading status not confirmed.",
-    "subgenres": [],
+    "subgenres": [
+      "Epic Fantasy"
+    ],
     "themes": []
   },
   {
@@ -277,7 +301,7 @@
     "author": "Tad Williams",
     "series": "Memory, Sorrow, and Thorn",
     "bookNumber": "1",
-    "genre": "High Fantasy",
+    "genre": "Fantasy",
     "publicationYear": "",
     "pages": "",
     "readingStatus": "Unknown / Verify",
@@ -285,7 +309,9 @@
     "purchasePriority": "",
     "rating": "",
     "notes": "Identified among her owned books; reading status not confirmed.",
-    "subgenres": [],
+    "subgenres": [
+      "High Fantasy"
+    ],
     "themes": []
   },
   {
@@ -294,7 +320,7 @@
     "author": "Naomi Novik",
     "series": "Temeraire",
     "bookNumber": "1",
-    "genre": "Historical Fantasy",
+    "genre": "Fantasy",
     "publicationYear": "",
     "pages": "",
     "readingStatus": "Unknown / Verify",
@@ -302,7 +328,9 @@
     "purchasePriority": "",
     "rating": "",
     "notes": "Identified among her owned books; reading status not confirmed.",
-    "subgenres": [],
+    "subgenres": [
+      "Historical Fantasy"
+    ],
     "themes": []
   },
   {
@@ -311,7 +339,7 @@
     "author": "Andrzej Sapkowski",
     "series": "The Witcher",
     "bookNumber": "2",
-    "genre": "Dark Fantasy",
+    "genre": "Fantasy",
     "publicationYear": "",
     "pages": "",
     "readingStatus": "Unknown / Verify",
@@ -319,7 +347,9 @@
     "purchasePriority": "",
     "rating": "",
     "notes": "At least this Witcher volume was identified as owned; reading status not confirmed.",
-    "subgenres": [],
+    "subgenres": [
+      "Dark Fantasy"
+    ],
     "themes": []
   },
   {
@@ -345,7 +375,7 @@
     "author": "Rachel Gillig",
     "series": "The Shepherd King",
     "bookNumber": "1",
-    "genre": "Gothic Fantasy",
+    "genre": "Fantasy",
     "publicationYear": "",
     "pages": "",
     "readingStatus": "Unknown / Verify",
@@ -353,7 +383,9 @@
     "purchasePriority": "",
     "rating": "",
     "notes": "Identified among her owned books; reading status not confirmed.",
-    "subgenres": [],
+    "subgenres": [
+      "Gothic Fantasy"
+    ],
     "themes": []
   },
   {
@@ -362,7 +394,7 @@
     "author": "Rachel Gillig",
     "series": "The Shepherd King",
     "bookNumber": "2",
-    "genre": "Gothic Fantasy",
+    "genre": "Fantasy",
     "publicationYear": "",
     "pages": "",
     "readingStatus": "Unknown / Verify",
@@ -370,7 +402,9 @@
     "purchasePriority": "",
     "rating": "",
     "notes": "Identified among her owned books; reading status not confirmed.",
-    "subgenres": [],
+    "subgenres": [
+      "Gothic Fantasy"
+    ],
     "themes": []
   },
   {
@@ -379,7 +413,7 @@
     "author": "Kerri Maniscalco",
     "series": "Kingdom of the Wicked",
     "bookNumber": "1",
-    "genre": "Romantasy",
+    "genre": "Fantasy",
     "publicationYear": "",
     "pages": "",
     "readingStatus": "Unknown / Verify",
@@ -387,7 +421,9 @@
     "purchasePriority": "",
     "rating": "",
     "notes": "Part of the owned Kingdom of the Wicked trilogy; reading status not confirmed.",
-    "subgenres": [],
+    "subgenres": [
+      "Romantasy"
+    ],
     "themes": []
   },
   {
@@ -396,7 +432,7 @@
     "author": "Kerri Maniscalco",
     "series": "Kingdom of the Wicked",
     "bookNumber": "2",
-    "genre": "Romantasy",
+    "genre": "Fantasy",
     "publicationYear": "",
     "pages": "",
     "readingStatus": "Unknown / Verify",
@@ -404,7 +440,9 @@
     "purchasePriority": "",
     "rating": "",
     "notes": "Part of the owned Kingdom of the Wicked trilogy; reading status not confirmed.",
-    "subgenres": [],
+    "subgenres": [
+      "Romantasy"
+    ],
     "themes": []
   },
   {
@@ -413,7 +451,7 @@
     "author": "Kerri Maniscalco",
     "series": "Kingdom of the Wicked",
     "bookNumber": "3",
-    "genre": "Romantasy",
+    "genre": "Fantasy",
     "publicationYear": "",
     "pages": "",
     "readingStatus": "Unknown / Verify",
@@ -421,7 +459,9 @@
     "purchasePriority": "",
     "rating": "",
     "notes": "Part of the owned Kingdom of the Wicked trilogy; reading status not confirmed.",
-    "subgenres": [],
+    "subgenres": [
+      "Romantasy"
+    ],
     "themes": []
   },
   {
@@ -430,7 +470,7 @@
     "author": "Robin Hobb",
     "series": "The Farseer Trilogy",
     "bookNumber": "2",
-    "genre": "Epic Fantasy",
+    "genre": "Fantasy",
     "publicationYear": "",
     "pages": "",
     "readingStatus": "Unknown / Verify",
@@ -438,7 +478,9 @@
     "purchasePriority": "",
     "rating": "",
     "notes": "Identified among her owned books; reading status not confirmed.",
-    "subgenres": [],
+    "subgenres": [
+      "Epic Fantasy"
+    ],
     "themes": []
   },
   {
@@ -447,7 +489,7 @@
     "author": "Deborah Harkness",
     "series": "All Souls",
     "bookNumber": "2",
-    "genre": "Historical Fantasy",
+    "genre": "Fantasy",
     "publicationYear": "",
     "pages": "",
     "readingStatus": "Unknown / Verify",
@@ -455,7 +497,9 @@
     "purchasePriority": "",
     "rating": "",
     "notes": "Identified among her owned books; reading status not confirmed.",
-    "subgenres": [],
+    "subgenres": [
+      "Historical Fantasy"
+    ],
     "themes": []
   },
   {
