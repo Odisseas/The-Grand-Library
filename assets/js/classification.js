@@ -264,7 +264,7 @@ const THEME_ALIASES = {
   "Curiosity": ["curiosity", "inquiry"],
   "Science": ["science", "scientific method"],
   "Evolution": ["evolution", "evolutionary"],
-  "Genetics": ["genetics", "genes", "heredity"],
+  "Genetics": ["genetics", "genes", "heredity", "gene replication", "gene's eye view", "genes eye view"],
   "Natural Selection": ["natural selection", "survival of the fittest"],
   "Human Behaviour": ["human behavior", "human behaviour", "human nature"],
   "Consciousness": ["consciousness", "self awareness"],
