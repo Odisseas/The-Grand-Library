@@ -27,12 +27,12 @@ export function createReadingController({
     // Every new request invalidates any older history request.
     const requestId = ++readingHistoryRequest;
   
-    const { data, error } = await fetchReadingSessions(supabaseClient, bookId);
+    const { data, error } = await fetchReadingSessions(getSupabaseClient(), bookId);
   
     if (
       requestId !== readingHistoryRequest ||
-      activeDetailBookId !== bookId ||
-      !$("detailsDialog").open
+      getActiveDetailBookId() !== bookId ||
+      !isDetailsOpen()
     ) {
       return;
     }
@@ -63,13 +63,13 @@ export function createReadingController({
     }
   
     const sessions = data || [];
-    const book = books.find(b => b.id === bookId);
+    const book = getBooks().find(b => b.id === bookId);
   
     container.innerHTML = renderReadingHistoryMarkup(sessions, book, wasOpen);
   }
   
   async function saveOnlinePageCount(pageCount) {
-    const book = books.find(b => b.id === activeDetailBookId);
+    const book = getBooks().find(b => b.id === getActiveDetailBookId());
     if (!book) return;
   
     if (!Number.isSafeInteger(pageCount) || pageCount < 1) {
@@ -90,7 +90,7 @@ export function createReadingController({
       button.textContent = "Saving…";
     }
   
-    const { data, error } = await updateBookPageCount(supabaseClient, book.id, pageCount);
+    const { data, error } = await updateBookPageCount(getSupabaseClient(), book.id, pageCount);
   
     if (error) {
       toast(error.message);
@@ -102,13 +102,13 @@ export function createReadingController({
       return;
     }
   
-    const index = books.findIndex(b => b.id === data.id);
+    const index = getBooks().findIndex(b => b.id === data.id);
     if (index >= 0) {
-      books[index] = data;
+      updateBook(data);
     }
   
-    if (activeDetailBookId === data.id && $("detailsDialog").open) {
-      detailUI.renderPersonalDetails(data);
+    if (getActiveDetailBookId() === data.id && isDetailsOpen()) {
+      renderPersonalDetails(data);
     }
   
     if (button) {
@@ -119,7 +119,7 @@ export function createReadingController({
   }
   
   async function completeReading() {
-    const book = books.find(b => b.id === activeDetailBookId);
+    const book = getBooks().find(b => b.id === getActiveDetailBookId());
     if (!book) return;
   
     if (!confirm(`Mark "${book.title}" as completed?`)) return;
@@ -128,7 +128,7 @@ export function createReadingController({
     button.disabled = true;
     button.textContent = "Completing…";
   
-    const { data, error } = await completeReadingRecord(supabaseClient, book.id);
+    const { data, error } = await completeReadingRecord(getSupabaseClient(), book.id);
   
     if (error) {
       toast(error.message);
@@ -140,20 +140,20 @@ export function createReadingController({
       return;
     }
   
-    const index = books.findIndex(b => b.id === data.id);
-    if (index >= 0) books[index] = data;
+    const index = getBooks().findIndex(b => b.id === data.id);
+    if (index >= 0) updateBook(data);
   
-    if (activeDetailBookId === data.id && $("detailsDialog").open) {
-      detailUI.renderPersonalDetails(data);
+    if (getActiveDetailBookId() === data.id && isDetailsOpen()) {
+      renderPersonalDetails(data);
       loadReadingHistory(data.id);
     }
   
-    render();
+    renderLibrary();
     toast("Book completed! Reading session saved.");
   }
   
   async function saveReadingProgress() {
-    const book = books.find(b => b.id === activeDetailBookId);
+    const book = getBooks().find(b => b.id === getActiveDetailBookId());
     if (!book) return;
   
     const input = $("detailPagesRead");
@@ -174,7 +174,7 @@ export function createReadingController({
     button.disabled = true;
     button.textContent = "Saving…";
   
-    const { data, error } = await transitionReading(supabaseClient, book.id, "progress", pagesRead);
+    const { data, error } = await transitionReading(getSupabaseClient(), book.id, "progress", pagesRead);
   
     if (error) {    
       console.error("[READING RPC ERROR]", error);
@@ -188,18 +188,18 @@ export function createReadingController({
       return;
     }
   
-    const index = books.findIndex(b => b.id === data.id);
+    const index = getBooks().findIndex(b => b.id === data.id);
     if (index >= 0) {
-      books[index] = data;
+      updateBook(data);
     }
   
     // Refresh both the detail view and the library row/status filters.
-    if (activeDetailBookId === data.id && $("detailsDialog").open) {
-      detailUI.renderPersonalDetails(data);
+    if (getActiveDetailBookId() === data.id && isDetailsOpen()) {
+      renderPersonalDetails(data);
       loadReadingHistory(data.id);
     }
   
-    render();
+    renderLibrary();
   
     toast(data.readingStatus === "Completed"
       ? "Book completed! Reading session saved."
@@ -207,7 +207,7 @@ export function createReadingController({
   }
   
   async function changeReadingState(action) {
-    const book = books.find(b => b.id === activeDetailBookId);
+    const book = getBooks().find(b => b.id === getActiveDetailBookId());
     if (!book) return;
   
     const buttonId = action === "hold"
@@ -224,7 +224,7 @@ export function createReadingController({
       ? "Pausing…"
       : "Resuming…";
   
-    const { data, error } = await transitionReading(supabaseClient, book.id, action, null);
+    const { data, error } = await transitionReading(getSupabaseClient(), book.id, action, null);
   
     if (error) {
       console.error("[READING STATE ERROR]", error);
@@ -238,15 +238,15 @@ export function createReadingController({
       return;
     }
   
-    const index = books.findIndex(b => b.id === data.id);
-    if (index >= 0) books[index] = data;
+    const index = getBooks().findIndex(b => b.id === data.id);
+    if (index >= 0) updateBook(data);
   
-    if (activeDetailBookId === data.id && $("detailsDialog").open) {
-      detailUI.renderPersonalDetails(data);
+    if (getActiveDetailBookId() === data.id && isDetailsOpen()) {
+      renderPersonalDetails(data);
       await loadReadingHistory(data.id);
     }
   
-    render();
+    renderLibrary();
   
     toast(action === "hold"
       ? "Book put on hold."
@@ -254,7 +254,7 @@ export function createReadingController({
   }
   
   async function rereadBook() {
-    const book = books.find(b => b.id === activeDetailBookId);
+    const book = getBooks().find(b => b.id === getActiveDetailBookId());
     if (!book) return;
   
     const button = $("rereadBookBtn");
@@ -263,7 +263,7 @@ export function createReadingController({
     button.disabled = true;
     button.textContent = "Starting…";
   
-    const { data, error } = await transitionReading(supabaseClient, book.id, "reread", null);
+    const { data, error } = await transitionReading(getSupabaseClient(), book.id, "reread", null);
   
     if (error) {
       console.error("[REREAD RPC ERROR]", error);
@@ -277,15 +277,15 @@ export function createReadingController({
       return;
     }
   
-    const index = books.findIndex(b => b.id === data.id);
-    if (index >= 0) books[index] = data;
+    const index = getBooks().findIndex(b => b.id === data.id);
+    if (index >= 0) updateBook(data);
     
-    if (activeDetailBookId === data.id && $("detailsDialog").open) {
-      detailUI.renderPersonalDetails(data);
+    if (getActiveDetailBookId() === data.id && isDetailsOpen()) {
+      renderPersonalDetails(data);
       await loadReadingHistory(data.id);
     }
     
-    render();
+    renderLibrary();
     toast("Re-reading started!");
   }
 
