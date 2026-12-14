@@ -82,12 +82,12 @@ const GENRE_ALIASES = {
   "Science": ["science writing", "popular science", "scientific work"],
   "Literary Fiction": ["literary novel", "literary novels"],
   "Mystery & Thriller": ["mystery", "mysteries", "thriller", "thrillers", "crime fiction"],
-  "Politics & Society": ["politics", "political science", "social sciences", "social science"],
+  "Politics & Society": ["political science", "social sciences", "social science", "political theory"],
   "Biography & Memoir": ["biography", "biographies", "autobiography", "memoir", "memoirs"],
   "Economics & Business": ["economics", "business", "finance"],
   "Technology & Computing": ["technology", "computers", "computer science"],
   "Religion & Spirituality": ["religion", "spirituality", "theology"],
-  "Nature & Environment": ["nature", "environment", "environmental science"],
+  "Nature & Environment": ["environmental science", "environmental studies", "ecology", "conservation"],
   "Education & Reference": ["education", "reference"]
 };
 
@@ -325,16 +325,23 @@ function catalogueMatches(metadata, taxonomy, aliases) {
     const name = typeof item === "string" ? item : item.name;
     if (!name) continue;
     const phrases = [name, ...(aliases[name] || [])];
-    if (phrases.some(phrase => categories.some(category => includesPhrase(category, phrase)))) {
-      matches.push(name);
-    }
+    const matched = categories.some(category => {
+      // "Biography & Autobiography" is a broad catalogue heading, not proof
+      // that the subject wrote their own life story.
+      if (
+        name === "Autobiography" &&
+        normalise(category) === normalise("Biography & Autobiography")
+      ) return false;
+      return phrases.some(phrase => includesPhrase(category, phrase));
+    });
+    if (matched) matches.push(name);
   }
 
   return { matches, haystack };
 }
 
 const GENERIC_SYNOPSIS_THEMES = new Set([
-  "Adventure", "Animals", "Community", "Culture", "Death & Mortality", "Education",
+  "Adventure", "Animals", "Community", "Culture", "Death & Mortality", "Education", "Friendship",
   "Economics", "Family", "Fear", "Health", "Hope", "Identity", "Knowledge",
   "Love", "Media", "Memory", "Nature", "Politics", "Power", "Religion",
   "Science", "Secrets", "Survival", "Technology", "Time", "Trust", "War", "Work"
@@ -345,8 +352,41 @@ function descriptionMatches(metadata, taxonomy, aliases) {
   if (!description) return [];
   return (taxonomy || []).filter(name => {
     if (GENERIC_SYNOPSIS_THEMES.has(name)) return false;
-    return (aliases[name] || [name]).some(phrase => includesPhrase(description, phrase));
+    return [name, ...(aliases[name] || [])].some(phrase => includesPhrase(description, phrase));
   });
+}
+
+function contextualSubgenreMatches(metadata) {
+  const description = metadata?.description || "";
+  const matches = [];
+
+  // A detective/crime classification needs multiple independent clues;
+  // a lone mention of a murder or investigation is not enough.
+  const detectiveClues = [
+    "disappearance", "murder", "investigation", "detective",
+    "crime", "solve the mystery", "find the truth", "killer"
+  ];
+  if (detectiveClues.filter(clue => includesPhrase(description, clue)).length >= 2) {
+    matches.push("Detective Fiction");
+  }
+
+  // Space opera is suggested only when the synopsis combines a spacefaring
+  // setting with a broad interstellar/universe-scale scope.
+  const spaceOperaClues = [
+    "known universe", "across the universe", "interstellar",
+    "galactic", "space empire", "across the galaxy"
+  ];
+  const hasPlanetaryOrSpaceSetting = [
+    "planet", "space", "galaxy", "universe", "star system"
+  ].some(clue => includesPhrase(description, clue));
+  if (
+    hasPlanetaryOrSpaceSetting &&
+    spaceOperaClues.filter(clue => includesPhrase(description, clue)).length >= 1
+  ) {
+    matches.push("Space Opera");
+  }
+
+  return matches;
 }
 
 export function suggestBookClassification(metadata, settings = {}) {
@@ -359,7 +399,10 @@ export function suggestBookClassification(metadata, settings = {}) {
   const categoryGenres = catalogueMatches(metadata, genres, GENRE_ALIASES).matches;
   const synopsisGenres = descriptionMatches(metadata, genres, GENRE_ALIASES);
   const categorySubgenres = catalogueMatches(metadata, subgenres, SUBGENRE_ALIASES).matches;
-  const synopsisSubgenres = descriptionMatches(metadata, subgenres, SUBGENRE_ALIASES);
+  const synopsisSubgenres = [
+    ...descriptionMatches(metadata, subgenres, SUBGENRE_ALIASES),
+    ...contextualSubgenreMatches(metadata).filter(name => subgenres.includes(name))
+  ];
   const categoryThemes = catalogueMatches(metadata, themes, THEME_ALIASES).matches;
   const synopsisThemes = descriptionMatches(metadata, themes, THEME_ALIASES);
 
