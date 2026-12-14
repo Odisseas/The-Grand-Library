@@ -862,11 +862,17 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
 .metadata-correction button:hover{color:var(--gold)}
 .metadata-correction button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:2px}
 
-/* Reviewable rule-based classification suggestions */
+/* Optional classification suggestions inside the library record */
 .detail-classification:empty{display:none}
-.classification-suggestions{margin-top:18px;padding:16px 18px;border:1px solid rgba(89,68,166,.18);border-radius:12px;background:rgba(89,68,166,.035)}
-.classification-suggestions__heading h3{margin:0 0 5px;font-family:var(--font-display,Georgia,serif);font-size:17px;color:var(--ink,#302b2a)}
-.classification-suggestions__heading p,.classification-empty{margin:0 0 14px;color:var(--muted,#857d76);font-size:12px;line-height:1.5}
+.classification-suggestions{margin-top:16px;border:1px solid rgba(89,68,166,.18);border-radius:9px;background:rgba(89,68,166,.025);overflow:hidden}
+.classification-suggestions__summary{display:flex;align-items:center;gap:9px;padding:11px 13px;cursor:pointer;list-style:none;user-select:none}
+.classification-suggestions__summary::-webkit-details-marker{display:none}
+.classification-suggestions__title{font-size:12px;font-weight:700;color:var(--wine,#5944a6)}
+.classification-suggestions__hint{margin-left:auto;font-size:10px;color:var(--muted,#928879)}
+.classification-suggestions__chevron{font-size:15px;color:var(--muted,#928879);transition:transform 160ms ease}
+.classification-suggestions[open] .classification-suggestions__chevron{transform:rotate(180deg)}
+.classification-suggestions__content{padding:0 13px 13px}
+.classification-suggestions__intro,.classification-empty{margin:0 0 12px;color:var(--muted,#857d76);font-size:11px;line-height:1.5}
 .classification-group{margin-top:13px}
 .classification-options{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
 .classification-option{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid rgba(120,105,90,.2);border-radius:7px;background:rgba(255,255,255,.55);font-size:12px;cursor:pointer}
@@ -874,3 +880,4 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
 .classification-option__name{font-weight:650;color:var(--ink,#302b2a)}
 .classification-option__confidence{font-size:10px;color:var(--muted,#928879);white-space:nowrap}
 .classification-apply{margin-top:16px;font-size:12px}
+.classification-suggestions summary:focus-visible{outline:2px solid var(--accent,#886bf2);outline-offset:-2px}
