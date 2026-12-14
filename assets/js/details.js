@@ -9,11 +9,23 @@ import {
   escapeHtml
 } from "./utils.js";
 import { getEffectiveReadingStatus } from "./reading.js";
+import { getMetadataIdentitySuggestions } from "./metadata.js";
 
 export function createBookDetailsRenderer({ $, getSettings, statusHues }) {
   function detailMeta(label,value) { return value?`<div class="detail-meta-item"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`:""; }
   function setDetailCover(url,title) { const image=$("detailCoverImage"),placeholder=$("detailCoverPlaceholder"); if(url){image.src=url;image.alt=`Cover of ${title}`;image.hidden=false;placeholder.hidden=true;image.onerror=()=>{image.hidden=true;placeholder.hidden=false;};}else{image.removeAttribute("src");image.hidden=true;placeholder.hidden=false;} }
   
+
+  function renderIdentitySuggestions(book, metadata) {
+    const suggestions = getMetadataIdentitySuggestions(book, metadata);
+    const renderSuggestion = (field, value) => value
+      ? `<span class="metadata-correction">Did you mean <button type="button" data-correction-field="${field}" data-correction-value="${escapeHtml(value)}">${escapeHtml(value)}</button>?</span>`
+      : "";
+
+    $("detailTitleCorrection").innerHTML = renderSuggestion("title", suggestions.title);
+    $("detailAuthorCorrection").innerHTML = renderSuggestion("author", suggestions.author);
+  }
+
   function renderPersonalDetails(book) {
     const chipGroup = (label, chips) => {
       if (!chips) return "";
@@ -256,6 +268,7 @@ export function createBookDetailsRenderer({ $, getSettings, statusHues }) {
   return {
     setDetailCover,
     renderPersonalDetails,
-    renderOnlineDetails
+    renderOnlineDetails,
+    renderIdentitySuggestions
   };
 }
