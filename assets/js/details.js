@@ -254,6 +254,7 @@ export function createBookDetailsRenderer({ $, getSettings, statusHues }) {
   
   
   return {
+    setDetailCover,
     renderPersonalDetails,
     renderOnlineDetails
   };
