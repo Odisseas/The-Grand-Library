@@ -1,3 +1,5 @@
+console.info("[Grand Library] metadata.js loaded");
+
 const metadataCachePrefix = "grandLibrary.metadata.v3.";
 const metadataRequests = new Map();
 export function metadataKey(book) { return metadataCachePrefix+`${book.title||""}|${book.author||""}`.toLowerCase().replace(/\s+/g," ").trim(); }
