@@ -514,7 +514,7 @@ async function openBookDetails(book) {
   $("detailTitle").textContent=book.title; $("detailSubtitle").textContent=[book.author,book.series,book.bookNumber?`Book ${book.bookNumber}`:""].filter(Boolean).join(" · ");
   $("detailDescription").textContent="Looking up book information…"; $("detailSource").textContent="Searching book catalogues";
   $("detailMetadata").innerHTML=""; $("detailCategories").innerHTML=""; $("detailExternalLink").hidden=true; $("detailExternalLink").removeAttribute("href");
-  setDetailCover("",book.title); detailUI.renderPersonalDetails(book); $("detailEditBtn").disabled=false;
+  detailUI.setDetailCover("",book.title); detailUI.renderPersonalDetails(book); $("detailEditBtn").disabled=false;
   const currentIndex=visibleBooks.findIndex(b=>b.id===book.id);
   $("detailPrevBtn").disabled=currentIndex<=0; $("detailNextBtn").disabled=currentIndex<0||currentIndex>=visibleBooks.length-1;
   $("detailRefreshBtn").disabled=false; $("detailRefreshBtn").textContent="↻ Refresh info";
