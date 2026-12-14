@@ -85,10 +85,10 @@ export function renderReadingHistoryMarkup(sessions, book, wasOpen = false) {
           ${completedCount} ${completedCount === 1 ? "completed read" : "completed reads"}
         </span>
 
-        <span class="reading-history__toggle">
-          <span class="reading-history__expand">Expand</span>
-          <span class="reading-history__hide">Hide</span>
-        </span>
+        <svg class="collapse-toggle-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <path class="collapse-toggle-icon__line" d="M4 10h12"/>
+          <path class="collapse-toggle-icon__vertical" d="M10 4v12"/>
+        </svg>
       </summary>
 
       <div class="reading-history__content">
