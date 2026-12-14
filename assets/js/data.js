@@ -74,3 +74,16 @@ export async function updateBookIdentity(client, bookId, field, value) {
     .select()
     .single();
 }
+
+export async function updateBookClassification(client, bookId, classification) {
+  return client
+    .from("books")
+    .update({
+      genre: classification.genre,
+      subgenres: classification.subgenres,
+      themes: classification.themes
+    })
+    .eq("id", bookId)
+    .select()
+    .single();
+}
