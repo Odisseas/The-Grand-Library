@@ -221,7 +221,7 @@ const THEME_ALIASES = {
   "Revenge": ["revenge", "vengeance"],
   "Coming of Age": ["coming of age", "bildungsroman"],
   "Good vs Evil": ["good versus evil", "good vs evil", "battle between good and evil"],
-  "Survival": ["survival", "survive", " ಬದುಕ"],
+  "Survival": ["survival", "survive"],
   "Adventure": ["adventure", "adventures"],
   "Power": ["power", "authority", "political power"],
   "Corruption": ["corruption", "corrupt"],
