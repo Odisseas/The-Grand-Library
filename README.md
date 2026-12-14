@@ -31,6 +31,10 @@ The website URL is public, but the library is not. The browser only contains the
 ## Current status
 This is a preparation build, not yet deployed or connected to a live Supabase project. It cannot sign in until `config.js` is filled in and the Supabase SQL setup is completed. No account credentials or keys are included.
 
+## Updating the taxonomy
+
+For an existing live library, run `supabase/update_taxonomy.sql` in the Supabase SQL Editor. It expands the genre, subgenre and theme options while preserving custom settings and moving legacy fantasy genre labels into each affected book's subgenres. Do not rerun the initial seed just to update taxonomy; the seed is intended for initial setup.
+
 ## Notes
 - The first version uses the existing JSON-shaped `library_settings` row to preserve the app's current genre/subgenre/theme options.
 - Book records are shared. Both authorised users can add, edit and delete.
