@@ -28,6 +28,7 @@ create table if not exists public.books (
   genre text not null default '',
   subgenres text[] not null default '{}',
   themes text[] not null default '{}',
+  catalogue_categories text[] not null default '{}',
   "publicationYear" text not null default '',
   pages text not null default '',
   "readingStatus" text not null default 'Not Started',
