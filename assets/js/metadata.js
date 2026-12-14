@@ -79,13 +79,27 @@ export function getMetadataIdentitySuggestions(book, metadata) {
   }
 
   const currentAuthorDisplay = String(book.author || "").trim();
+  const currentAuthorNormalised = normaliseIdentity(currentAuthorDisplay);
   const matchingAuthor = (metadata.authors || [])
     .map(author => String(author || "").trim())
-    .find(author =>
-      author &&
-      author !== currentAuthorDisplay &&
-      normaliseIdentity(author) === currentAuthor
-    );
+    .find(author => {
+      if (!author || author === currentAuthorDisplay) return false;
+
+      const candidate = normaliseIdentity(author);
+      if (!candidate) return false;
+
+      // Preserve exact identity matches, including punctuation/spacing differences.
+      if (candidate === currentAuthorNormalised) return true;
+
+      // A single entered surname may be expanded to the full catalogue name.
+      // Require an exact final-token match to avoid loose partial-name guesses.
+      const enteredWords = currentAuthorNormalised.split(/\\s+/).filter(Boolean);
+      const candidateWords = candidate.split(/\\s+/).filter(Boolean);
+
+      return enteredWords.length === 1 &&
+        candidateWords.length > 1 &&
+        candidateWords[candidateWords.length - 1] === enteredWords[0];
+    });
 
   if (matchingAuthor) suggestions.author = matchingAuthor;
 
