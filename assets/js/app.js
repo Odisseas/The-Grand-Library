@@ -8,7 +8,6 @@ import {
   getEffectiveReadingStatus
 } from "./reading.js";
 import {
-  fetchLibraryData,
   deleteBookRecord
 } from "./data.js";
 import { createRowCoverManager } from "./covers.js";
@@ -18,6 +17,7 @@ import { createBookFormController } from "./bookForm.js";
 import { createFilterController } from "./filters.js";
 import { createBookDetailsController } from "./bookDetailsController.js";
 import { createLibraryView } from "./libraryView.js";
+import { createAppController } from "./appController.js";
 
 
 let supabaseClient;
@@ -111,42 +111,7 @@ function fillSelect(id, items, placeholder="— Select —") { const el=$(id), v
 
 
 function toast(message) { const el=$("toast"); el.textContent=message; el.classList.add("show"); clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove("show"),2600); }
-function showAuth(message="") { $("authPanel").hidden=false; $("libraryApp").hidden=true; $("topActions").hidden=true; $("authMessage").textContent=message; }
-function showLibrary(email) { $("authPanel").hidden=true; $("libraryApp").hidden=false; $("topActions").hidden=false; $("signedInAs").textContent=email||"Signed in"; }
-async function initialise() {
-  const cfg=window.GRAND_LIBRARY_CONFIG||{};
-  if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || cfg.supabaseUrl.includes("YOUR-PROJECT") || cfg.supabaseAnonKey.includes("YOUR_SUPABASE")) { showAuth("Setup is not complete yet. Add your Supabase URL and publishable key to assets/js/config.js."); return; }
-  if (!window.supabase) { showAuth("Supabase could not be loaded. Check your internet connection and reload."); return; }
-  supabaseClient=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
-  const {data:{session},error}=await supabaseClient.auth.getSession();
-  if (error) { showAuth(error.message); return; }
-  if (!session) { showAuth(); return; }
-  await enterLibrary(session.user);
-  let activeUserId = session.user.id;
-  
-  supabaseClient.auth.onAuthStateChange((event, newSession) => {
-    console.log("[AUTH EVENT]", event);
-  
-    if (!newSession) {
-      activeUserId = null;
-      showAuth();
-      return;
-    }
-  
-    if (event === "SIGNED_IN" && newSession.user.id !== activeUserId) {
-      activeUserId = newSession.user.id;
-      enterLibrary(newSession.user);
-    }
-  });
-}
-async function enterLibrary(user) { showLibrary(user.email); try { await loadLibrary(); } catch(e) { toast(e.message||"Could not load the library."); } }
-async function loadLibrary() {
-  const [bookResult,settingsResult] = await fetchLibraryData(supabaseClient);
-  if(bookResult.error) throw bookResult.error;
-  if(settingsResult.error) throw settingsResult.error;
-  books=bookResult.data||[]; settings=settingsResult.data.settings||{};
-  populateFormOptions(); render();
-}
+
 
 
 
@@ -158,12 +123,24 @@ function populateFormOptions() {
 
   filters.populateOptions(settings);
 }
+
+const appController = createAppController({
+  $,
+  getSupabaseClient: () => supabaseClient,
+  setSupabaseClient: client => { supabaseClient = client; },
+  setBooks: value => { books = value; },
+  setSettings: value => { settings = value; },
+  populateFormOptions,
+  render,
+  toast
+});
+
 function render() { libraryView.render(); }
 async function deleteBook(id) { const b=books.find(x=>x.id===id);if(!b||!confirm(`Remove “${b.title}” from the library?`))return;const {error}=await deleteBookRecord(supabaseClient, id);if(error){toast(error.message);return;}books=books.filter(x=>x.id!==id);render();toast("Book removed."); }
 function exportJson(){const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),books,settings},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="grand-library-backup.json";a.click();URL.revokeObjectURL(url);toast("Library backup exported.");}
 
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!supabaseClient){$("authMessage").textContent="Supabase setup is not configured yet.";return;}$("authMessage").textContent="Signing in…";const {data,error}=await supabaseClient.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error){$("authMessage").textContent=error.message;return;}await enterLibrary(data.user);});
-$("signOutBtn").addEventListener("click",async()=>{const {error}=await supabaseClient.auth.signOut();if(error)toast(error.message);else showAuth("You have signed out.");});
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!supabaseClient){appController.showAuth("Supabase setup is not configured yet.");return;}$("authMessage").textContent="Signing in…";const {data,error}=await supabaseClient.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error){$("authMessage").textContent=error.message;return;}await appController.enterLibrary(data.user);});
+$("signOutBtn").addEventListener("click",async()=>{const {error}=await supabaseClient.auth.signOut();if(error)toast(error.message);else appController.showAuth("You have signed out.");});
 $("addBookBtn").addEventListener("click",()=>bookForm.openDialog());$("emptyAddBtn").addEventListener("click",()=>bookForm.openDialog());$("closeDialog").addEventListener("click",()=>bookForm.closeDialog());$("cancelDialog").addEventListener("click",()=>bookForm.closeDialog());
 $("bookForm").addEventListener("submit",event=>bookForm.saveBook(event));$("searchInput").addEventListener("input",render);$("statusFilter").addEventListener("change",render);$("genreFilter").addEventListener("change",render);$("exportBtn").addEventListener("click",exportJson);
 $("bookRows").addEventListener("click",e=>{const edit=e.target.closest("[data-edit]")?.dataset.edit,del=e.target.closest("[data-delete]")?.dataset.delete;if(edit){e.stopPropagation();bookForm.openDialog(books.find(b=>b.id===edit));}else if(del){e.stopPropagation();deleteBook(del);}else{const row=e.target.closest("[data-row-id]");if(row){const book=books.find(b=>b.id===row.dataset.rowId);if(book)bookDetails.openBookDetails(book);}}});
@@ -204,4 +181,4 @@ $("detailMetadata").addEventListener("click", e => {
     readingController.saveOnlinePageCount(Number(button.dataset.pageCount));
   }
 });
-initialise();
+appController.initialise();
