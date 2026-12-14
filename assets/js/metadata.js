@@ -93,8 +93,8 @@ export function getMetadataIdentitySuggestions(book, metadata) {
 
       // A single entered surname may be expanded to the full catalogue name.
       // Require an exact final-token match to avoid loose partial-name guesses.
-      const enteredWords = currentAuthorNormalised.split(/\\s+/).filter(Boolean);
-      const candidateWords = candidate.split(/\\s+/).filter(Boolean);
+      const enteredWords = currentAuthorNormalised.split(/\s+/).filter(Boolean);
+      const candidateWords = candidate.split(/\s+/).filter(Boolean);
 
       return enteredWords.length === 1 &&
         candidateWords.length > 1 &&
