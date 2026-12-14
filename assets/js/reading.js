@@ -1,3 +1,5 @@
+console.info("[Grand Library] reading.js loaded");
+
 const DORMANT_AFTER_MS = 60 * 24 * 60 * 60 * 1000;
 
 export function getEffectiveReadingStatus(book, now = Date.now()) {
