@@ -176,36 +176,41 @@ async function fetchJsonWithTimeout(url, timeoutMs = 9000) {
 }
 
 async function fetchGoogleBooks(book) {
-  const params = new URLSearchParams({
-    q: `intitle:${book.title}${book.author ? ` inauthor:${book.author}` : ""}`,
-    maxResults: "20",
-    printType: "books"
-  });
+  async function search(includeAuthor) {
+    const params = new URLSearchParams({
+      q: `intitle:${book.title}${includeAuthor && book.author ? ` inauthor:${book.author}` : ""}`,
+      maxResults: "20",
+      printType: "books"
+    });
 
-  const cfg = window.GRAND_LIBRARY_CONFIG || {};
-  if (cfg.googleBooksApiKey) {
-    params.set("key", cfg.googleBooksApiKey.trim());
+    const cfg = window.GRAND_LIBRARY_CONFIG || {};
+    if (cfg.googleBooksApiKey) {
+      params.set("key", cfg.googleBooksApiKey.trim());
+    }
+
+    const data = await fetchJsonWithTimeout(`https://www.googleapis.com/books/v1/volumes?${params}`, 9000);
+    const items = (data.items || [])
+      .map(item => ({ item, info: item.volumeInfo || {} }))
+      .map(entry => ({
+        ...entry,
+        score: scoreMatch(book, entry.info.title, entry.info.authors || [])
+      }))
+      .filter(entry => entry.score > 0);
+
+    items.sort((a, b) =>
+      b.score - a.score ||
+      Number(Boolean(cleanDescription(b.info.description))) - Number(Boolean(cleanDescription(a.info.description)))
+    );
+
+    return items[0]?.info || null;
   }
 
-  const data = await fetchJsonWithTimeout(`https://www.googleapis.com/books/v1/volumes?${params}`, 9000);
-  const items = (data.items || [])
-    .map(item => ({ item, info: item.volumeInfo || {} }))
-    .map(entry => ({
-      ...entry,
-      score: scoreMatch(book, entry.info.title, entry.info.authors || [])
-    }))
-    .filter(entry => entry.score > 0);
+  // The author is a useful ranking signal, but a typo must not block an
+  // otherwise exact title match. Retry with title alone when needed.
+  let info = await search(Boolean(book.author));
+  if (!info && book.author) info = await search(false);
+  if (!info) return null;
 
-  if (!items.length) return null;
-
-  // Prefer the strongest title/author match. Among equally good matches,
-  // prefer an edition that actually includes a description.
-  items.sort((a, b) =>
-    b.score - a.score ||
-    Number(Boolean(cleanDescription(b.info.description))) - Number(Boolean(cleanDescription(a.info.description)))
-  );
-
-  const info = items[0].info;
   const ids = (info.industryIdentifiers || []).map(x => `${x.type}: ${x.identifier}`);
 
   return {
@@ -226,25 +231,31 @@ async function fetchGoogleBooks(book) {
 }
 
 async function fetchOpenLibrary(book) {
-  const params = new URLSearchParams({
-    title: book.title,
-    limit: "20"
-  });
+  async function search(includeAuthor) {
+    const params = new URLSearchParams({
+      title: book.title,
+      limit: "20"
+    });
 
-  if (book.author) params.set("author", book.author);
+    if (includeAuthor && book.author) params.set("author", book.author);
 
-  const data = await fetchJsonWithTimeout(`https://openlibrary.org/search.json?${params}`, 9000);
-  const docs = (data.docs || [])
-    .map(doc => ({
-      doc,
-      score: scoreMatch(book, doc.title, doc.author_name || [])
-    }))
-    .filter(entry => entry.score > 0)
-    .sort((a, b) => b.score - a.score);
+    const data = await fetchJsonWithTimeout(`https://openlibrary.org/search.json?${params}`, 9000);
+    const docs = (data.docs || [])
+      .map(doc => ({
+        doc,
+        score: scoreMatch(book, doc.title, doc.author_name || [])
+      }))
+      .filter(entry => entry.score > 0)
+      .sort((a, b) => b.score - a.score);
 
-  if (!docs.length) return null;
+    return docs[0]?.doc || null;
+  }
 
-  const doc = docs[0].doc;
+  // Retry without the author constraint if a misspelling excluded the record.
+  let doc = await search(Boolean(book.author));
+  if (!doc && book.author) doc = await search(false);
+  if (!doc) return null;
+
   let description = "";
 
   // Search results are mainly bibliographic records. The actual synopsis
