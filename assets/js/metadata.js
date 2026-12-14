@@ -9,6 +9,43 @@ function normaliseTitle(value) {
   return String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
+export function getMetadataIdentitySuggestions(book, metadata) {
+  if (!book || !metadata) return {};
+
+  const normaliseIdentity = value => String(value || "")
+    .normalize("NFKD")
+    .replace(/[\\u0300-\\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+  const suggestions = {};
+  const currentTitle = String(book.title || "").trim();
+  const suggestedTitle = String(metadata.title || "").trim();
+
+  if (
+    currentTitle &&
+    suggestedTitle &&
+    currentTitle !== suggestedTitle &&
+    normaliseIdentity(currentTitle) === normaliseIdentity(suggestedTitle)
+  ) {
+    suggestions.title = suggestedTitle;
+  }
+
+  const currentAuthor = String(book.author || "").trim();
+  const matchingAuthor = (metadata.authors || [])
+    .map(author => String(author || "").trim())
+    .find(author =>
+      author &&
+      author !== currentAuthor &&
+      normaliseIdentity(author) === normaliseIdentity(currentAuthor)
+    );
+
+  if (matchingAuthor) suggestions.author = matchingAuthor;
+
+  return suggestions;
+}
+
 function cleanDescription(value) {
   const raw = typeof value === "string"
     ? value
