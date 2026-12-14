@@ -258,6 +258,7 @@ export function createBookDetailsController({
       updateBook(data);
       detailUI.renderPersonalDetails(data);
       detailUI.renderClassificationSuggestions(data, activeMetadata);
+      readingController.loadReadingHistory(book.id);
       renderLibrary();
       toast("Classification saved to the shared library.");
     } catch (error) {
