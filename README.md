@@ -35,6 +35,12 @@ This is a preparation build, not yet deployed or connected to a live Supabase pr
 
 For an existing live library, run `supabase/update_taxonomy.sql` in the Supabase SQL Editor. It expands the genre, subgenre and theme options while preserving custom settings and moving legacy fantasy genre labels into each affected book's subgenres. Do not rerun the initial seed just to update taxonomy; the seed is intended for initial setup.
 
+## Persisting catalogue categories
+
+For an existing live library, run `supabase/add_catalogue_categories.sql` in the Supabase SQL Editor. This adds a separate `catalogue_categories` array to each book; it does not add external labels to the curated genre, subgenre or theme options. The app stores the combined categories returned by Google Books and Open Library after a lookup completes. Empty lookup results do not erase previously saved categories.
+
+Fresh installations get this column automatically from the updated `supabase/schema.sql`.
+
 ## Notes
 - The first version uses the existing JSON-shaped `library_settings` row to preserve the app's current genre/subgenre/theme options.
 - Book records are shared. Both authorised users can add, edit and delete.
