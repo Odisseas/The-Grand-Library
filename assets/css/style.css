@@ -853,3 +853,11 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
   font-size: 0.8rem;
   color: var(--muted, #78838c);
 }
+
+
+/* Metadata identity correction suggestions */
+.metadata-correction-slot:empty{display:none}
+.metadata-correction{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;margin:0 0 8px;color:#928879;font-size:12px}
+.metadata-correction button{border:0;padding:0;background:transparent;color:var(--wine);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.metadata-correction button:hover{color:var(--gold)}
+.metadata-correction button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:2px}
