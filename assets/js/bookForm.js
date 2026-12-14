@@ -1,6 +1,7 @@
 console.info("[Grand Library] bookForm.js loaded");
 
 import { upsertBookRecord } from "./data.js";
+import { escapeHtml, optionsFrom } from "./utils.js";
 
 export function createBookFormController({
   $,
@@ -18,18 +19,13 @@ export function createBookFormController({
   ];
 
   function fillSelect(id, items, placeholder="— Select —") {
-    const values = [...new Set((items || []).map(item =>
-      typeof item === "string" ? item : item?.name
-    ).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+    const values = optionsFrom(items);
     $(id).innerHTML = `<option value="">${escapeHtml(placeholder)}</option>` +
       values.map(value => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join("");
   }
 
   function fillMulti(id, items) {
-    const values = [...new Set((items || []).map(item =>
-      typeof item === "string" ? item : item?.name
-    ).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-    $(id).innerHTML = values.map(value =>
+    $(id).innerHTML = optionsFrom(items).map(value =>
       `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`
     ).join("");
   }
@@ -41,12 +37,6 @@ export function createBookFormController({
   function setSelected(id, values=[]) {
     const chosen = new Set(values || []);
     [...$(id).options].forEach(option => option.selected = chosen.has(option.value));
-  }
-
-  function escapeHtml(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
-    })[char]);
   }
 
   function populateOptions(settings) {
@@ -105,11 +95,10 @@ export function createBookFormController({
   
     const i = getBooks().findIndex(x => x.id === data.id);
   
-    if (i >= 0) books[i] = data;
-    else books.push(data);
+    onSaved(data, i);
   
     closeDialog();
-    render();
+    renderLibrary();
     toast("Book saved to the shared library.");
   }
 
