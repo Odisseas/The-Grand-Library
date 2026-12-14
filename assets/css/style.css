@@ -784,14 +784,8 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
   color: var(--muted, #78838c);
 }
 
-.reading-history__chevron {
-  font-size: 1rem;
-  color: var(--muted, #78838c);
-  transition: transform 180ms ease;
-}
-
-.reading-history__collapse[open] .reading-history__chevron {
-  transform: rotate(180deg);
+.reading-history__summary .collapse-toggle-icon {
+  margin-left: 0.15rem;
 }
 
 .reading-history__content {
@@ -869,8 +863,7 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
 .classification-suggestions__summary::-webkit-details-marker{display:none}
 .classification-suggestions__title{font-size:12px;font-weight:700;color:var(--wine,#5944a6)}
 .classification-suggestions__hint{margin-left:auto;font-size:10px;color:var(--muted,#928879)}
-.classification-suggestions__chevron{font-size:15px;color:var(--muted,#928879);transition:transform 160ms ease}
-.classification-suggestions[open] .classification-suggestions__chevron{transform:rotate(180deg)}
+
 .classification-suggestions__content{padding:0 13px 13px}
 .classification-suggestions__intro,.classification-empty{margin:0 0 12px;color:var(--muted,#857d76);font-size:11px;line-height:1.5}
 .classification-group{margin-top:13px}
@@ -881,3 +874,37 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
 .classification-option__confidence{font-size:10px;color:var(--muted,#928879);white-space:nowrap}
 .classification-apply{margin-top:16px;font-size:12px}
 .classification-suggestions summary:focus-visible{outline:2px solid var(--accent,#886bf2);outline-offset:-2px}
+
+
+/* Shared animated plus/minus icon for native details panels */
+.collapse-toggle-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin-left: auto;
+  overflow: visible;
+  fill: none;
+  stroke: var(--muted, #928879);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.collapse-toggle-icon__line,
+.collapse-toggle-icon__vertical {
+  transition: transform 180ms ease, opacity 180ms ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+details[open] > summary .collapse-toggle-icon__vertical {
+  transform: scaleY(0);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collapse-toggle-icon__line,
+  .collapse-toggle-icon__vertical {
+    transition: none;
+  }
+}
