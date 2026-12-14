@@ -14,9 +14,9 @@ export function getMetadataIdentitySuggestions(book, metadata) {
 
   const normaliseIdentity = value => String(value || "")
     .normalize("NFKD")
-    .replace(/\\p{M}/gu, "")
+    .replace(/\p{M}/gu, "")
     .toLowerCase()
-    .replace(/[^\\p{L}\\p{N}]+/gu, " ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 
   const editDistance = (left, right) => {
@@ -41,7 +41,7 @@ export function getMetadataIdentitySuggestions(book, metadata) {
   };
 
   const titleWithoutArticle = value =>
-    value.replace(/^(the|a|an)\\s+/, "");
+    value.replace(/^(the|a|an)\s+/, "");
 
   const currentTitle = normaliseIdentity(book.title);
   const suggestedTitle = normaliseIdentity(metadata.title);
