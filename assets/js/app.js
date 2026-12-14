@@ -49,6 +49,23 @@ function priorityHue(value) {
   return /high|urgent|first/.test(v)?8:/medium|normal/.test(v)?42:/low|later/.test(v)?145:215;
 }
 
+const WISHLIST_THRESHOLD = 3;
+
+const PRIORITY_SCORES = {
+  Low: 1,
+  Medium: 3,
+  High: 5
+};
+
+function isWishlistBook(book) {
+  if (book.ownershipStatus !== "Not Owned") return false;
+
+  const priorityScore = PRIORITY_SCORES[book.purchasePriority] ?? 0;
+  const manualScore = book.wishlist_override ? 5 : 0;
+
+  return Math.max(priorityScore, manualScore) >= WISHLIST_THRESHOLD;
+}
+
 function semanticChipHue(label, type) {
   const value = String(label || "").toLowerCase();
 
@@ -358,7 +375,8 @@ function render() {
     );
   }).sort((a, b) => a.title.localeCompare(b.title));
   $("statTotal").textContent=books.length; $("statCompleted").textContent=books.filter(b=>b.readingStatus==="Completed").length;
-  $("statReading").textContent=books.filter(b=>b.readingStatus==="Currently Reading").length; $("statWishlist").textContent=books.filter(b=>b.ownershipStatus==="Not Owned").length;
+  $("statReading").textContent=books.filter(b=>b.readingStatus==="Currently Reading").length;
+  $("statWishlist").textContent = books.filter(isWishlistBook).length;
   $("resultCount").textContent=`${filtered.length} ${filtered.length===1?"book":"books"}`;
   $("emptyState").hidden=filtered.length!==0||books.length!==0;
   // After filtering and sorting:
@@ -406,7 +424,7 @@ function render() {
 
   observeBookRowCovers();
 }
-function openDialog(book=null) { $("bookForm").reset(); $("bookId").value=book?.id||""; $("dialogTitle").textContent=book?"Edit book":"Add a book"; fields.forEach(id=>$(id).value=book?.[id]??""); setSelected("subgenres",book?.subgenres||[]);setSelected("themes",book?.themes||[]);$("bookDialog").showModal();$("title").focus(); }
+function openDialog(book=null) { $("bookForm").reset(); $("bookId").value=book?.id||""; $("dialogTitle").textContent=book?"Edit book":"Add a book"; fields.forEach(id=>$(id).value=book?.[id]??""); $("wishlistOverride").checked = Boolean(book?.wishlist_override); setSelected("subgenres",book?.subgenres||[]);setSelected("themes",book?.themes||[]);$("bookDialog").showModal();$("title").focus(); }
 function closeDialog(){ if($("bookDialog").open) $("bookDialog").close(); }
 function metadataKey(book) { return metadataCachePrefix+`${book.title||""}|${book.author||""}`.toLowerCase().replace(/\s+/g," ").trim(); }
 function readMetadataCache(book) { try { const raw=localStorage.getItem(metadataKey(book)); if(!raw)return null; const item=JSON.parse(raw); return Date.now()-item.savedAt<30*24*60*60*1000?item.data:null; } catch { return null; } }
@@ -1439,6 +1457,7 @@ async function saveBook(event) {
   book.id = $("bookId").value || undefined;
   book.subgenres = selectedValues("subgenres");
   book.themes = selectedValues("themes");
+  book.wishlist_override = $("wishlistOverride").checked;
 
   const totalPages = Number(book.pages);
 
