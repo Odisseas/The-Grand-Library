@@ -50,7 +50,10 @@ export function createReadingController({
           <summary class="reading-history__summary">
             <span class="reading-history__title">Reading history</span>
             <span class="reading-history__count">Unavailable</span>
-            <span class="reading-history__chevron">⌄</span>
+            <svg class="collapse-toggle-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+              <path class="collapse-toggle-icon__line" d="M4 10h12"/>
+              <path class="collapse-toggle-icon__vertical" d="M10 4v12"/>
+            </svg>
           </summary>
           <div class="reading-history__content">
             <p class="reading-history__empty">
