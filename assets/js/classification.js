@@ -332,12 +332,20 @@ function catalogueMatches(metadata, taxonomy, aliases) {
   return { matches, haystack };
 }
 
+const GENERIC_SYNOPSIS_THEMES = new Set([
+  "Adventure", "Animals", "Culture", "Death & Mortality", "Education",
+  "Economics", "Family", "Fear", "Health", "Hope", "Identity", "Knowledge",
+  "Love", "Media", "Memory", "Nature", "Politics", "Power", "Religion",
+  "Science", "Secrets", "Survival", "Technology", "Time", "Trust", "War", "Work"
+]);
+
 function descriptionMatches(metadata, taxonomy, aliases) {
   const description = metadata?.description || "";
   if (!description) return [];
-  return (taxonomy || []).filter(name =>
-    (aliases[name] || [name]).some(phrase => includesPhrase(description, phrase))
-  );
+  return (taxonomy || []).filter(name => {
+    if (GENERIC_SYNOPSIS_THEMES.has(name)) return false;
+    return (aliases[name] || [name]).some(phrase => includesPhrase(description, phrase));
+  });
 }
 
 export function suggestBookClassification(metadata, settings = {}) {
