@@ -27,6 +27,7 @@ import {
   filterBooks,
   isWishlistBook
 } from "./library.js";
+import { createFilterController } from "./filters.js";
 
 
 let supabaseClient;
@@ -76,6 +77,10 @@ const readingController = createReadingController({
   renderLibrary: render,
   toast
 });
+const filters = createFilterController({
+  $,
+  renderLibrary: render
+});
 const bookForm = createBookFormController({
   $,
   getSupabaseClient: () => supabaseClient,
@@ -90,43 +95,7 @@ const bookForm = createBookFormController({
 
 
 function fillSelect(id, items, placeholder="— Select —") { const el=$(id), values=optionsFrom(items); el.innerHTML=`<option value="">${escapeHtml(placeholder)}</option>`+values.map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join(""); }
-function populateFilterOptions(id, items) {
-  const values = optionsFrom(items);
 
-  $(id).innerHTML = values.length
-    ? values.map(value => `
-        <label class="filter-option">
-          <input type="checkbox" value="${escapeHtml(value)}">
-          <span>${escapeHtml(value)}</span>
-        </label>
-      `).join("")
-    : '<p class="filter-empty">No options configured.</p>';
-}
-
-function selectedFilterValues(id) {
-  return [...$(id).querySelectorAll('input:checked')]
-    .map(input => input.value);
-}
-
-function updateFilterSummary(id, label, count) {
-  $(id).querySelector("summary").textContent =
-    count ? `${label} (${count})` : `All ${label.toLowerCase()}`;
-}
-
-function clearMultiFilter(event) {
-  const button = event.target.closest("[data-clear-filter]");
-  if (!button) return;
-
-  const listId = button.dataset.clearFilter === "subgenre"
-    ? "subgenreFilterOptions"
-    : "themeFilterOptions";
-
-  $(listId).querySelectorAll("input").forEach(input => {
-    input.checked = false;
-  });
-
-  render();
-}
 
 function toast(message) { const el=$("toast"); el.textContent=message; el.classList.add("show"); clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove("show"),2600); }
 function showAuth(message="") { $("authPanel").hidden=false; $("libraryApp").hidden=true; $("topActions").hidden=true; $("authMessage").textContent=message; }
@@ -174,19 +143,18 @@ function populateFormOptions() {
   fillSelect("statusFilter",[...optionsFrom(settings.readingStatuses), "Dormant"],"All reading statuses");
   fillSelect("genreFilter", settings.genres, "All genres");
 
-  populateFilterOptions("subgenreFilterOptions", settings.subgenres);
-  populateFilterOptions("themeFilterOptions", settings.themes);
+  filters.populateOptions(settings);
 }
 function render() {
   const query = $("searchInput").value.trim().toLowerCase();
   const status = $("statusFilter").value;
   const genre = $("genreFilter").value;
 
-  const selectedSubgenres = selectedFilterValues("subgenreFilterOptions");
-  const selectedThemes = selectedFilterValues("themeFilterOptions");
+  const selectedSubgenres = filters.selectedValues("subgenreFilterOptions");
+  const selectedThemes = filters.selectedValues("themeFilterOptions");
 
-  updateFilterSummary("subgenreFilter", "Subgenres", selectedSubgenres.length);
-  updateFilterSummary("themeFilter", "Themes", selectedThemes.length);
+  filters.updateSummary("subgenreFilter", "Subgenres", selectedSubgenres.length);
+  filters.updateSummary("themeFilter", "Themes", selectedThemes.length);
 
   const filtered = filterBooks(books, {
     query,
@@ -343,7 +311,7 @@ $("detailPrevBtn").addEventListener("click",()=>moveDetail(-1));$("detailNextBtn
 $("detailsDialog").addEventListener("click",e=>{if(e.target===$("detailsDialog"))closeDetails();});
 $("subgenreFilter").addEventListener("change", render);
 $("themeFilter").addEventListener("change", render);
-$("toolbar").addEventListener("click", clearMultiFilter);
+$("toolbar").addEventListener("click", event => filters.clearMultiFilter(event));
 $("detailPersonal").addEventListener("click", e => {
   if (e.target.closest("#saveProgressBtn")) {
     readingController.saveReadingProgress();
