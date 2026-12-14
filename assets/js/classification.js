@@ -79,6 +79,7 @@ const SUBGENRE_GENRES = {
 const GENRE_ALIASES = {
   "Science Fiction": ["sci fi", "sci-fi", "sf"],
   "Historical Fiction": ["historical novel", "historical novels"],
+  "Science": ["science writing", "popular science", "scientific work"],
   "Literary Fiction": ["literary novel", "literary novels"],
   "Mystery & Thriller": ["mystery", "mysteries", "thriller", "thrillers", "crime fiction"],
   "Politics & Society": ["politics", "political science", "social sciences", "social science"],
@@ -117,7 +118,7 @@ const SUBGENRE_ALIASES = {
   "Alternate History": ["alternate history", "alternative history"],
   "First Contact": ["first contact", "contact with extraterrestrial"],
   "Ancient Historical Fiction": ["ancient historical fiction"],
-  "Medieval Historical Fiction": ["medieval historical fiction"],
+  "Medieval Historical Fiction": ["medieval historical fiction", "medieval", "12th century", "twelfth century", "middle ages"],
   "Renaissance Fiction": ["renaissance fiction"],
   "Victorian Fiction": ["victorian fiction"],
   "20th-Century Historical Fiction": ["20th century historical fiction", "twentieth century historical fiction"],
@@ -141,9 +142,9 @@ const SUBGENRE_ALIASES = {
   "Paranormal Romance": ["paranormal romance"],
   "Survival Adventure": ["survival adventure", "survival"],
   "Exploration & Expeditions": ["exploration", "expeditions", "exploration and travel"],
-  "Evolutionary Biology": ["evolutionary biology", "evolution", "natural selection"],
+  "Evolutionary Biology": ["evolutionary biology", "evolution", "natural selection", "neo-darwinism", "neo darwinism", "darwinian evolution"],
   "Biology": ["biology", "biological sciences"],
-  "Genetics": ["genetics", "genomics", "heredity"],
+  "Genetics": ["genetics", "genomics", "heredity", "gene replication", "gene's eye view", "genes eye view", "gene centred", "gene centered", "genes"],
   "Ecology": ["ecology", "ecosystems"],
   "Physics": ["physics"],
   "Astronomy": ["astronomy", "astrophysics", "space science"],
@@ -213,7 +214,7 @@ const THEME_ALIASES = {
   "Magic": ["magic", "sorcery", "wizardry", "witchcraft"],
   "Dragons": ["dragon", "dragons"],
   "Prophecy": ["prophecy", "prophecies", "prophesy"],
-  "Religion": ["religion", "religious faith"],
+  "Religion": ["religion", "religious faith", "priory", "monastery", "cathedral"],
   "Mythology": ["mythology", "mythological", "myths"],
   "Found Family": ["found family"],
   "Romance": ["romance", "romantic love"],
@@ -333,7 +334,7 @@ function catalogueMatches(metadata, taxonomy, aliases) {
 }
 
 const GENERIC_SYNOPSIS_THEMES = new Set([
-  "Adventure", "Animals", "Culture", "Death & Mortality", "Education",
+  "Adventure", "Animals", "Community", "Culture", "Death & Mortality", "Education",
   "Economics", "Family", "Fear", "Health", "Hope", "Identity", "Knowledge",
   "Love", "Media", "Memory", "Nature", "Politics", "Power", "Religion",
   "Science", "Secrets", "Survival", "Technology", "Time", "Trust", "War", "Work"
@@ -356,6 +357,7 @@ export function suggestBookClassification(metadata, settings = {}) {
   const themes = settings.themes || [];
 
   const categoryGenres = catalogueMatches(metadata, genres, GENRE_ALIASES).matches;
+  const synopsisGenres = descriptionMatches(metadata, genres, GENRE_ALIASES);
   const categorySubgenres = catalogueMatches(metadata, subgenres, SUBGENRE_ALIASES).matches;
   const synopsisSubgenres = descriptionMatches(metadata, subgenres, SUBGENRE_ALIASES);
   const categoryThemes = catalogueMatches(metadata, themes, THEME_ALIASES).matches;
@@ -365,7 +367,13 @@ export function suggestBookClassification(metadata, settings = {}) {
   const inferredGenres = subgenreSuggestions
     .map(name => SUBGENRE_GENRES[name])
     .filter(Boolean);
-  const genreSuggestions = [...new Set([...categoryGenres, ...inferredGenres])];
+
+  // A genre stated directly in the synopsis is stronger than a parent genre
+  // inferred from a secondary subject such as architecture.
+  const explicitGenres = [...new Set([...categoryGenres, ...synopsisGenres])];
+  const genreSuggestions = explicitGenres.length
+    ? explicitGenres
+    : [...new Set(inferredGenres)];
 
   const themeSuggestions = [...new Set([...categoryThemes, ...synopsisThemes])];
 
@@ -373,7 +381,7 @@ export function suggestBookClassification(metadata, settings = {}) {
     genres: genreSuggestions.map(name => ({
       name,
       confidence: categoryGenres.includes(name) ? "high" : "medium",
-      source: categoryGenres.includes(name) ? "catalogue" : "subgenre"
+      source: categoryGenres.includes(name) ? "catalogue" : synopsisGenres.includes(name) ? "synopsis" : "subgenre"
     })),
     subgenres: subgenreSuggestions.map(name => ({
       name,
