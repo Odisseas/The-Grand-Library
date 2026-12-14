@@ -57,7 +57,6 @@ const rowCoverQueued = new Set();
 let activeRowCoverLookups = 0;
 const MAX_ROW_COVER_LOOKUPS = 2;
 
-function writeMetadataCache(book,data) { try { localStorage.setItem(metadataKey(book),JSON.stringify({savedAt:Date.now(),data})); } catch {} }
 function updateBookRowCover(book, coverUrl) {
   if (!coverUrl) return;
 
