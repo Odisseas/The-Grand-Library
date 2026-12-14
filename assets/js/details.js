@@ -283,7 +283,10 @@ export function createBookDetailsRenderer({ $, getSettings, statusHues }) {
         <summary class="classification-suggestions__summary">
           <span class="classification-suggestions__title">✦ Suggest classifications</span>
           <span class="classification-suggestions__hint">Optional</span>
-          <span class="classification-suggestions__chevron" aria-hidden="true">⌄</span>
+          <svg class="collapse-toggle-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+            <path class="collapse-toggle-icon__line" d="M4 10h12"/>
+            <path class="collapse-toggle-icon__vertical" d="M10 4v12"/>
+          </svg>
         </summary>
         <div class="classification-suggestions__content">
           ${suggestionContent}
