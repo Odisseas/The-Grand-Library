@@ -301,9 +301,10 @@ function mergeMetadata(first, second) {
     merged.authors = second.authors;
   }
 
-  if (!merged.categories?.length && second.categories?.length) {
-    merged.categories = second.categories;
-  }
+  merged.categories = [...new Set([
+    ...(first.categories || []),
+    ...(second.categories || [])
+  ].filter(Boolean))];
 
   if (!merged.identifiers?.length && second.identifiers?.length) {
     merged.identifiers = second.identifiers;
