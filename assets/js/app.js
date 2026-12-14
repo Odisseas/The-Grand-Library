@@ -854,7 +854,7 @@ async function refreshBookDetails() {
 
   try {
     const metadata=await lookupBookMetadata(book,true,(updated)=>{
-      updateBookRowCover(book, updated?.cover);
+      rowCovers.update(book, updated?.cover);
       if(isCurrent()) {
         renderOnlineDetails(book,updated);
         $("detailSource").textContent=`${updated.source} · checking other catalogue…`;
