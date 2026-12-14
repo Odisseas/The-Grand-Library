@@ -21,8 +21,12 @@ export function createBookDetailsController({
   let activeMetadata = null;
 
   function renderBookIdentity(book) {
-    activeMetadata = null;
-    renderBookIdentity(book);
+    $("detailTitle").textContent = book.title;
+    $("detailSubtitle").textContent = [
+      book.author,
+      book.series,
+      book.bookNumber ? `Book ${book.bookNumber}` : ""
+    ].filter(Boolean).join(" · ");
     detailUI.renderIdentitySuggestions(book, activeMetadata);
   }
 
@@ -66,13 +70,8 @@ export function createBookDetailsController({
   async function openBookDetails(book) {
     if (!book) return;
     setActiveDetailBookId(book.id);
-
-    $("detailTitle").textContent = book.title;
-    $("detailSubtitle").textContent = [
-      book.author,
-      book.series,
-      book.bookNumber ? `Book ${book.bookNumber}` : ""
-    ].filter(Boolean).join(" · ");
+    activeMetadata = null;
+    renderBookIdentity(book);
     $("detailDescription").textContent = "Looking up book information…";
     $("detailSource").textContent = "Searching book catalogues";
     $("detailMetadata").innerHTML = "";
