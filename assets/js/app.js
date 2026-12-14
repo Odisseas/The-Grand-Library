@@ -17,7 +17,6 @@ import {
 } from "./reading.js";
 import {
   fetchLibraryData,
-  upsertBookRecord,
   deleteBookRecord
 } from "./data.js";
 import { createRowCoverManager } from "./covers.js";
