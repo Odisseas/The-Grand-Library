@@ -23,6 +23,7 @@ import {
 import { createRowCoverManager } from "./covers.js";
 import { createBookDetailsRenderer } from "./details.js";
 import { createReadingController } from "./readingController.js";
+import { createBookFormController } from "./bookForm.js";
 import {
   filterBooks,
   isWishlistBook
@@ -35,12 +36,7 @@ let settings = {};
 let visibleBooks = [];
 let activeDetailBookId = null;
 const $ = id => document.getElementById(id);
-const fields = [
-  "title", "author", "series", "bookNumber", "genre",
-  "publicationYear", "pages", "pages_read",
-  "readingStatus", "ownershipStatus", "purchasePriority",
-  "rating", "notes"
-];
+
 const statusHues = {
   "Not Started": 105,
   "Currently Reading": 115,
@@ -81,12 +77,20 @@ const readingController = createReadingController({
   renderLibrary: render,
   toast
 });
+const bookForm = createBookFormController({
+  $,
+  getSupabaseClient: () => supabaseClient,
+  getBooks: () => books,
+  onSaved: (data, existingIndex) => {
+    if (existingIndex >= 0) books[existingIndex] = data;
+    else books.push(data);
+  },
+  renderLibrary: render,
+  toast
+});
+
 
 function fillSelect(id, items, placeholder="— Select —") { const el=$(id), values=optionsFrom(items); el.innerHTML=`<option value="">${escapeHtml(placeholder)}</option>`+values.map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join(""); }
-function fillMulti(id, items) { $(id).innerHTML=optionsFrom(items).map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join(""); }
-function selectedValues(id) { return [...$(id).selectedOptions].map(o=>o.value); }
-function setSelected(id, values=[]) { const chosen=new Set(values||[]); [...$(id).options].forEach(o=>o.selected=chosen.has(o.value)); }
-
 function populateFilterOptions(id, items) {
   const values = optionsFrom(items);
 
@@ -166,13 +170,7 @@ async function loadLibrary() {
 
 
 function populateFormOptions() {
-  fillSelect("genre", settings.genres);
-  fillMulti("subgenres", settings.subgenres);
-  fillMulti("themes", settings.themes);
-
-  fillSelect("readingStatus", settings.readingStatuses);
-  fillSelect("ownershipStatus", settings.ownershipStatuses);
-  fillSelect("purchasePriority", settings.priorities);
+  bookForm.populateOptions(settings);
 
   fillSelect("statusFilter",[...optionsFrom(settings.readingStatuses), "Dormant"],"All reading statuses");
   fillSelect("genreFilter", settings.genres, "All genres");
@@ -248,8 +246,6 @@ function render() {
 
   rowCovers.observe();
 }
-function openDialog(book=null) { $("bookForm").reset(); $("bookId").value=book?.id||""; $("dialogTitle").textContent=book?"Edit book":"Add a book"; fields.forEach(id=>$(id).value=book?.[id]??""); $("wishlistOverride").checked = Boolean(book?.wishlist_override); setSelected("subgenres",book?.subgenres||[]);setSelected("themes",book?.themes||[]);$("bookDialog").showModal();$("title").focus(); }
-function closeDialog(){ if($("bookDialog").open) $("bookDialog").close(); }
 async function openBookDetails(book) {
   if(!book)return;
   activeDetailBookId=book.id;
@@ -334,67 +330,16 @@ async function refreshBookDetails() {
 
 function closeDetails(){ if($("detailsDialog").open)$("detailsDialog").close(); activeDetailBookId=null; }
 function moveDetail(direction) { const index=visibleBooks.findIndex(b=>b.id===activeDetailBookId), next=visibleBooks[index+direction]; if(next)openBookDetails(next); }
-async function saveBook(event) {
-  event.preventDefault();
-
-  const book = {};
-
-  fields.forEach(id => {
-    const value = $(id).value.trim();
-
-    book[id] = id === "pages_read"
-      ? (value === "" ? 0 : Number(value))
-      : value;
-  });
-
-  book.id = $("bookId").value || undefined;
-  book.subgenres = selectedValues("subgenres");
-  book.themes = selectedValues("themes");
-  book.wishlist_override = $("wishlistOverride").checked;
-
-  const totalPages = Number(book.pages);
-
-  if (!Number.isSafeInteger(book.pages_read) || book.pages_read < 0) {
-    toast("Pages read must be a non-negative whole number.");
-    return;
-  }
-
-  if (book.pages && (!Number.isSafeInteger(totalPages) || totalPages < 1)) {
-    toast("Total pages must be a positive whole number.");
-    return;
-  }
-
-  if (book.pages && book.pages_read > totalPages) {
-    toast("Pages read cannot exceed the total page count.");
-    return;
-  }
-
-  const { data, error } = await upsertBookRecord(supabaseClient, book);
-
-  if (error) {
-    toast(error.message);
-    return;
-  }
-
-  const i = books.findIndex(x => x.id === data.id);
-
-  if (i >= 0) books[i] = data;
-  else books.push(data);
-
-  closeDialog();
-  render();
-  toast("Book saved to the shared library.");
-}
 async function deleteBook(id) { const b=books.find(x=>x.id===id);if(!b||!confirm(`Remove “${b.title}” from the library?`))return;const {error}=await deleteBookRecord(supabaseClient, id);if(error){toast(error.message);return;}books=books.filter(x=>x.id!==id);render();toast("Book removed."); }
 function exportJson(){const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),books,settings},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="grand-library-backup.json";a.click();URL.revokeObjectURL(url);toast("Library backup exported.");}
 
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!supabaseClient){$("authMessage").textContent="Supabase setup is not configured yet.";return;}$("authMessage").textContent="Signing in…";const {data,error}=await supabaseClient.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error){$("authMessage").textContent=error.message;return;}await enterLibrary(data.user);});
 $("signOutBtn").addEventListener("click",async()=>{const {error}=await supabaseClient.auth.signOut();if(error)toast(error.message);else showAuth("You have signed out.");});
-$("addBookBtn").addEventListener("click",()=>openDialog());$("emptyAddBtn").addEventListener("click",()=>openDialog());$("closeDialog").addEventListener("click",closeDialog);$("cancelDialog").addEventListener("click",closeDialog);
-$("bookForm").addEventListener("submit",saveBook);$("searchInput").addEventListener("input",render);$("statusFilter").addEventListener("change",render);$("genreFilter").addEventListener("change",render);$("exportBtn").addEventListener("click",exportJson);
-$("bookRows").addEventListener("click",e=>{const edit=e.target.closest("[data-edit]")?.dataset.edit,del=e.target.closest("[data-delete]")?.dataset.delete;if(edit){e.stopPropagation();openDialog(books.find(b=>b.id===edit));}else if(del){e.stopPropagation();deleteBook(del);}else{const row=e.target.closest("[data-row-id]");if(row){const book=books.find(b=>b.id===row.dataset.rowId);if(book)openBookDetails(book);}}});
+$("addBookBtn").addEventListener("click",()=>bookForm.openDialog());$("emptyAddBtn").addEventListener("click",()=>bookForm.openDialog());$("closeDialog").addEventListener("click",()=>bookForm.closeDialog());$("cancelDialog").addEventListener("click",()=>bookForm.closeDialog());
+$("bookForm").addEventListener("submit",event=>bookForm.saveBook(event));$("searchInput").addEventListener("input",render);$("statusFilter").addEventListener("change",render);$("genreFilter").addEventListener("change",render);$("exportBtn").addEventListener("click",exportJson);
+$("bookRows").addEventListener("click",e=>{const edit=e.target.closest("[data-edit]")?.dataset.edit,del=e.target.closest("[data-delete]")?.dataset.delete;if(edit){e.stopPropagation();bookForm.openDialog(books.find(b=>b.id===edit));}else if(del){e.stopPropagation();deleteBook(del);}else{const row=e.target.closest("[data-row-id]");if(row){const book=books.find(b=>b.id===row.dataset.rowId);if(book)openBookDetails(book);}}});
 $("bookRows").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-row-id]")){e.preventDefault();const book=books.find(b=>b.id===e.target.dataset.rowId);if(book)openBookDetails(book);}});
-$("detailCloseBtn").addEventListener("click",closeDetails);$("detailEditBtn").addEventListener("click",()=>{const book=books.find(b=>b.id===activeDetailBookId);closeDetails();if(book)openDialog(book);});
+$("detailCloseBtn").addEventListener("click",closeDetails);$("detailEditBtn").addEventListener("click",()=>{const book=books.find(b=>b.id===activeDetailBookId);closeDetails();if(book)bookForm.openDialog(book);});
 $("detailPrevBtn").addEventListener("click",()=>moveDetail(-1));$("detailNextBtn").addEventListener("click",()=>moveDetail(1));$("detailRefreshBtn").addEventListener("click",refreshBookDetails);
 $("detailsDialog").addEventListener("click",e=>{if(e.target===$("detailsDialog"))closeDetails();});
 $("subgenreFilter").addEventListener("change", render);
