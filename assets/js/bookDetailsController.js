@@ -1,5 +1,8 @@
 console.info("[Grand Library] bookDetailsController.js loaded");
 
+import { updateBookIdentity } from "./data.js";
+import { getMetadataIdentitySuggestions } from "./metadata.js";
+
 export function createBookDetailsController({
   $,
   getBooks,
@@ -10,8 +13,56 @@ export function createBookDetailsController({
   detailUI,
   readingController,
   lookupBookMetadata,
+  getSupabaseClient,
+  updateBook,
+  renderLibrary,
   toast
 }) {
+  let activeMetadata = null;
+
+  function renderBookIdentity(book) {
+    activeMetadata = null;
+    renderBookIdentity(book);
+    detailUI.renderIdentitySuggestions(book, activeMetadata);
+  }
+
+  async function applyMetadataCorrection(field, value) {
+    if (!["title", "author"].includes(field)) return;
+
+    const book = getBooks().find(item => item.id === getActiveDetailBookId());
+    if (!book || !activeMetadata) return;
+
+    const suggestions = getMetadataIdentitySuggestions(book, activeMetadata);
+    if (suggestions[field] !== value) return;
+
+    const button = $(`detailsDialog`).querySelector(
+      `[data-correction-field="${field}"]`
+    );
+    if (button) button.disabled = true;
+
+    try {
+      const { data, error } = await updateBookIdentity(
+        getSupabaseClient(),
+        book.id,
+        field,
+        value
+      );
+      if (error) throw error;
+      if (!data) throw new Error("The book correction was not saved.");
+
+      updateBook(data);
+      if (getActiveDetailBookId() === book.id && $("detailsDialog").open) {
+        renderBookIdentity(data);
+      }
+      renderLibrary();
+      toast(`${field === "title" ? "Title" : "Author"} corrected and saved.`);
+    } catch (error) {
+      console.warn("Book identity correction failed:", error);
+      toast(error.message || "Could not save the correction.");
+      if (button) button.disabled = false;
+    }
+  }
+
   async function openBookDetails(book) {
     if (!book) return;
     setActiveDetailBookId(book.id);
@@ -50,7 +101,9 @@ export function createBookDetailsController({
       const metadata = await lookupBookMetadata(book, false, (updated, fromCache) => {
         rowCovers.update(book, updated?.cover);
         if (!isCurrent()) return;
+        activeMetadata = updated;
         detailUI.renderOnlineDetails(book, updated);
+        detailUI.renderIdentitySuggestions(book, updated);
         if (!fromCache) {
           $("detailSource").textContent =
             `${updated.source} · checking other catalogue…`;
@@ -58,7 +111,9 @@ export function createBookDetailsController({
       });
 
       if (isCurrent()) {
+        activeMetadata = metadata;
         detailUI.renderOnlineDetails(book, metadata);
+        detailUI.renderIdentitySuggestions(book, metadata);
         if (!metadata) $("detailSource").textContent = "No online match found";
       }
     } catch (error) {
@@ -89,14 +144,18 @@ export function createBookDetailsController({
       const metadata = await lookupBookMetadata(book, true, updated => {
         rowCovers.update(book, updated?.cover);
         if (isCurrent()) {
+          activeMetadata = updated;
           detailUI.renderOnlineDetails(book, updated);
+          detailUI.renderIdentitySuggestions(book, updated);
           $("detailSource").textContent =
             `${updated.source} · checking other catalogue…`;
         }
       });
 
       if (isCurrent()) {
+        activeMetadata = metadata;
         detailUI.renderOnlineDetails(book, metadata);
+        detailUI.renderIdentitySuggestions(book, metadata);
         if (metadata) toast("Book information refreshed.");
         else {
           $("detailSource").textContent = "No online match found";
@@ -138,6 +197,7 @@ export function createBookDetailsController({
   return {
     openBookDetails,
     refreshBookDetails,
+    applyMetadataCorrection,
     closeDetails,
     moveDetail
   };
