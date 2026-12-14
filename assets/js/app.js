@@ -16,6 +16,15 @@ import {
   getEffectiveReadingStatus,
   formatReadingDate
 } from "./reading.js";
+import {
+  fetchLibraryData,
+  fetchReadingSessions,
+  updateBookPageCount,
+  completeReadingRecord,
+  transitionReading,
+  upsertBookRecord,
+  deleteBookRecord
+} from "./data.js";
 
 
 let supabaseClient;
@@ -250,10 +259,7 @@ async function initialise() {
 }
 async function enterLibrary(user) { showLibrary(user.email); try { await loadLibrary(); } catch(e) { toast(e.message||"Could not load the library."); } }
 async function loadLibrary() {
-  const [bookResult,settingsResult]=await Promise.all([
-    supabaseClient.from("books").select("*").order("title"),
-    supabaseClient.from("library_settings").select("settings").eq("id",1).single()
-  ]);
+  const [bookResult,settingsResult] = await fetchLibraryData(supabaseClient);
   if(bookResult.error) throw bookResult.error;
   if(settingsResult.error) throw settingsResult.error;
   books=bookResult.data||[]; settings=settingsResult.data.settings||{};
@@ -553,11 +559,7 @@ async function loadReadingHistory(bookId) {
   // Every new request invalidates any older history request.
   const requestId = ++readingHistoryRequest;
 
-  const { data, error } = await supabaseClient
-    .from("reading_sessions")
-    .select("id, started_at, completed_at")
-    .eq("book_id", bookId)
-    .order("started_at", { ascending: true });
+  const { data, error } = await fetchReadingSessions(supabaseClient, bookId);
 
   if (
     requestId !== readingHistoryRequest ||
@@ -682,12 +684,7 @@ async function saveOnlinePageCount(pageCount) {
     button.textContent = "Saving…";
   }
 
-  const { data, error } = await supabaseClient
-    .from("books")
-    .update({ pages: String(pageCount) })
-    .eq("id", book.id)
-    .select()
-    .single();
+  const { data, error } = await updateBookPageCount(supabaseClient, book.id, pageCount);
 
   if (error) {
     toast(error.message);
@@ -725,9 +722,7 @@ async function completeReading() {
   button.disabled = true;
   button.textContent = "Completing…";
 
-  const { data, error } = await supabaseClient.rpc("complete_reading", {
-    p_book_id: book.id
-  });
+  const { data, error } = await completeReadingRecord(supabaseClient, book.id);
 
   if (error) {
     toast(error.message);
@@ -773,11 +768,7 @@ async function saveReadingProgress() {
   button.disabled = true;
   button.textContent = "Saving…";
 
-  const { data, error } = await supabaseClient.rpc("transition_reading", {
-    p_book_id: book.id,
-    p_action: "progress",
-    p_pages_read: pagesRead
-  });
+  const { data, error } = await transitionReading(supabaseClient, book.id, "progress", pagesRead);
 
   if (error) {    
     console.error("[READING RPC ERROR]", error);
@@ -827,11 +818,7 @@ async function changeReadingState(action) {
     ? "Pausing…"
     : "Resuming…";
 
-  const { data, error } = await supabaseClient.rpc("transition_reading", {
-    p_book_id: book.id,
-    p_action: action,
-    p_pages_read: null
-  });
+  const { data, error } = await transitionReading(supabaseClient, book.id, action, null);
 
   if (error) {
     console.error("[READING STATE ERROR]", error);
@@ -870,11 +857,7 @@ async function rereadBook() {
   button.disabled = true;
   button.textContent = "Starting…";
 
-  const { data, error } = await supabaseClient.rpc("transition_reading", {
-    p_book_id: book.id,
-    p_action: "reread",
-    p_pages_read: null
-  });
+  const { data, error } = await transitionReading(supabaseClient, book.id, "reread", null);
 
   if (error) {
     console.error("[REREAD RPC ERROR]", error);
@@ -1073,11 +1056,7 @@ async function saveBook(event) {
     return;
   }
 
-  const { data, error } = await supabaseClient
-    .from("books")
-    .upsert(book)
-    .select()
-    .single();
+  const { data, error } = await upsertBookRecord(supabaseClient, book);
 
   if (error) {
     toast(error.message);
@@ -1093,7 +1072,7 @@ async function saveBook(event) {
   render();
   toast("Book saved to the shared library.");
 }
-async function deleteBook(id) { const b=books.find(x=>x.id===id);if(!b||!confirm(`Remove “${b.title}” from the library?`))return;const {error}=await supabaseClient.from("books").delete().eq("id",id);if(error){toast(error.message);return;}books=books.filter(x=>x.id!==id);render();toast("Book removed."); }
+async function deleteBook(id) { const b=books.find(x=>x.id===id);if(!b||!confirm(`Remove “${b.title}” from the library?`))return;const {error}=await deleteBookRecord(supabaseClient, id);if(error){toast(error.message);return;}books=books.filter(x=>x.id!==id);render();toast("Book removed."); }
 function exportJson(){const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),books,settings},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="grand-library-backup.json";a.click();URL.revokeObjectURL(url);toast("Library backup exported.");}
 
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!supabaseClient){$("authMessage").textContent="Supabase setup is not configured yet.";return;}$("authMessage").textContent="Signing in…";const {data,error}=await supabaseClient.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error){$("authMessage").textContent=error.message;return;}await enterLibrary(data.user);});
