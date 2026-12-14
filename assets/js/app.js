@@ -91,6 +91,12 @@ const bookDetails = createBookDetailsController({
   detailUI,
   readingController,
   lookupBookMetadata,
+  getSupabaseClient: () => supabaseClient,
+  updateBook: updated => {
+    const index = books.findIndex(book => book.id === updated.id);
+    if (index >= 0) books[index] = updated;
+  },
+  renderLibrary: render,
   toast
 });
 
@@ -147,7 +153,18 @@ $("bookRows").addEventListener("click",e=>{const edit=e.target.closest("[data-ed
 $("bookRows").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-row-id]")){e.preventDefault();const book=books.find(b=>b.id===e.target.dataset.rowId);if(book)bookDetails.openBookDetails(book);}});
 $("detailCloseBtn").addEventListener("click",bookDetails.closeDetails);$("detailEditBtn").addEventListener("click",()=>{const book=books.find(b=>b.id===activeDetailBookId);bookDetails.closeDetails();if(book)bookForm.openDialog(book);});
 $("detailPrevBtn").addEventListener("click",()=>bookDetails.moveDetail(-1));$("detailNextBtn").addEventListener("click",()=>bookDetails.moveDetail(1));$("detailRefreshBtn").addEventListener("click",bookDetails.refreshBookDetails);
-$("detailsDialog").addEventListener("click",e=>{if(e.target===$("detailsDialog"))bookDetails.closeDetails();});
+$("detailsDialog").addEventListener("click", e => {
+  const correction = e.target.closest("[data-correction-field]");
+  if (correction) {
+    bookDetails.applyMetadataCorrection(
+      correction.dataset.correctionField,
+      correction.dataset.correctionValue
+    );
+    return;
+  }
+
+  if (e.target === $("detailsDialog")) bookDetails.closeDetails();
+});
 $("subgenreFilter").addEventListener("change", render);
 $("themeFilter").addEventListener("change", render);
 $("toolbar").addEventListener("click", event => filters.clearMultiFilter(event));
