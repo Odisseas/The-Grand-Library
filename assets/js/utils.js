@@ -1,3 +1,4 @@
+console.info("[Grand Library] utils.js loaded");
 
 // Convert configured hex colours to hue angles.
 export function colorToHue(color, fallback = 215) {
