@@ -1,0 +1,260 @@
+console.info("[Grand Library] details.js loaded");
+
+import {
+  colorToHue,
+  renderChip,
+  ownershipHue,
+  priorityHue,
+  semanticChipHue,
+  escapeHtml
+} from "./utils.js";
+import { getEffectiveReadingStatus } from "./reading.js";
+
+export function createBookDetailsRenderer({ $, getSettings, statusHues }) {
+  function detailMeta(label,value) { return value?`<div class="detail-meta-item"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`:""; }
+  function setDetailCover(url,title) { const image=$("detailCoverImage"),placeholder=$("detailCoverPlaceholder"); if(url){image.src=url;image.alt=`Cover of ${title}`;image.hidden=false;placeholder.hidden=true;image.onerror=()=>{image.hidden=true;placeholder.hidden=false;};}else{image.removeAttribute("src");image.hidden=true;placeholder.hidden=false;} }
+  
+  function renderPersonalDetails(book) {
+    const chipGroup = (label, chips) => {
+      if (!chips) return "";
+  
+      return `
+        <div class="detail-chip-group">
+          <span class="detail-chip-group__label">${escapeHtml(label)}</span>
+          <div class="detail-chip-group__chips">${chips}</div>
+        </div>
+      `;
+    };
+  
+    const genreChip = book.genre
+      ? renderChip(book.genre, colorToHue((getSettings().genres || []).find(x => x.name === book.genre)?.color, 215))
+      : "";
+  
+    const effectiveStatus = getEffectiveReadingStatus(book);
+    
+    const statusChip = effectiveStatus
+      ? renderChip(
+          effectiveStatus,
+          effectiveStatus === "Dormant"
+            ? 215
+            : statusHues[effectiveStatus] ?? 215,
+          "soft",
+          effectiveStatus === "Currently Reading" ? "chip--reading" : ""
+        )
+      : "";
+  
+    const ownershipChip = book.ownershipStatus
+      ? renderChip(book.ownershipStatus, ownershipHue(book.ownershipStatus))
+      : "";
+  
+    const priorityChip = book.purchasePriority
+      ? renderChip(book.purchasePriority, priorityHue(book.purchasePriority))
+      : "";
+  
+    const subgenreChips = (book.subgenres || [])
+      .map(x => renderChip(x, semanticChipHue(x, "subgenre"), "soft", "chip--subgenre"))
+      .join("");
+  
+    const themeChips = (book.themes || [])
+      .map(x => renderChip(x, semanticChipHue(x, "theme"), "soft", "chip--theme"))
+      .join("");
+  
+    const recordGroups = [
+      chipGroup("Genre", genreChip),
+      chipGroup("Reading status", statusChip),
+      chipGroup("Ownership", ownershipChip),
+      chipGroup("Purchase priority", priorityChip),
+      chipGroup("Subgenres", subgenreChips),
+      chipGroup("Themes", themeChips)
+    ].join("");
+  
+      const pagesRead = Number(book.pages_read) || 0;
+    const totalPages = Number(book.pages);
+    const hasTotalPages = Number.isSafeInteger(totalPages) && totalPages > 0;
+  
+    const progress = hasTotalPages
+      ? Math.min(100, Math.round((pagesRead / totalPages) * 100))
+      : 0;
+  
+    const isComplete = book.readingStatus === "Completed";
+    const isCurrentlyReading = effectiveStatus === "Currently Reading";
+    const canComplete = ["Currently Reading", "Dormant", "On Hold"].includes(effectiveStatus);
+    const canResume = effectiveStatus === "On Hold" || effectiveStatus === "Dormant";
+  
+    $("detailPersonal").innerHTML = `
+      <h3>Our library record</h3>
+  
+      <div class="detail-chip-groups">
+        ${recordGroups}
+      </div>
+  
+      <div class="detail-meta-grid">
+        ${detailMeta("Our rating", book.rating ? `${book.rating} / 5` : "")}
+        ${detailMeta("Our edition", hasTotalPages ? `${totalPages} pages` : "")}
+      </div>
+  
+      <div class="reading-progress ${isComplete ? "is-complete" : ""}">
+        <div class="reading-progress__heading">
+          <div>
+            <span class="detail-chip-group__label">READING PROGRESS</span>
+            <strong>${isComplete ? "✓ Completed" : hasTotalPages ? `${progress}%` : "Not calculated"}</strong>
+          </div>
+  
+          <span class="reading-progress__count">
+            ${pagesRead.toLocaleString()}${hasTotalPages ? ` / ${totalPages.toLocaleString()} pages` : " pages read"}
+          </span>
+        </div>
+  
+        <div
+          class="reading-progress__track"
+          role="progressbar"
+          aria-label="Reading progress"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="${progress}"
+        >
+          <div class="reading-progress__fill" style="width: ${progress}%"></div>
+        </div>
+  
+        ${isComplete ? `
+          <div class="reading-progress__update">
+            <button
+              class="button button-complete"
+              id="rereadBookBtn"
+              type="button"
+            >
+              Re-read
+            </button>
+          </div>
+        ` : `
+          <div class="reading-progress__update">
+            <label for="detailPagesRead">Pages read</label>
+            <input
+              id="detailPagesRead"
+              type="number"
+              min="0"
+              ${hasTotalPages ? `max="${totalPages}"` : ""}
+              step="1"
+              value="${pagesRead}"
+            >
+            <button class="button button-primary" id="saveProgressBtn" type="button">
+              Update
+            </button>
+             ${isCurrentlyReading ? `
+              <button class="button button-hold" id="holdReadingBtn" type="button">
+                <span aria-hidden="true">Ⅱ</span> Put on hold
+              </button>
+            ` : ""}
+            ${canComplete ? `
+              <button
+                class="button button-complete"
+                id="completeReadingBtn"
+                type="button"
+              >
+                <span aria-hidden="true">✓</span>
+                Complete
+              </button>
+            ` : ""}
+          </div>
+          
+          ${canResume ? `
+            <div class="reading-progress__update reading-progress__state-action">
+              <button class="button button-primary" id="resumeReadingBtn" type="button">
+                Resume reading
+              </button>
+            </div>
+          ` : ""}
+  
+          ${!hasTotalPages ? `
+            <p class="reading-progress__hint">
+              Add the page count of your edition to calculate reading progress.
+            </p>
+          ` : ""}
+        `}
+      </div>
+  
+      <section class="reading-history" id="readingHistory">
+        <details class="reading-history__collapse">
+          <summary class="reading-history__summary">
+            <span class="reading-history__title">Reading history</span>
+            <span class="reading-history__count">Loading…</span>
+            <span class="reading-history__chevron">⌄</span>
+          </summary>
+          <div class="reading-history__content">
+            <p class="reading-history__empty">Loading reading sessions…</p>
+          </div>
+        </details>
+      </section>
+  
+      ${book.notes ? `
+        <div class="detail-notes">
+          <span>Our notes</span>
+          <p>${escapeHtml(book.notes).replace(/\n/g, "<br>")}</p>
+        </div>
+      ` : ""}
+    `;
+  }
+  
+  
+  
+  
+  function renderOnlineDetails(book, metadata) {
+    if (!metadata) {
+      $("detailDescription").textContent="We couldn't find a matching online catalogue entry. Your library record is still available below.";
+      $("detailSource").textContent="No online match found";
+      setDetailCover("", book.title);
+      $("detailMetadata").innerHTML="";
+      $("detailCategories").innerHTML="";
+      $("detailExternalLink").hidden=true;
+      return;
+    }
+    setDetailCover(metadata.cover,book.title);
+    $("detailDescription").textContent=metadata.description||"No synopsis is available from this catalogue.";
+    $("detailSource").textContent=`Online information from ${metadata.source}`;
+    const onlinePageCount = Number(metadata.pageCount);
+    const hasOnlinePageCount =
+      Number.isSafeInteger(onlinePageCount) && onlinePageCount > 0;
+    
+    const pagesMeta = hasOnlinePageCount
+      ? `<div class="detail-meta-item">
+           <span>Pages</span>
+           <div class="detail-meta-value">
+             <strong>${escapeHtml(metadata.pageCount)}</strong>
+             <button
+               type="button"
+               id="useOnlinePageCountBtn"
+               class="detail-meta-action"
+               data-page-count="${onlinePageCount}">
+               Use this
+             </button>
+           </div>
+         </div>`
+      : detailMeta("Pages", metadata.pageCount);
+    
+    $("detailMetadata").innerHTML = [
+      detailMeta("Publisher", metadata.publisher),
+      detailMeta("Publication", metadata.publishedDate),
+      pagesMeta,
+      detailMeta("Language", metadata.language),
+      detailMeta("ISBN", (metadata.identifiers || []).join(" · "))
+    ].join("");
+      const catalogueChips = (metadata.categories || [])
+      .slice(0, 8)
+      .map(x => renderChip(x, 38, "soft", "chip--catalogue"))
+      .join("");
+    
+    $("detailCategories").innerHTML = catalogueChips
+      ? `<div class="detail-chip-group">
+           <span class="detail-chip-group__label">Catalogue categories</span>
+           <div class="detail-chip-group__chips">${catalogueChips}</div>
+         </div>`
+      : "";
+    if(metadata.infoLink){$("detailExternalLink").href=metadata.infoLink;$("detailExternalLink").hidden=false;}else{$("detailExternalLink").hidden=true;}
+  }
+  
+  
+  return {
+    renderPersonalDetails,
+    renderOnlineDetails
+  };
+}
