@@ -44,5 +44,5 @@ Fresh installations get this column automatically from the updated `supabase/sch
 ## Notes
 - The first version uses the existing JSON-shaped `library_settings` row to preserve the app's current genre/subgenre/theme options.
 - Book records are shared. Both authorised users can add, edit and delete.
-- Clicking a book row opens a details modal. It looks up cover art and catalogue metadata through Google Books, with Open Library as a fallback. Results are cached locally in each browser for 30 days. Online metadata is display-only and never overwrites shared library fields or personal notes; no database schema change is required.
+- Clicking a book row opens a details modal. It looks up cover art and catalogue metadata through Google Books and Open Library. Results are cached locally in each browser for 30 days. Online metadata does not overwrite personal book fields or notes; catalogue categories are stored separately in `books.catalogue_categories` after lookup.
 - Supabase Free currently includes 500 MB database storage and 50,000 monthly active users, but free projects pause after one week of inactivity. Check current plan details before relying on it long-term.
