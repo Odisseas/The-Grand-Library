@@ -28,6 +28,7 @@ import {
   isWishlistBook
 } from "./library.js";
 import { createFilterController } from "./filters.js";
+import { createBookDetailsController } from "./bookDetailsController.js";
 
 
 let supabaseClient;
@@ -75,6 +76,18 @@ const readingController = createReadingController({
   },
   renderPersonalDetails: book => detailUI.renderPersonalDetails(book),
   renderLibrary: render,
+  toast
+});
+const bookDetails = createBookDetailsController({
+  $,
+  getBooks: () => books,
+  getVisibleBooks: () => visibleBooks,
+  getActiveDetailBookId: () => activeDetailBookId,
+  setActiveDetailBookId: id => { activeDetailBookId = id; },
+  rowCovers,
+  detailUI,
+  readingController,
+  lookupBookMetadata,
   toast
 });
 const filters = createFilterController({
@@ -213,90 +226,6 @@ function render() {
 
   rowCovers.observe();
 }
-async function openBookDetails(book) {
-  if(!book)return;
-  activeDetailBookId=book.id;
-  $("detailTitle").textContent=book.title; $("detailSubtitle").textContent=[book.author,book.series,book.bookNumber?`Book ${book.bookNumber}`:""].filter(Boolean).join(" · ");
-  $("detailDescription").textContent="Looking up book information…"; $("detailSource").textContent="Searching book catalogues";
-  $("detailMetadata").innerHTML=""; $("detailCategories").innerHTML=""; $("detailExternalLink").hidden=true; $("detailExternalLink").removeAttribute("href");
-  detailUI.setDetailCover("",book.title); detailUI.renderPersonalDetails(book); $("detailEditBtn").disabled=false;
-  const currentIndex=visibleBooks.findIndex(b=>b.id===book.id);
-  $("detailPrevBtn").disabled=currentIndex<=0; $("detailNextBtn").disabled=currentIndex<0||currentIndex>=visibleBooks.length-1;
-  $("detailRefreshBtn").disabled=false; $("detailRefreshBtn").textContent="↻ Refresh info";
-  $("detailsDialog").showModal();
-
-  readingController.loadReadingHistory(book.id);
-
-  const isCurrent = () => $("detailsDialog").open && activeDetailBookId===book.id;
-  try {
-    const metadata = await lookupBookMetadata(book, false, (updated, fromCache) => {
-      rowCovers.update(book, updated?.cover);
-      if (!isCurrent()) return;
-      detailUI.renderOnlineDetails(book, updated);
-      if (!fromCache) {
-        $("detailSource").textContent = `${updated.source} · checking other catalogue…`;
-      }
-    });
-
-    if (isCurrent()) {
-      detailUI.renderOnlineDetails(book, metadata);
-      if (!metadata) {
-        $("detailSource").textContent="No online match found";
-      }
-    }
-  } catch(error) {
-    if (isCurrent()) {
-      $("detailSource").textContent="Catalogue lookup failed";
-      $("detailDescription").textContent="We couldn't retrieve online information. Your personal library record is still available below.";
-    }
-    console.warn("Book metadata lookup failed:",error);
-  }
-}
-
-async function refreshBookDetails() {
-  const book=books.find(b=>b.id===activeDetailBookId);
-  if(!book)return;
-  const button=$("detailRefreshBtn");
-  const isCurrent = () => $("detailsDialog").open && activeDetailBookId===book.id;
-  button.disabled=true; button.textContent="Refreshing…";
-  $("detailSource").textContent="Fetching fresh information from book catalogues";
-  $("detailDescription").textContent="Refreshing book information…";
-
-  try {
-    const metadata=await lookupBookMetadata(book,true,(updated)=>{
-      rowCovers.update(book, updated?.cover);
-      if(isCurrent()) {
-        detailUI.renderOnlineDetails(book,updated);
-        $("detailSource").textContent=`${updated.source} · checking other catalogue…`;
-      }
-    });
-
-    if(isCurrent()) {
-      detailUI.renderOnlineDetails(book,metadata);
-      if(metadata) toast("Book information refreshed.");
-      else {
-        $("detailSource").textContent="No online match found";
-        $("detailDescription").textContent="Neither catalogue returned a matching book. Your personal library record is still available below.";
-        toast("No online book information was found.");
-      }
-    }
-  } catch(error) {
-    if(isCurrent()) {
-      $("detailSource").textContent="Refresh failed";
-      $("detailDescription").textContent="We couldn't refresh the online information. Your personal library record is still available below.";
-    }
-    console.warn("Book metadata refresh failed:",error);
-    toast("Could not refresh book information.");
-  } finally {
-    if(isCurrent()) {
-      button.disabled=false;
-      button.textContent="↻ Refresh info";
-    }
-  }
-}
-
-function closeDetails(){ if($("detailsDialog").open)$("detailsDialog").close(); activeDetailBookId=null; }
-function moveDetail(direction) { const index=visibleBooks.findIndex(b=>b.id===activeDetailBookId), next=visibleBooks[index+direction]; if(next)openBookDetails(next); }
 async function deleteBook(id) { const b=books.find(x=>x.id===id);if(!b||!confirm(`Remove “${b.title}” from the library?`))return;const {error}=await deleteBookRecord(supabaseClient, id);if(error){toast(error.message);return;}books=books.filter(x=>x.id!==id);render();toast("Book removed."); }
 function exportJson(){const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),books,settings},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="grand-library-backup.json";a.click();URL.revokeObjectURL(url);toast("Library backup exported.");}
 
@@ -304,11 +233,11 @@ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!supaba
 $("signOutBtn").addEventListener("click",async()=>{const {error}=await supabaseClient.auth.signOut();if(error)toast(error.message);else showAuth("You have signed out.");});
 $("addBookBtn").addEventListener("click",()=>bookForm.openDialog());$("emptyAddBtn").addEventListener("click",()=>bookForm.openDialog());$("closeDialog").addEventListener("click",()=>bookForm.closeDialog());$("cancelDialog").addEventListener("click",()=>bookForm.closeDialog());
 $("bookForm").addEventListener("submit",event=>bookForm.saveBook(event));$("searchInput").addEventListener("input",render);$("statusFilter").addEventListener("change",render);$("genreFilter").addEventListener("change",render);$("exportBtn").addEventListener("click",exportJson);
-$("bookRows").addEventListener("click",e=>{const edit=e.target.closest("[data-edit]")?.dataset.edit,del=e.target.closest("[data-delete]")?.dataset.delete;if(edit){e.stopPropagation();bookForm.openDialog(books.find(b=>b.id===edit));}else if(del){e.stopPropagation();deleteBook(del);}else{const row=e.target.closest("[data-row-id]");if(row){const book=books.find(b=>b.id===row.dataset.rowId);if(book)openBookDetails(book);}}});
-$("bookRows").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-row-id]")){e.preventDefault();const book=books.find(b=>b.id===e.target.dataset.rowId);if(book)openBookDetails(book);}});
-$("detailCloseBtn").addEventListener("click",closeDetails);$("detailEditBtn").addEventListener("click",()=>{const book=books.find(b=>b.id===activeDetailBookId);closeDetails();if(book)bookForm.openDialog(book);});
-$("detailPrevBtn").addEventListener("click",()=>moveDetail(-1));$("detailNextBtn").addEventListener("click",()=>moveDetail(1));$("detailRefreshBtn").addEventListener("click",refreshBookDetails);
-$("detailsDialog").addEventListener("click",e=>{if(e.target===$("detailsDialog"))closeDetails();});
+$("bookRows").addEventListener("click",e=>{const edit=e.target.closest("[data-edit]")?.dataset.edit,del=e.target.closest("[data-delete]")?.dataset.delete;if(edit){e.stopPropagation();bookForm.openDialog(books.find(b=>b.id===edit));}else if(del){e.stopPropagation();deleteBook(del);}else{const row=e.target.closest("[data-row-id]");if(row){const book=books.find(b=>b.id===row.dataset.rowId);if(book)bookDetails.openBookDetails(book);}}});
+$("bookRows").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-row-id]")){e.preventDefault();const book=books.find(b=>b.id===e.target.dataset.rowId);if(book)bookDetails.openBookDetails(book);}});
+$("detailCloseBtn").addEventListener("click",bookDetails.closeDetails);$("detailEditBtn").addEventListener("click",()=>{const book=books.find(b=>b.id===activeDetailBookId);bookDetails.closeDetails();if(book)bookForm.openDialog(book);});
+$("detailPrevBtn").addEventListener("click",()=>bookDetails.moveDetail(-1));$("detailNextBtn").addEventListener("click",()=>bookDetails.moveDetail(1));$("detailRefreshBtn").addEventListener("click",bookDetails.refreshBookDetails);
+$("detailsDialog").addEventListener("click",e=>{if(e.target===$("detailsDialog"))bookDetails.closeDetails();});
 $("subgenreFilter").addEventListener("change", render);
 $("themeFilter").addEventListener("change", render);
 $("toolbar").addEventListener("click", event => filters.clearMultiFilter(event));
