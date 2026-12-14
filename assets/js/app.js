@@ -154,6 +154,11 @@ $("bookRows").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&
 $("detailCloseBtn").addEventListener("click",bookDetails.closeDetails);$("detailEditBtn").addEventListener("click",()=>{const book=books.find(b=>b.id===activeDetailBookId);bookDetails.closeDetails();if(book)bookForm.openDialog(book);});
 $("detailPrevBtn").addEventListener("click",()=>bookDetails.moveDetail(-1));$("detailNextBtn").addEventListener("click",()=>bookDetails.moveDetail(1));$("detailRefreshBtn").addEventListener("click",bookDetails.refreshBookDetails);
 $("detailsDialog").addEventListener("click", e => {
+  if (e.target.closest("[data-apply-classification]")) {
+    bookDetails.applyClassificationSuggestions();
+    return;
+  }
+
   const correction = e.target.closest("[data-correction-field]");
   if (correction) {
     bookDetails.applyMetadataCorrection(
