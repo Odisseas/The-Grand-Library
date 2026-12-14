@@ -861,6 +861,7 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
 .classification-suggestions{margin-top:16px;border:1px solid rgba(89,68,166,.18);border-radius:9px;background:rgba(89,68,166,.025);overflow:hidden}
 .classification-suggestions__summary{display:flex;align-items:center;gap:9px;padding:11px 13px;cursor:pointer;list-style:none;user-select:none}
 .classification-suggestions__summary::-webkit-details-marker{display:none}
+.classification-suggestions__summary .collapse-toggle-icon{margin-left:0.15rem}
 .classification-suggestions__title{font-size:12px;font-weight:700;color:var(--wine,#5944a6)}
 .classification-suggestions__hint{margin-left:auto;font-size:10px;color:var(--muted,#928879)}
 
