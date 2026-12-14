@@ -412,14 +412,34 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
   flex-wrap: wrap;
 }
 
-.button-hold {
-  background: #8a641f;
+/* Reading lifecycle actions */
+.button-complete {
+  background: #287653;
+  border-color: #287653;
   color: #fff;
-  border-color: #8a641f;
+}
+
+.button-complete:hover {
+  background: #205e42;
+  border-color: #205e42;
+}
+
+.button-hold {
+  background: #b65b32;
+  border-color: #b65b32;
+  color: #fff;
 }
 
 .button-hold:hover {
-  background: #725119;
+  background: #934525;
+  border-color: #934525;
+}
+
+.button-complete span,
+.button-hold span {
+  display: inline-block;
+  margin-right: 5px;
+  font-weight: 700;
 }
 
 .reading-progress__update label {
@@ -482,12 +502,34 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
   background: color-mix(in oklch, #9BC6A9 18%, transparent);
 }
 
+/* Reading history toggle */
+.reading-history__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #a77a36;
+  transition: color 160ms ease;
+}
+
+.reading-history__collapse summary:hover .reading-history__toggle {
+  color: #d19b45;
+}
+
+.reading-history__collapse summary {
+  cursor: pointer;
+}
+
+.reading-history__expand,
 .reading-history__hide {
   display: none;
 }
 
-.reading-history__collapse[open] .reading-history__expand {
-  display: none;
+.reading-history__collapse:not([open]) .reading-history__expand {
+  display: inline;
 }
 
 .reading-history__collapse[open] .reading-history__hide {
