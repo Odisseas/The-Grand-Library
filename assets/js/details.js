@@ -10,6 +10,7 @@ import {
 } from "./utils.js";
 import { getEffectiveReadingStatus } from "./reading.js";
 import { getMetadataIdentitySuggestions } from "./metadata.js";
+import { suggestBookClassification } from "./classification.js";
 
 export function createBookDetailsRenderer({ $, getSettings, statusHues }) {
   function detailMeta(label,value) { return value?`<div class="detail-meta-item"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`:""; }
@@ -232,6 +233,64 @@ export function createBookDetailsRenderer({ $, getSettings, statusHues }) {
       : "";
   }
 
+  function renderClassificationSuggestions(book, metadata) {
+    const suggestions = suggestBookClassification(metadata, getSettings());
+    const existingSubgenres = new Set(book?.subgenres || []);
+    const existingThemes = new Set(book?.themes || []);
+    const subgenres = suggestions.subgenres.filter(item => !existingSubgenres.has(item.name));
+    const themes = suggestions.themes.filter(item => !existingThemes.has(item.name));
+    const genres = suggestions.genres;
+
+    const slot = $("detailClassification");
+    if (!metadata || (!genres.length && !subgenres.length && !themes.length)) {
+      slot.innerHTML = metadata
+        ? `<section class="classification-suggestions">
+             <h3>Suggested classification</h3>
+             <p class="classification-empty">No useful classification suggestions could be derived from the available catalogue data.</p>
+           </section>`
+        : "";
+      return;
+    }
+
+    const confidenceLabel = value => value === "high" ? "Strong match" : value === "medium" ? "Possible match" : "Weak match";
+    const renderOption = (item, type, inputType) => `
+      <label class="classification-option">
+        <input type="${inputType}" name="suggested-${type}" value="${escapeHtml(item.name)}">
+        <span class="classification-option__name">${escapeHtml(item.name)}</span>
+        <span class="classification-option__confidence">${confidenceLabel(item.confidence)}</span>
+      </label>`;
+
+    slot.innerHTML = `
+      <section class="classification-suggestions">
+        <div class="classification-suggestions__heading">
+          <h3>Suggested classification</h3>
+          <p>Review the suggestions and select what belongs in our library. Nothing is saved until you apply it.</p>
+        </div>
+        ${genres.length ? `<div class="classification-group">
+          <span class="detail-chip-group__label">Genre · choose one</span>
+          <div class="classification-options">${genres.map(item => renderOption(item, "genre", "radio")).join("")}</div>
+        </div>` : ""}
+        ${subgenres.length ? `<div class="classification-group">
+          <span class="detail-chip-group__label">Subgenres</span>
+          <div class="classification-options">${subgenres.map(item => renderOption(item, "subgenre", "checkbox")).join("")}</div>
+        </div>` : ""}
+        ${themes.length ? `<div class="classification-group">
+          <span class="detail-chip-group__label">Themes</span>
+          <div class="classification-options">${themes.map(item => renderOption(item, "theme", "checkbox")).join("")}</div>
+        </div>` : ""}
+        <button class="button button-primary classification-apply" type="button" data-apply-classification>Apply selected suggestions</button>
+      </section>`;
+  }
+
+  function getSelectedClassificationSuggestions() {
+    const slot = $("detailClassification");
+    return {
+      genre: slot.querySelector('input[name="suggested-genre"]:checked')?.value || "",
+      subgenres: [...slot.querySelectorAll('input[name="suggested-subgenre"]:checked')].map(input => input.value),
+      themes: [...slot.querySelectorAll('input[name="suggested-theme"]:checked')].map(input => input.value)
+    };
+  }
+
   function renderOnlineDetails(book, metadata) {
     if (!metadata) {
       $("detailDescription").textContent="We couldn't find a matching online catalogue entry. Your library record is still available below.";
@@ -239,6 +298,7 @@ export function createBookDetailsRenderer({ $, getSettings, statusHues }) {
       setDetailCover("", book.title);
       $("detailMetadata").innerHTML="";
       renderCatalogueCategories(book, null);
+      renderClassificationSuggestions(book, null);
       $("detailExternalLink").hidden=true;
       return;
     }
@@ -273,6 +333,7 @@ export function createBookDetailsRenderer({ $, getSettings, statusHues }) {
       detailMeta("ISBN", (metadata.identifiers || []).join(" · "))
     ].join("");
     renderCatalogueCategories(book, metadata);
+    renderClassificationSuggestions(book, metadata);
     if(metadata.infoLink){$("detailExternalLink").href=metadata.infoLink;$("detailExternalLink").hidden=false;}else{$("detailExternalLink").hidden=true;}
   }
   
@@ -281,6 +342,8 @@ export function createBookDetailsRenderer({ $, getSettings, statusHues }) {
     setDetailCover,
     renderPersonalDetails,
     renderOnlineDetails,
-    renderIdentitySuggestions
+    renderIdentitySuggestions,
+    renderClassificationSuggestions,
+    getSelectedClassificationSuggestions
   };
 }
