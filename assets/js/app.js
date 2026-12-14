@@ -14,7 +14,8 @@ import {
 } from "./metadata.js";
 import {
   getEffectiveReadingStatus,
-  formatReadingDate
+  formatReadingDate,
+  renderReadingHistoryMarkup
 } from "./reading.js";
 import {
   fetchLibraryData,
@@ -461,71 +462,9 @@ async function loadReadingHistory(bookId) {
   }
 
   const sessions = data || [];
-  const completedCount = sessions.filter(
-    session => session.completed_at
-  ).length;
-
   const book = books.find(b => b.id === bookId);
-  const totalPages = Number.parseInt(book?.pages, 10);
-  const pagesRead = Number.parseInt(book?.pages_read, 10) || 0;
-  
-  const progressPercent = totalPages > 0
-    ? Math.min(100, Math.round((pagesRead / totalPages) * 100))
-    : null;
 
-  const sessionEntries = [...sessions].reverse().map((session, index) => {
-    const originalIndex = sessions.length - 1 - index;
-    const isFirstRead = originalIndex === 0;
-    const isActive = !session.completed_at;
-  
-    const label = isFirstRead
-      ? "First read"
-      : `Re-read #${originalIndex + 1}`;
-  
-    const progressLabel = progressPercent !== null
-      ? `In progress (${progressPercent}%)`
-      : "In progress";
-  
-    return `
-      <article class="reading-history__item ${isActive ? "is-active" : "is-complete"}">
-        <strong class="reading-history__label">${label}</strong>
-  
-        <span class="reading-history__date">
-          ${formatReadingDate(session.started_at)}
-        </span>
-  
-        <span class="reading-history__separator">→</span>
-  
-        <span class="reading-history__date ${isActive ? "is-current" : ""}">
-          ${isActive ? progressLabel : formatReadingDate(session.completed_at)}
-        </span>
-      </article>
-    `;
-  }).join("");
-
-  container.innerHTML = `
-    <details class="reading-history__collapse" ${wasOpen ? "open" : ""}>
-      <summary class="reading-history__summary">
-        <span class="reading-history__title">Reading history</span>
-
-        <span class="reading-history__count">
-          ${completedCount} ${completedCount === 1 ? "completed read" : "completed reads"}
-        </span>
-
-        <span class="reading-history__toggle">
-          <span class="reading-history__expand">Expand</span>
-          <span class="reading-history__hide">Hide</span>
-        </span>
-      </summary>
-
-      <div class="reading-history__content">
-        ${sessions.length
-          ? `<div class="reading-history__list">${sessionEntries}</div>`
-          : `<p class="reading-history__empty">No reading sessions recorded yet.</p>`
-        }
-      </div>
-    </details>
-  `;
+  container.innerHTML = renderReadingHistoryMarkup(sessions, book, wasOpen);
 }
 
 async function saveOnlinePageCount(pageCount) {
