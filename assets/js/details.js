@@ -210,13 +210,35 @@ export function createBookDetailsRenderer({ $, getSettings, statusHues }) {
   
   
   
+  function renderCatalogueCategories(book, metadata) {
+    const savedCategories = Array.isArray(book?.catalogue_categories)
+      ? book.catalogue_categories
+      : [];
+    const categories = savedCategories.length
+      ? savedCategories
+      : (metadata?.categories || []);
+
+    const catalogueChips = [...new Set(categories)]
+      .filter(Boolean)
+      .slice(0, 8)
+      .map(x => renderChip(x, 215, "soft", "chip--catalogue"))
+      .join("");
+
+    $("detailCategories").innerHTML = catalogueChips
+      ? `<div class="detail-chip-group">
+           <span class="detail-chip-group__label">Catalogue categories</span>
+           <div class="detail-chip-group__chips">${catalogueChips}</div>
+         </div>`
+      : "";
+  }
+
   function renderOnlineDetails(book, metadata) {
     if (!metadata) {
       $("detailDescription").textContent="We couldn't find a matching online catalogue entry. Your library record is still available below.";
       $("detailSource").textContent="No online match found";
       setDetailCover("", book.title);
       $("detailMetadata").innerHTML="";
-      $("detailCategories").innerHTML="";
+      renderCatalogueCategories(book, null);
       $("detailExternalLink").hidden=true;
       return;
     }
@@ -250,17 +272,7 @@ export function createBookDetailsRenderer({ $, getSettings, statusHues }) {
       detailMeta("Language", metadata.language),
       detailMeta("ISBN", (metadata.identifiers || []).join(" · "))
     ].join("");
-      const catalogueChips = (metadata.categories || [])
-      .slice(0, 8)
-      .map(x => renderChip(x, 38, "soft", "chip--catalogue"))
-      .join("");
-    
-    $("detailCategories").innerHTML = catalogueChips
-      ? `<div class="detail-chip-group">
-           <span class="detail-chip-group__label">Catalogue categories</span>
-           <div class="detail-chip-group__chips">${catalogueChips}</div>
-         </div>`
-      : "";
+    renderCatalogueCategories(book, metadata);
     if(metadata.infoLink){$("detailExternalLink").href=metadata.infoLink;$("detailExternalLink").hidden=false;}else{$("detailExternalLink").hidden=true;}
   }
   
