@@ -235,11 +235,14 @@ export function createBookDetailsRenderer({ $, getSettings, statusHues }) {
 
   function renderClassificationSuggestions(book, metadata) {
     const suggestions = suggestBookClassification(metadata, getSettings());
+    const existingGenre = (book?.genre || "").trim().toLocaleLowerCase();
     const existingSubgenres = new Set(book?.subgenres || []);
     const existingThemes = new Set(book?.themes || []);
+    const genres = suggestions.genres.filter(item =>
+      item.name.trim().toLocaleLowerCase() !== existingGenre
+    );
     const subgenres = suggestions.subgenres.filter(item => !existingSubgenres.has(item.name));
     const themes = suggestions.themes.filter(item => !existingThemes.has(item.name));
-    const genres = suggestions.genres;
 
     const slot = $("detailClassification");
     if (!metadata || (!genres.length && !subgenres.length && !themes.length)) {
