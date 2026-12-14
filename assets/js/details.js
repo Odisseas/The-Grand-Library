@@ -100,6 +100,8 @@ export function createBookDetailsRenderer({ $, getSettings, statusHues }) {
       <div class="detail-chip-groups">
         ${recordGroups}
       </div>
+
+      <div id="detailClassification" class="detail-classification"></div>
   
       <div class="detail-meta-grid">
         ${detailMeta("Our rating", book.rating ? `${book.rating} / 5` : "")}
@@ -238,20 +240,14 @@ export function createBookDetailsRenderer({ $, getSettings, statusHues }) {
     const existingGenre = (book?.genre || "").trim().toLocaleLowerCase();
     const existingSubgenres = new Set(book?.subgenres || []);
     const existingThemes = new Set(book?.themes || []);
-    const genres = suggestions.genres.filter(item =>
-      item.name.trim().toLocaleLowerCase() !== existingGenre
-    );
+    // Never propose replacing an existing genre; genre changes belong in an explicit edit flow.
+    const genres = existingGenre ? [] : suggestions.genres;
     const subgenres = suggestions.subgenres.filter(item => !existingSubgenres.has(item.name));
     const themes = suggestions.themes.filter(item => !existingThemes.has(item.name));
 
     const slot = $("detailClassification");
-    if (!metadata || (!genres.length && !subgenres.length && !themes.length)) {
-      slot.innerHTML = metadata
-        ? `<section class="classification-suggestions">
-             <h3>Suggested classification</h3>
-             <p class="classification-empty">No useful classification suggestions could be derived from the available catalogue data.</p>
-           </section>`
-        : "";
+    if (!metadata) {
+      slot.innerHTML = "";
       return;
     }
 
@@ -263,26 +259,35 @@ export function createBookDetailsRenderer({ $, getSettings, statusHues }) {
         <span class="classification-option__confidence">${confidenceLabel(item.confidence)}</span>
       </label>`;
 
+    const hasSuggestions = genres.length || subgenres.length || themes.length;
+    const suggestionContent = hasSuggestions ? `
+      <p class="classification-suggestions__intro">Based on the catalogue information. Select only what you want to add; existing classifications will be preserved.</p>
+      ${genres.length ? `<div class="classification-group">
+        <span class="detail-chip-group__label">Genre · choose one</span>
+        <div class="classification-options">${genres.map(item => renderOption(item, "genre", "radio")).join("")}</div>
+      </div>` : ""}
+      ${subgenres.length ? `<div class="classification-group">
+        <span class="detail-chip-group__label">Subgenres · add any</span>
+        <div class="classification-options">${subgenres.map(item => renderOption(item, "subgenre", "checkbox")).join("")}</div>
+      </div>` : ""}
+      ${themes.length ? `<div class="classification-group">
+        <span class="detail-chip-group__label">Themes · add any</span>
+        <div class="classification-options">${themes.map(item => renderOption(item, "theme", "checkbox")).join("")}</div>
+      </div>` : ""}
+      <button class="button button-primary classification-apply" type="button" data-apply-classification>Apply selected suggestions</button>
+    ` : `<p class="classification-empty">No additional useful suggestions could be derived from the available catalogue information.</p>`;
+
     slot.innerHTML = `
-      <section class="classification-suggestions">
-        <div class="classification-suggestions__heading">
-          <h3>Suggested classification</h3>
-          <p>Review the suggestions and select what belongs in our library. Nothing is saved until you apply it.</p>
+      <details class="classification-suggestions">
+        <summary class="classification-suggestions__summary">
+          <span class="classification-suggestions__title">✦ Suggest classifications</span>
+          <span class="classification-suggestions__hint">Optional</span>
+          <span class="classification-suggestions__chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="classification-suggestions__content">
+          ${suggestionContent}
         </div>
-        ${genres.length ? `<div class="classification-group">
-          <span class="detail-chip-group__label">Genre · choose one</span>
-          <div class="classification-options">${genres.map(item => renderOption(item, "genre", "radio")).join("")}</div>
-        </div>` : ""}
-        ${subgenres.length ? `<div class="classification-group">
-          <span class="detail-chip-group__label">Subgenres</span>
-          <div class="classification-options">${subgenres.map(item => renderOption(item, "subgenre", "checkbox")).join("")}</div>
-        </div>` : ""}
-        ${themes.length ? `<div class="classification-group">
-          <span class="detail-chip-group__label">Themes</span>
-          <div class="classification-options">${themes.map(item => renderOption(item, "theme", "checkbox")).join("")}</div>
-        </div>` : ""}
-        <button class="button button-primary classification-apply" type="button" data-apply-classification>Apply selected suggestions</button>
-      </section>`;
+      </details>`;
   }
 
   function getSelectedClassificationSuggestions() {
