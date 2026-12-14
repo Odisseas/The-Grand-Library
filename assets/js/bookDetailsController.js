@@ -1,6 +1,9 @@
 console.info("[Grand Library] bookDetailsController.js loaded");
 
-import { updateBookIdentity } from "./data.js";
+import {
+  updateBookIdentity,
+  updateBookCatalogueCategories
+} from "./data.js";
 import { getMetadataIdentitySuggestions, writeMetadataCache } from "./metadata.js";
 
 export function createBookDetailsController({
@@ -19,6 +22,39 @@ export function createBookDetailsController({
   toast
 }) {
   let activeMetadata = null;
+
+  async function persistCatalogueCategories(book, metadata) {
+    const categories = [...new Set(
+      (metadata?.categories || [])
+        .map(category => String(category || "").trim())
+        .filter(Boolean)
+    )];
+
+    // An empty API result must never erase categories already saved in the library.
+    if (!categories.length) return;
+
+    const current = book.catalogue_categories || [];
+    if (
+      current.length === categories.length &&
+      current.every((category, index) => category === categories[index])
+    ) {
+      return;
+    }
+
+    try {
+      const { data, error } = await updateBookCatalogueCategories(
+        getSupabaseClient(),
+        book.id,
+        categories
+      );
+      if (error) throw error;
+      if (!data) throw new Error("Catalogue categories were not saved.");
+
+      updateBook(data);
+    } catch (error) {
+      console.warn("Could not save catalogue categories:", error);
+    }
+  }
 
   function renderBookIdentity(book) {
     $("detailTitle").textContent = book.title;
@@ -110,10 +146,15 @@ export function createBookDetailsController({
         }
       });
 
+      if (metadata) {
+        await persistCatalogueCategories(book, metadata);
+      }
+
       if (isCurrent()) {
+        const latestBook = getBooks().find(item => item.id === book.id) || book;
         activeMetadata = metadata;
-        detailUI.renderOnlineDetails(book, metadata);
-        detailUI.renderIdentitySuggestions(book, metadata);
+        detailUI.renderOnlineDetails(latestBook, metadata);
+        detailUI.renderIdentitySuggestions(latestBook, metadata);
         if (!metadata) $("detailSource").textContent = "No online match found";
       }
     } catch (error) {
@@ -152,10 +193,15 @@ export function createBookDetailsController({
         }
       });
 
+      if (metadata) {
+        await persistCatalogueCategories(book, metadata);
+      }
+
       if (isCurrent()) {
+        const latestBook = getBooks().find(item => item.id === book.id) || book;
         activeMetadata = metadata;
-        detailUI.renderOnlineDetails(book, metadata);
-        detailUI.renderIdentitySuggestions(book, metadata);
+        detailUI.renderOnlineDetails(latestBook, metadata);
+        detailUI.renderIdentitySuggestions(latestBook, metadata);
         if (metadata) toast("Book information refreshed.");
         else {
           $("detailSource").textContent = "No online match found";
