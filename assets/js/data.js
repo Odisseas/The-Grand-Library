@@ -53,6 +53,15 @@ export async function deleteBookRecord(client, bookId) {
     .eq("id", bookId);
 }
 
+export async function updateBookCatalogueCategories(client, bookId, categories) {
+  return client
+    .from("books")
+    .update({ catalogue_categories: categories })
+    .eq("id", bookId)
+    .select()
+    .single();
+}
+
 export async function updateBookIdentity(client, bookId, field, value) {
   if (!["title", "author"].includes(field)) {
     throw new Error("Unsupported book identity field.");
