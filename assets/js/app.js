@@ -14,7 +14,6 @@ import {
 } from "./metadata.js";
 import {
   getEffectiveReadingStatus,
-  formatReadingDate,
   renderReadingHistoryMarkup
 } from "./reading.js";
 import {
