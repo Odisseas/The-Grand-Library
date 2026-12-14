@@ -1,7 +1,7 @@
 console.info("[Grand Library] bookDetailsController.js loaded");
 
 import { updateBookIdentity } from "./data.js";
-import { getMetadataIdentitySuggestions } from "./metadata.js";
+import { getMetadataIdentitySuggestions, writeMetadataCache } from "./metadata.js";
 
 export function createBookDetailsController({
   $,
@@ -55,6 +55,7 @@ export function createBookDetailsController({
       if (!data) throw new Error("The book correction was not saved.");
 
       updateBook(data);
+      writeMetadataCache(data, activeMetadata);
       if (getActiveDetailBookId() === book.id && $("detailsDialog").open) {
         renderBookIdentity(data);
       }
