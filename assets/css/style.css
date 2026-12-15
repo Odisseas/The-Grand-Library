@@ -2755,15 +2755,6 @@ body.has-custom-cursor.cursor-pressed .grand-cursor--ring {
   font-size: 9px;
   letter-spacing: .5px;
 }
-.user-menu__chevron {
-  margin-left: auto;
-  color: #d1bd91;
-  font-size: 16px;
-  transition: transform .18s ease;
-}
-.user-menu__trigger[aria-expanded="true"] .user-menu__chevron {
-  transform: rotate(180deg);
-}
 .user-menu__dropdown {
   position: absolute;
   z-index: 1200;
@@ -2981,8 +2972,7 @@ body.has-custom-cursor.cursor-pressed .grand-cursor--ring {
     padding: 5px;
     border: 0;
   }
-  .user-menu__identity,
-  .user-menu__chevron {
+  .user-menu__identity {
     display: none;
   }
   .user-menu__avatar {
@@ -3029,4 +3019,48 @@ body.has-custom-cursor.cursor-pressed .grand-cursor--ring {
     align-items: flex-start;
     flex-direction: column;
   }
+}
+
+
+/* Quieter cursor palette: muted slate-teal, with minimal glow. */
+.grand-cursor--dot {
+  width: 6px;
+  height: 6px;
+  border: 1.5px solid #526c70;
+  background: #f5f0e7;
+  box-shadow: 0 0 0 1px rgba(245,240,231,.72);
+}
+.grand-cursor--ring {
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid rgba(82,108,112,.68);
+  background: rgba(82,108,112,.035);
+  box-shadow: 0 0 0 1px rgba(245,240,231,.62);
+}
+body.has-custom-cursor.cursor-hover .grand-cursor--ring {
+  width: 39px;
+  height: 39px;
+  border-color: #526c70;
+  background: rgba(82,108,112,.075);
+  box-shadow: 0 0 0 1px rgba(245,240,231,.75), 0 2px 9px rgba(48,66,68,.10);
+}
+body.has-custom-cursor.cursor-pressed .grand-cursor--ring {
+  width: 27px;
+  height: 27px;
+  background: rgba(82,108,112,.12);
+  box-shadow: 0 0 0 1px rgba(245,240,231,.72);
+}
+
+/* Native selects were explicitly restoring the OS pointer above. Keep the
+   system pointer hidden on the select itself so it does not sit over the halo. */
+body.has-custom-cursor select {
+  cursor: none !important;
+}
+body.has-custom-cursor .user-menu__item,
+body.has-custom-cursor .search-multi-select__control,
+body.has-custom-cursor .search-multi-select__toggle,
+body.has-custom-cursor .search-multi-select__option,
+body.has-custom-cursor .search-multi-select__remove,
+body.has-custom-cursor .search-multi-select__clear {
+  cursor: none !important;
 }
