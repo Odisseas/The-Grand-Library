@@ -16,12 +16,10 @@ export async function fetchReadingSessions(client, bookId) {
 }
 
 export async function updateBookPageCount(client, bookId, pageCount) {
-  return client
-    .from("books")
-    .update({ pages: String(pageCount) })
-    .eq("id", bookId)
-    .select()
-    .single();
+  return client.rpc("update_book_page_count", {
+    p_book_id: bookId,
+    p_page_count: pageCount
+  });
 }
 
 export async function completeReadingRecord(client, bookId) {
@@ -38,12 +36,10 @@ export async function transitionReading(client, bookId, action, pagesRead) {
   });
 }
 
-export async function upsertBookRecord(client, book) {
-  return client
-    .from("books")
-    .upsert(book)
-    .select()
-    .single();
+export async function saveBookRecord(client, book) {
+  return client.rpc("save_book_record", {
+    p_book: book
+  });
 }
 
 export async function deleteBookRecord(client, bookId) {
