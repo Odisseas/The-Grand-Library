@@ -11,7 +11,7 @@ export function createLibraryView({
   getSettings,
   setVisibleBooks,
   filters,
-  rowCovers,
+  coverManager,
   statusHues
 }) {
   let quickFilter = "";
@@ -34,7 +34,7 @@ export function createLibraryView({
 
   const catalogueView = createCatalogueView({
     $,
-    rowCovers,
+    coverManager,
     statusHues,
     onDraw: updateClearFiltersVisibility
   });
