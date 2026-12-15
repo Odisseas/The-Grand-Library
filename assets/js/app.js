@@ -20,6 +20,7 @@ import { createAppController } from "./appController.js";
 import { createDashboardRenderer } from "./dashboard.js";
 import { createInteractionManager } from "./interaction.js";
 import { createNavigationController } from "./navigation.js";
+import { wireAppEventHandlers } from "./eventHandlers.js";
 
 
 let supabaseClient;
@@ -171,11 +172,6 @@ function openBookDetails(book) {
   syncToastLayer();
 }
 
-["bookDialog", "detailsDialog"].forEach(id => {
-  $(id).addEventListener("close", syncToastLayer);
-});
-
-
 
 
 function populateFormOptions() {
@@ -216,97 +212,25 @@ function render() {
 async function deleteBook(id) { const b=books.find(x=>x.id===id);if(!b||!confirm(`Remove “${b.title}” from the library?`))return;const {error}=await deleteBookRecord(supabaseClient, id);if(error){toast(error.message);return;}books=books.filter(x=>x.id!==id);render();toast("Book removed."); }
 function exportJson(){const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),books,settings},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="grand-library-backup.json";a.click();URL.revokeObjectURL(url);toast("Library backup exported.");}
 
-$("librarySearch").addEventListener("input", event => libraryView.setSearch(event.target.value));
-$("sortBy").addEventListener("change", event => libraryView.setSortBy(event.target.value));
-$("sortDirection").addEventListener("click", () => libraryView.toggleSortDirection());
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!supabaseClient){appController.showAuth("Supabase setup is not configured yet.");return;}$("authMessage").textContent="Signing in…";const {data,error}=await supabaseClient.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error){$("authMessage").textContent=error.message;return;}await appController.enterLibrary(data.user);});
-$("signOutBtn").addEventListener("click",async()=>{const {error}=await supabaseClient.auth.signOut();if(error)toast(error.message);else appController.showAuth("You have signed out.");});
-$("addBookBtn").addEventListener("click",()=>openBookForm());$("emptyAddBtn").addEventListener("click",()=>openBookForm());$("closeDialog").addEventListener("click",()=>bookForm.closeDialog());$("cancelDialog").addEventListener("click",()=>bookForm.closeDialog());
-$("bookForm").addEventListener("submit",event=>bookForm.saveBook(event));$("statusFilter").addEventListener("change",render);$("genreFilter").addEventListener("change",render);$("exportBtn").addEventListener("click",exportJson);
-$("libraryPage").addEventListener("click", event => {
-  const clear = event.target.closest("[data-clear-quick-filter]");
-  if (clear) {
-    libraryView.clearQuickFilter();
-    return;
-  }
-
-  const trigger = event.target.closest("[data-quick-filter]");
-  if (trigger) {
-    libraryView.toggleQuickFilter(trigger.dataset.quickFilter);
-  }
+wireAppEventHandlers({
+  $,
+  getSupabaseClient: () => supabaseClient,
+  getBooks: () => books,
+  getActiveDetailBookId: () => activeDetailBookId,
+  appController,
+  libraryView,
+  navigation,
+  bookForm,
+  bookDetails,
+  readingController,
+  interaction,
+  render,
+  openBookForm,
+  openBookDetails,
+  deleteBook,
+  exportJson,
+  toast,
+  syncToastLayer
 });
 
-document.querySelectorAll("[data-app-page-link]").forEach(link => {
-  link.addEventListener("click", event => {
-    event.preventDefault();
-    navigation.setActivePage(link.dataset.appPageLink);
-  });
-});
-document.querySelectorAll("[data-library-view]").forEach(trigger => {
-  trigger.addEventListener("click", () => {
-    const changed = libraryView.setView(trigger.dataset.libraryView);
-    if (!changed) return;
-
-    document.querySelectorAll("[data-library-view]").forEach(option => {
-      const active = option.dataset.libraryView === libraryView.getActiveView();
-      option.classList.toggle("is-active", active);
-      option.setAttribute("aria-pressed", String(active));
-    });
-  });
-});
-document.querySelectorAll("[data-clear-quick-filter]").forEach(button => {
-  button.addEventListener("click", () => libraryView.clearQuickFilter());
-});
-$("clearAllFilters").addEventListener("click", () => libraryView.clearAllFilters());
-$("libraryContent").addEventListener("click",e=>{const edit=e.target.closest("[data-edit]")?.dataset.edit,del=e.target.closest("[data-delete]")?.dataset.delete;if(edit){e.stopPropagation();openBookForm(books.find(b=>b.id===edit));}else if(del){e.stopPropagation();deleteBook(del);}else{const item=e.target.closest("[data-row-id]");if(item){const book=books.find(b=>b.id===item.dataset.rowId);if(book)openBookDetails(book);}}});
-$("libraryContent").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-row-id]")){e.preventDefault();const book=books.find(b=>b.id===e.target.dataset.rowId);if(book)openBookDetails(book);}});
-$("detailCloseBtn").addEventListener("click",bookDetails.closeDetails);$("detailEditBtn").addEventListener("click",()=>{const book=books.find(b=>b.id===activeDetailBookId);interaction.suppressNextDialogClose();bookDetails.closeDetails();if(book)openBookForm(book);});
-$("detailPrevBtn").addEventListener("click",()=>bookDetails.moveDetail(-1));$("detailNextBtn").addEventListener("click",()=>bookDetails.moveDetail(1));$("detailRefreshBtn").addEventListener("click",bookDetails.refreshBookDetails);
-$("detailsDialog").addEventListener("click", e => {
-  if (e.target.closest("[data-apply-classification]")) {
-    bookDetails.applyClassificationSuggestions();
-    return;
-  }
-
-  const correction = e.target.closest("[data-correction-field]");
-  if (correction) {
-    bookDetails.applyMetadataCorrection(
-      correction.dataset.correctionField,
-      correction.dataset.correctionValue
-    );
-    return;
-  }
-
-  if (e.target === $("detailsDialog")) bookDetails.closeDetails();
-});
-$("detailPersonal").addEventListener("click", e => {
-  if (e.target.closest("#saveProgressBtn")) {
-    readingController.saveReadingProgress();
-    return;
-  }
-
-  if (e.target.closest("#rereadBookBtn")) {
-    readingController.rereadBook();
-    return;
-  }
-
-  if (e.target.closest("#holdReadingBtn")) {
-    readingController.changeReadingState("hold");
-    return;
-  }
-
-  if (e.target.closest("#resumeReadingBtn")) {
-    readingController.changeReadingState("resume");
-  }
-  if (e.target.closest("#completeReadingBtn")) {
-    readingController.completeReading();
-    return;
-  }
-});
-$("detailMetadata").addEventListener("click", e => {
-  const button = e.target.closest("#useOnlinePageCountBtn");
-  if (button) {
-    readingController.saveOnlinePageCount(Number(button.dataset.pageCount));
-  }
-});
 appController.initialise();
