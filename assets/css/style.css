@@ -1391,7 +1391,25 @@ details[open] > summary .collapse-toggle-icon__vertical {
 }
 
 
-/* Compact status badges sit on the cover; genre remains below it. */
+/* A soft dark fade gives the cover badges a readable area without
+   muting the artwork across the whole cover. */
+.bookshelf-card__cover-frame::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 46%;
+  border-radius: 4px 7px 0 0;
+  background: linear-gradient(
+    180deg,
+    rgba(15, 12, 24, .68) 0%,
+    rgba(15, 12, 24, .34) 48%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+/* Compact status badges sit above the gradient; genre remains below the cover. */
 .bookshelf-card__cover-badges {
   position: absolute;
   z-index: 2;
@@ -1405,23 +1423,27 @@ details[open] > summary .collapse-toggle-icon__vertical {
 
 .bookshelf-card__cover-badges .chip {
   max-width: 100%;
-  padding: 5px 8px;
-  border: 1px solid rgba(255,255,255,.2);
-  border-radius: 4px;
-  box-shadow: 0 2px 6px rgba(0,0,0,.3);
-  color: #fff;
+  padding: 5px 9px;
+  border: 1px solid rgba(255,255,255,.48);
+  border-radius: 999px;
+  box-shadow: 0 2px 7px rgba(0,0,0,.32);
   font-size: 9px;
+  font-weight: 750;
   line-height: 1.15;
   white-space: nowrap;
-  text-shadow: 0 1px 1px rgba(0,0,0,.2);
+  text-shadow: 0 1px 2px rgba(0,0,0,.3);
 }
 
+/* Keep the library's original animated reading chip treatment. */
 .bookshelf-card__cover-badges .chip--reading {
-  background: #354954;
+  border-color: rgba(255,255,255,.55);
 }
 
+/* Wishlist gets a saturated accent so it remains distinct at a glance. */
 .bookshelf-card__cover-badges .chip--wishlist {
-  background: #76532f;
+  color: #fff;
+  background: #8737c8;
+  border-color: rgba(255,255,255,.58);
 }
 
 .bookshelf-card__chips {
