@@ -21,6 +21,7 @@ import { createLibraryView } from "./libraryView.js";
 import { createBookshelfView } from "./bookshelfView.js";
 import { createAppController } from "./appController.js";
 import { createDashboardRenderer } from "./dashboard.js";
+import { createInteractionManager } from "./interaction.js";
 
 
 let supabaseClient;
@@ -32,6 +33,7 @@ let readingSessions = [];
 let activeUserId = null;
 let dashboardRequestId = 0;
 const $ = id => document.getElementById(id);
+const interaction = createInteractionManager({ getSupabaseClient: () => supabaseClient });
 
 const statusHues = {
   "Not Started": 105,
@@ -149,12 +151,16 @@ function toast(message) {
 }
 
 function openBookForm(book) {
+  interaction.playSound("open");
   bookForm.openDialog(book);
+  interaction.syncCursorLayer();
   syncToastLayer();
 }
 
 function openBookDetails(book) {
+  interaction.playSound("open");
   bookDetails.openBookDetails(book);
+  interaction.syncCursorLayer();
   syncToastLayer();
 }
 
@@ -187,7 +193,12 @@ const appController = createAppController({
     restoreActivePage(userId);
   },
   render,
-  toast
+  toast,
+  onAuthenticated: () => {
+    interaction.setEnabled(true);
+    void interaction.prepareSounds();
+  },
+  onUnauthenticated: () => interaction.setEnabled(false)
 });
 
 function render() {
@@ -199,6 +210,10 @@ const APP_PAGE_STORAGE_PREFIX = "grandLibrary:activePage:v1:";
 
 function setActivePage(page, persist = true) {
   if (!["dashboard", "library"].includes(page)) return;
+  const currentPage = [...document.querySelectorAll("[data-app-page]")].find(section => !section.hidden)?.dataset.appPage;
+  if (persist && currentPage && currentPage !== page) {
+    interaction.playSound(page === "library" ? "close" : "open");
+  }
   document.querySelectorAll("[data-app-page]").forEach(section => {
     section.hidden = section.dataset.appPage !== page;
   });
@@ -303,7 +318,7 @@ document.querySelectorAll("[data-clear-quick-filter]").forEach(button => {
 $("clearAllFilters").addEventListener("click", () => libraryView.clearAllFilters());
 $("libraryContent").addEventListener("click",e=>{const edit=e.target.closest("[data-edit]")?.dataset.edit,del=e.target.closest("[data-delete]")?.dataset.delete;if(edit){e.stopPropagation();openBookForm(books.find(b=>b.id===edit));}else if(del){e.stopPropagation();deleteBook(del);}else{const item=e.target.closest("[data-row-id]");if(item){const book=books.find(b=>b.id===item.dataset.rowId);if(book)openBookDetails(book);}}});
 $("libraryContent").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-row-id]")){e.preventDefault();const book=books.find(b=>b.id===e.target.dataset.rowId);if(book)openBookDetails(book);}});
-$("detailCloseBtn").addEventListener("click",bookDetails.closeDetails);$("detailEditBtn").addEventListener("click",()=>{const book=books.find(b=>b.id===activeDetailBookId);bookDetails.closeDetails();if(book)openBookForm(book);});
+$("detailCloseBtn").addEventListener("click",bookDetails.closeDetails);$("detailEditBtn").addEventListener("click",()=>{const book=books.find(b=>b.id===activeDetailBookId);interaction.suppressNextDialogClose();bookDetails.closeDetails();if(book)openBookForm(book);});
 $("detailPrevBtn").addEventListener("click",()=>bookDetails.moveDetail(-1));$("detailNextBtn").addEventListener("click",()=>bookDetails.moveDetail(1));$("detailRefreshBtn").addEventListener("click",bookDetails.refreshBookDetails);
 $("detailsDialog").addEventListener("click", e => {
   if (e.target.closest("[data-apply-classification]")) {
