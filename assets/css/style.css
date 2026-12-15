@@ -2821,7 +2821,7 @@ body.has-custom-cursor.cursor-pressed .grand-cursor--ring {
   border: 1px solid rgba(209,189,145,.32);
   border-radius: 9px;
   background: rgba(255,255,255,.045);
-  color: var(--paper);
+  color: var(--chrome-text);
   text-align: left;
   cursor: pointer;
   transition: background .18s ease, border-color .18s ease;
