@@ -50,8 +50,10 @@ export function createBookshelfView({ $, coverManager, statusHues }) {
     </article>`;
   }
 
-  function render(books, settings) {
-    if (!books.length) {
+  function render(books, settings, isLibraryEmpty = false) {
+    if (isLibraryEmpty) {
+      container.innerHTML = "";
+    } else if (!books.length) {
       container.innerHTML = `<div class="bookshelf-empty">
         <div class="bookshelf-empty__icon" aria-hidden="true">✧</div>
         <h3>No books match your search or filters</h3>
