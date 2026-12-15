@@ -9,6 +9,7 @@ export function createAppController({
   setBooks,
   setSettings,
   populateFormOptions,
+  restoreViewState,
   render,
   toast
 }) {
@@ -80,13 +81,13 @@ export function createAppController({
   async function enterLibrary(user) {
     showLibrary(user.email);
     try {
-      await loadLibrary();
+      await loadLibrary(user.id);
     } catch (error) {
       toast(error.message || "Could not load the library.");
     }
   }
 
-  async function loadLibrary() {
+  async function loadLibrary(userId) {
     const [bookResult, settingsResult] = await fetchLibraryData(getSupabaseClient());
 
     if (bookResult.error) throw bookResult.error;
@@ -95,6 +96,7 @@ export function createAppController({
     setBooks(bookResult.data || []);
     setSettings(settingsResult.data.settings || {});
     populateFormOptions();
+    restoreViewState(userId);
     render();
   }
 
