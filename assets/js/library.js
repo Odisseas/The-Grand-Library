@@ -22,7 +22,7 @@ export function isWishlistBook(book) {
 
 export function getBookSearchText(book) {
   const catalogueYear = String(book.catalogue_published_date || "")
-    .match(/\\b(1[0-9]{3}|20[0-9]{2}|21[0-9]{2})\\b/)?.[0] || "";
+    .match(/\b(1[0-9]{3}|20[0-9]{2}|21[0-9]{2})\b/)?.[0] || "";
   const publicationYear = book.publicationYear || catalogueYear;
   const addedDate = book.created_at ? new Date(book.created_at) : null;
   const addedLabel = addedDate && !Number.isNaN(addedDate.getTime())
@@ -48,12 +48,12 @@ export function getBookSearchText(book) {
 function normaliseSearchText(value) {
   return String(value || "")
     .normalize("NFD")
-    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase();
 }
 
 export function matchesBookSearch(book, query = "") {
-  const terms = normaliseSearchText(query).trim().split(/\\s+/).filter(Boolean);
+  const terms = normaliseSearchText(query).trim().split(/\s+/).filter(Boolean);
   if (!terms.length) return true;
 
   const searchableText = normaliseSearchText(getBookSearchText(book));
