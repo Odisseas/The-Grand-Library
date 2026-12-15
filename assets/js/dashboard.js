@@ -83,17 +83,32 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getQuickFilt
       : '<p class="dashboard-empty">Reading history will appear here as you start and finish books.</p>';
 
     $("dashboardContent").innerHTML = `
-      <section class="welcome">
-        <div><p class="eyebrow">YOUR READING SPACE</p><h1>Welcome back to <em>the library.</em></h1><p class="intro">A quiet place to follow your reading, revisit old stories and discover what comes next.</p></div>
-        <div class="welcome-emblem dashboard-emblem" aria-hidden="true">
-          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="50" cy="50" r="43" stroke="#B7A1E8" stroke-width="2" stroke-dasharray="2 9"/>
-            <circle cx="50" cy="50" r="34" stroke="#B18A43" stroke-width="1.5"/>
-            <path d="M50 20L57 43L80 50L57 57L50 80L43 57L20 50L43 43Z" fill="#B7A1E8" stroke="#B18A43" stroke-width="1.5"/>
-            <circle cx="50" cy="50" r="5" fill="#292B35" stroke="#D1BD91" stroke-width="2"/>
-          </svg>
-        </div>
-      </section>
+      <section class="welcome"><div><p class="eyebrow">A PRIVATE COLLECTION</p><h1><b>Valia's</b> library, <em>beautifully</em> catalogued.</h1><p class="intro">A home for stories, worlds and the books still waiting to be discovered.</p></div><div class="welcome-emblem" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="#D69A83" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle class="seal-orbit" cx="50" cy="50" r="46" fill="none" stroke="#D69A83" stroke-width="2" stroke-dasharray="2 12" opacity=".6"></circle>
+          <circle cx="50" cy="50" r="39" fill="#B7A1E8"></circle>
+          <circle cx="50" cy="50" r="33"></circle>
+          <path d="M50 18L57 40L80 50L57 57L50 82L43 57L20 50L43 40Z"></path>
+          <path d="M50 29L55 45L71 50L55 55L50 71L45 55L29 50L45 45Z"></path>
+          <circle cx="50" cy="50" r="5" fill="#B7A1E8"></circle>
+          <path d="M50 4V11M50 89V96M4 50H11M89 50H96"></path>
+          <path d="M17 17L22 22M78 78L83 83M83 17L78 22M22 78L17 83"></path>
+          <circle cx="50" cy="4" r="2"></circle>
+          <circle cx="96" cy="50" r="2"></circle>
+          <circle cx="50" cy="96" r="2"></circle>
+          <circle cx="4" cy="50" r="2"></circle>
+        </svg>
+      </div></section>
+      <div class="dashboard-lower-grid">
+        <section class="dashboard-card">
+          <div class="dashboard-card__heading"><h2>Currently reading</h2><span>${currentlyReading.length} ${currentlyReading.length === 1 ? "book" : "books"}</span></div>
+          <div class="dashboard-reading-list">${readingMarkup}</div>
+        </section>
+        <section class="dashboard-card">
+          <div class="dashboard-card__heading"><h2>Recent reading history</h2><span>${sessions.length} recorded sessions</span></div>
+          <div class="dashboard-history-list">${historyMarkup}</div>
+        </section>
+      </div>
       <section class="stats" aria-label="Library overview">
         <article class="stat-card"><span>Total books</span><strong id="statTotal">${books.length}</strong></article>
         <article class="stat-card stat-card--interactive ${quickFilter === "completed" ? "is-active" : ""}" data-filter-card="completed">
@@ -109,16 +124,6 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getQuickFilt
           <button class="stat-card__clear" type="button" data-clear-quick-filter="wishlist" aria-label="Clear Wishlist filter" ${quickFilter !== "wishlist" ? "hidden" : ""}>× Clear</button>
         </article>
       </section>
-      <div class="dashboard-lower-grid">
-        <section class="dashboard-card">
-          <div class="dashboard-card__heading"><h2>Currently reading</h2><span>${currentlyReading.length} ${currentlyReading.length === 1 ? "book" : "books"}</span></div>
-          <div class="dashboard-reading-list">${readingMarkup}</div>
-        </section>
-        <section class="dashboard-card">
-          <div class="dashboard-card__heading"><h2>Recent reading history</h2><span>${sessions.length} recorded sessions</span></div>
-          <div class="dashboard-history-list">${historyMarkup}</div>
-        </section>
-      </div>
       <section class="dashboard-year-summary">
         <div><span>${currentYear} reading so far</span><div><strong>${completedThisYear.length}</strong> completed reads</div></div>
         <div><span>Abandoned sessions</span><div><strong>${abandonedSessions.length}</strong> recorded</div></div>
