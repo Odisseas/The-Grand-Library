@@ -62,6 +62,15 @@ export async function updateBookCatalogueCategories(client, bookId, categories) 
     .single();
 }
 
+export async function updateBookCataloguePublication(client, bookId, publishedDate) {
+  return client
+    .from("books")
+    .update({ catalogue_published_date: publishedDate })
+    .eq("id", bookId)
+    .select()
+    .single();
+}
+
 export async function updateBookIdentity(client, bookId, field, value) {
   if (!["title", "author"].includes(field)) {
     throw new Error("Unsupported book identity field.");
