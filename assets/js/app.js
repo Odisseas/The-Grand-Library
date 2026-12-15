@@ -76,7 +76,6 @@ const dashboard = createDashboardRenderer({
   $,
   getBooks: () => books,
   getSessions: () => readingSessions,
-  getQuickFilter: () => libraryView.getState().quickFilter,
   onOpenBook: openBookDetails
 });
 
@@ -267,7 +266,7 @@ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!supaba
 $("signOutBtn").addEventListener("click",async()=>{const {error}=await supabaseClient.auth.signOut();if(error)toast(error.message);else appController.showAuth("You have signed out.");});
 $("addBookBtn").addEventListener("click",()=>openBookForm());$("emptyAddBtn").addEventListener("click",()=>openBookForm());$("closeDialog").addEventListener("click",()=>bookForm.closeDialog());$("cancelDialog").addEventListener("click",()=>bookForm.closeDialog());
 $("bookForm").addEventListener("submit",event=>bookForm.saveBook(event));$("statusFilter").addEventListener("change",render);$("genreFilter").addEventListener("change",render);$("exportBtn").addEventListener("click",exportJson);
-$("dashboardContent").addEventListener("click", event => {
+$("libraryPage").addEventListener("click", event => {
   const clear = event.target.closest("[data-clear-quick-filter]");
   if (clear) {
     libraryView.clearQuickFilter();
@@ -277,7 +276,6 @@ $("dashboardContent").addEventListener("click", event => {
   const trigger = event.target.closest("[data-quick-filter]");
   if (trigger) {
     libraryView.toggleQuickFilter(trigger.dataset.quickFilter);
-    setActivePage("library");
   }
 });
 
