@@ -96,16 +96,16 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getQuickFilt
       </section>
       <section class="stats" aria-label="Library overview">
         <article class="stat-card"><span>Total books</span><strong id="statTotal">${books.length}</strong></article>
-        <article class="stat-card stat-card--interactive" data-filter-card="completed">
-          <button class="stat-card__trigger" type="button" data-quick-filter="completed" aria-pressed="false"><span>Completed</span><strong id="statCompleted">${completedBooks}</strong></button>
+        <article class="stat-card stat-card--interactive ${quickFilter === "completed" ? "is-active" : ""}" data-filter-card="completed">
+          <button class="stat-card__trigger" type="button" data-quick-filter="completed" aria-pressed="${quickFilter === "completed"}"><span>Completed</span><strong id="statCompleted">${completedBooks}</strong></button>
           <button class="stat-card__clear" type="button" data-clear-quick-filter="completed" aria-label="Clear Completed filter" ${quickFilter !== "completed" ? "hidden" : ""}>× Clear</button>
         </article>
-        <article class="stat-card stat-card--interactive" data-filter-card="reading">
-          <button class="stat-card__trigger" type="button" data-quick-filter="reading" aria-pressed="false"><span>Currently reading</span><strong id="statReading">${currentlyReadingCount}</strong></button>
+        <article class="stat-card stat-card--interactive ${quickFilter === "reading" ? "is-active" : ""}" data-filter-card="reading">
+          <button class="stat-card__trigger" type="button" data-quick-filter="reading" aria-pressed="${quickFilter === "reading"}"><span>Currently reading</span><strong id="statReading">${currentlyReadingCount}</strong></button>
           <button class="stat-card__clear" type="button" data-clear-quick-filter="reading" aria-label="Clear Currently reading filter" ${quickFilter !== "reading" ? "hidden" : ""}>× Clear</button>
         </article>
-        <article class="stat-card stat-card--interactive" data-filter-card="wishlist">
-          <button class="stat-card__trigger" type="button" data-quick-filter="wishlist" aria-pressed="false"><span>Wishlist</span><strong id="statWishlist">${wishlistCount}</strong></button>
+        <article class="stat-card stat-card--interactive ${quickFilter === "wishlist" ? "is-active" : ""}" data-filter-card="wishlist">
+          <button class="stat-card__trigger" type="button" data-quick-filter="wishlist" aria-pressed="${quickFilter === "wishlist"}"><span>Wishlist</span><strong id="statWishlist">${wishlistCount}</strong></button>
           <button class="stat-card__clear" type="button" data-clear-quick-filter="wishlist" aria-label="Clear Wishlist filter" ${quickFilter !== "wishlist" ? "hidden" : ""}>× Clear</button>
         </article>
       </section>
