@@ -149,6 +149,10 @@ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!supaba
 $("signOutBtn").addEventListener("click",async()=>{const {error}=await supabaseClient.auth.signOut();if(error)toast(error.message);else appController.showAuth("You have signed out.");});
 $("addBookBtn").addEventListener("click",()=>bookForm.openDialog());$("emptyAddBtn").addEventListener("click",()=>bookForm.openDialog());$("closeDialog").addEventListener("click",()=>bookForm.closeDialog());$("cancelDialog").addEventListener("click",()=>bookForm.closeDialog());
 $("bookForm").addEventListener("submit",event=>bookForm.saveBook(event));$("statusFilter").addEventListener("change",render);$("genreFilter").addEventListener("change",render);$("exportBtn").addEventListener("click",exportJson);
+document.querySelectorAll("[data-quick-filter]").forEach(panel => {
+  panel.addEventListener("click", () => libraryView.toggleQuickFilter(panel.dataset.quickFilter));
+});
+$("clearQuickFilter").addEventListener("click", () => libraryView.clearQuickFilter());
 $("bookRows").addEventListener("click",e=>{const edit=e.target.closest("[data-edit]")?.dataset.edit,del=e.target.closest("[data-delete]")?.dataset.delete;if(edit){e.stopPropagation();bookForm.openDialog(books.find(b=>b.id===edit));}else if(del){e.stopPropagation();deleteBook(del);}else{const row=e.target.closest("[data-row-id]");if(row){const book=books.find(b=>b.id===row.dataset.rowId);if(book)bookDetails.openBookDetails(book);}}});
 $("bookRows").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-row-id]")){e.preventDefault();const book=books.find(b=>b.id===e.target.dataset.rowId);if(book)bookDetails.openBookDetails(book);}});
 $("detailCloseBtn").addEventListener("click",bookDetails.closeDetails);$("detailEditBtn").addEventListener("click",()=>{const book=books.find(b=>b.id===activeDetailBookId);bookDetails.closeDetails();if(book)bookForm.openDialog(book);});
