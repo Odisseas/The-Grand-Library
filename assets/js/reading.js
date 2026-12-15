@@ -36,7 +36,7 @@ export function formatReadingDate(value) {
 
 export function renderReadingHistoryMarkup(sessions, book, wasOpen = false) {
   const completedCount = sessions.filter(
-    session => session.completed_at
+    session => session.outcome === "completed"
   ).length;
 
   const totalPages = Number.parseInt(book?.pages, 10);
@@ -50,17 +50,24 @@ export function renderReadingHistoryMarkup(sessions, book, wasOpen = false) {
     const originalIndex = sessions.length - 1 - index;
     const isFirstRead = originalIndex === 0;
     const isActive = !session.completed_at;
+    const outcome = session.outcome || (isActive ? null : "unknown");
 
     const label = isFirstRead
       ? "First read"
-      : `Re-read #${originalIndex + 1}`;
+      : `Read #${originalIndex + 1}`;
 
-    const progressLabel = progressPercent !== null
-      ? `In progress (${progressPercent}%)`
-      : "In progress";
+    const endLabel = isActive
+      ? (progressPercent !== null ? `In progress (${progressPercent}%)` : "In progress")
+      : outcome === "completed"
+        ? formatReadingDate(session.completed_at)
+        : outcome === "abandoned"
+          ? `Abandoned · ${formatReadingDate(session.completed_at)}`
+          : `Outcome unknown · ${formatReadingDate(session.completed_at)}`;
+
+    const itemClass = isActive ? "is-active" : outcome === "completed" ? "is-complete" : "is-abandoned";
 
     return `
-      <article class="reading-history__item ${isActive ? "is-active" : "is-complete"}">
+      <article class="reading-history__item ${itemClass}">
         <strong class="reading-history__label">${label}</strong>
 
         <span class="reading-history__date">
@@ -70,7 +77,7 @@ export function renderReadingHistoryMarkup(sessions, book, wasOpen = false) {
         <span class="reading-history__separator">→</span>
 
         <span class="reading-history__date ${isActive ? "is-current" : ""}">
-          ${isActive ? progressLabel : formatReadingDate(session.completed_at)}
+          ${endLabel}
         </span>
       </article>
     `;
