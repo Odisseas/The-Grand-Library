@@ -476,11 +476,6 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
   font-size: 11px;
   line-height: 1.4;
   white-space: nowrap;
-  transition: box-shadow 160ms ease;
-}
-
-.reading-progress__update .button:hover {
-  box-shadow: 0 2px 6px rgba(41, 43, 53, .1);
 }
 
 .reading-progress.is-complete {
@@ -1675,6 +1670,15 @@ details[open] > summary .collapse-toggle-icon__vertical {
   pointer-events: auto;
 }
 @media (max-width: 760px) {
+  .library-view-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .library-view-switch {
+    max-width: 100%;
+  }
+
   .library-view-bar .clear-filters-button {
     min-height: 36px;
     margin-left: auto;
