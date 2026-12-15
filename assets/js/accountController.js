@@ -3,6 +3,7 @@ console.info("[Grand Library] accountController.js loaded");
 const AVATAR_BUCKET = "grand-library-avatars";
 const MAX_AVATAR_BYTES = 3 * 1024 * 1024;
 const MAX_SOURCE_BYTES = 12 * 1024 * 1024;
+const AVAILABLE_THEMES = new Set(["archivist", "midnight", "forest", "rosewood", "coastal"]);
 
 export function createAccountController({ $, getSupabaseClient, getInteraction, toast }) {
   let currentUser = null;
@@ -11,6 +12,13 @@ export function createAccountController({ $, getSupabaseClient, getInteraction, 
   let avatarRequestId = 0;
   let isOwner = false;
   let pendingEmail = "";
+
+  function applyTheme(theme) {
+    const selectedTheme = AVAILABLE_THEMES.has(theme) ? theme : "archivist";
+    document.documentElement.dataset.theme = selectedTheme;
+    const preview = $("themePreview");
+    if (preview) preview.dataset.themePreview = selectedTheme;
+  }
 
   function setMessage(id, message, isError = false) {
     const element = $(id);
@@ -119,8 +127,11 @@ export function createAccountController({ $, getSupabaseClient, getInteraction, 
     $("profileDisplayName").value = profile.display_name || "";
     const soundsEnabled = profile.preferences?.interfaceSounds !== false;
     const customCursorEnabled = profile.preferences?.customCursor !== false;
+    const theme = AVAILABLE_THEMES.has(profile.preferences?.theme) ? profile.preferences.theme : "archivist";
     $("interfaceSoundsToggle").checked = soundsEnabled;
     $("customCursorToggle").checked = customCursorEnabled;
+    $("themePreferenceSelect").value = theme;
+    applyTheme(theme);
     getInteraction().setSoundsEnabled(soundsEnabled);
     getInteraction().setCustomCursorEnabled(customCursorEnabled);
     setMessage("profileMessage", "");
@@ -336,10 +347,17 @@ export function createAccountController({ $, getSupabaseClient, getInteraction, 
   async function updatePreference(key, value) {
     if (!currentUser || !profile) return;
 
-    const previous = profile.preferences?.[key] !== false;
-    const preferences = { ...(profile.preferences || {}), [key]: Boolean(value) };
-    if (key === "interfaceSounds") getInteraction().setSoundsEnabled(Boolean(value));
-    if (key === "customCursor") getInteraction().setCustomCursorEnabled(Boolean(value));
+    const previous = key === "theme"
+      ? (AVAILABLE_THEMES.has(profile.preferences?.theme) ? profile.preferences.theme : "archivist")
+      : profile.preferences?.[key] !== false;
+    const nextValue = key === "theme"
+      ? (AVAILABLE_THEMES.has(value) ? value : "archivist")
+      : Boolean(value);
+    const preferences = { ...(profile.preferences || {}), [key]: nextValue };
+
+    if (key === "interfaceSounds") getInteraction().setSoundsEnabled(nextValue);
+    if (key === "customCursor") getInteraction().setCustomCursorEnabled(nextValue);
+    if (key === "theme") applyTheme(nextValue);
 
     const { data, error } = await getSupabaseClient().from("profiles")
       .update({ preferences })
@@ -355,6 +373,10 @@ export function createAccountController({ $, getSupabaseClient, getInteraction, 
       if (key === "customCursor") {
         getInteraction().setCustomCursorEnabled(previous);
         $("customCursorToggle").checked = previous;
+      }
+      if (key === "theme") {
+        applyTheme(previous);
+        $("themePreferenceSelect").value = previous;
       }
       setMessage("preferencesMessage", error.message, true);
       return;

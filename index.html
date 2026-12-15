@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="archivist">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#292b35"><title>The Grand Library</title>
@@ -132,6 +132,25 @@
               <span><strong>Custom cursor</strong><small>Use the Grand Library cursor effect instead of your system cursor.</small></span>
               <input id="customCursorToggle" type="checkbox">
             </label>
+            <div class="theme-preference">
+              <div class="theme-preference__copy">
+                <strong>Library atmosphere</strong>
+                <small>Choose the colours used across your library. This setting is private to your account.</small>
+              </div>
+              <div class="theme-preference__controls">
+                <div class="theme-preview" id="themePreview" data-theme-preview="archivist" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+                <label class="visually-hidden" for="themePreferenceSelect">Library theme</label>
+                <select id="themePreferenceSelect" aria-label="Library theme">
+                  <option value="archivist">The Archivist</option>
+                  <option value="midnight">Midnight Library</option>
+                  <option value="forest">Enchanted Forest</option>
+                  <option value="rosewood">Rosewood</option>
+                  <option value="coastal">Coastal Archive</option>
+                </select>
+              </div>
+            </div>
             <p class="account-message" id="preferencesMessage" role="status" aria-live="polite"></p>
           </section>
         </div>

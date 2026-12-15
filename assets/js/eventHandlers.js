@@ -59,6 +59,7 @@ export function wireAppEventHandlers({
   $("passwordForm").addEventListener("submit", event => account.updatePassword(event));
   $("interfaceSoundsToggle").addEventListener("change", event => account.updatePreference("interfaceSounds", event.target.checked));
   $("customCursorToggle").addEventListener("change", event => account.updatePreference("customCursor", event.target.checked));
+  $("themePreferenceSelect").addEventListener("change", event => account.updatePreference("theme", event.target.value));
   $("showEmailFormBtn").addEventListener("click", () => account.showEmailForm());
   $("cancelEmailChangeBtn").addEventListener("click", () => account.hideEmailForm());
 
