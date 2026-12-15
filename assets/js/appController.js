@@ -85,7 +85,13 @@ export function createAppController({
 
   async function enterLibrary(user) {
     showLibrary(user.email);
-    onAuthenticated(user);
+    try {
+      await onAuthenticated(user);
+    } catch (error) {
+      console.warn("[ACCOUNT PROFILE ERROR]", error);
+      toast("Your account profile could not be loaded. The shared library will still open.");
+    }
+
     try {
       await loadLibrary(user.id);
     } catch (error) {
