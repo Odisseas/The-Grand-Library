@@ -1,6 +1,6 @@
 console.info("[Grand Library] bookForm.js loaded");
 
-import { upsertBookRecord } from "./data.js";
+import { saveBookRecord } from "./data.js";
 import { escapeHtml, optionsFrom } from "./utils.js";
 import { createSearchableMultiSelect } from "./searchableMultiSelect.js";
 
@@ -99,7 +99,7 @@ export function createBookFormController({
       return;
     }
   
-    const { data, error } = await upsertBookRecord(getSupabaseClient(), book);
+    const { data, error } = await saveBookRecord(getSupabaseClient(), book);
   
     if (error) {
       toast(error.message);
