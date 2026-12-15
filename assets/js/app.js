@@ -153,12 +153,14 @@ function toast(message) {
 function openBookForm(book) {
   interaction.playSound("open");
   bookForm.openDialog(book);
+  interaction.syncCursorLayer();
   syncToastLayer();
 }
 
 function openBookDetails(book) {
   interaction.playSound("open");
   bookDetails.openBookDetails(book);
+  interaction.syncCursorLayer();
   syncToastLayer();
 }
 
