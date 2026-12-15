@@ -235,7 +235,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, onOpenBook }
       });
     });
 
-    content.addEventListener("click", event => {
+    content.onclick = event => {
       const metricTrigger = event.target.closest("[data-dashboard-metric]");
       if (metricTrigger) {
         openMetric(metricTrigger.dataset.dashboardMetric);
@@ -256,9 +256,9 @@ export function createDashboardRenderer({ $, getBooks, getSessions, onOpenBook }
       }
 
       if (event.target === dialog) dialog.close();
-    });
+    };
 
-    content.addEventListener("keydown", event => {
+    content.onkeydown = event => {
       if (event.key !== "Enter" && event.key !== " ") return;
       const bookTrigger = event.target.closest("[data-metric-book]");
       if (!bookTrigger) return;
@@ -266,7 +266,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, onOpenBook }
       const book = booksById.get(bookTrigger.dataset.metricBook);
       dialog.close();
       if (book) onOpenBook(book);
-    });
+    };
   }
 
   return { render };
