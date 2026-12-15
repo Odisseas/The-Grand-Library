@@ -18,6 +18,8 @@ export function createLibraryView({
 }) {
   let quickFilter = "";
   let searchQuery = "";
+  let sortBy = "title";
+  let sortDirection = "asc";
   let stateUserId = null;
   let stateRestored = false;
 
@@ -77,6 +79,8 @@ export function createLibraryView({
       version: 1,
       view: viewCoordinator.getActiveView(),
       search: searchQuery,
+      sortBy,
+      sortDirection,
       status: $("statusFilter").value,
       genre: $("genreFilter").value,
       quickFilter,
@@ -115,6 +119,13 @@ export function createLibraryView({
         $("librarySearch").value = searchQuery;
       }
 
+      if (["title", "author", "genre", "status", "ownership", "priority", "publicationYear", "added"].includes(saved.sortBy)) {
+        sortBy = saved.sortBy;
+      }
+      if (["asc", "desc"].includes(saved.sortDirection)) {
+        sortDirection = saved.sortDirection;
+      }
+
       const setSelectIfValid = (id, value) => {
         if (typeof value !== "string") return;
         const exists = [...$(id).options].some(option => option.value === value);
@@ -142,8 +153,63 @@ export function createLibraryView({
 
     $("subgenreFilter").open = false;
     $("themeFilter").open = false;
+    $("sortBy").value = sortBy;
+    syncSortControls();
     syncViewControls();
     stateRestored = true;
+  }
+
+  function getSortValue(book) {
+    switch (sortBy) {
+      case "author": return book.author || "";
+      case "genre": return book.genre || "";
+      case "status": return getEffectiveReadingStatus(book) || "";
+      case "ownership": return book.ownershipStatus || "";
+      case "priority": return ({ Low: 1, Medium: 2, High: 3 })[book.purchasePriority] ?? "";
+      case "publicationYear": {
+        const catalogueYear = String(book.catalogue_published_date || "").match(/\\b(1[0-9]{3}|20[0-9]{2}|21[0-9]{2})\\b/)?.[0] || "";
+        const year = book.publicationYear || catalogueYear;
+        return year ? Number(year) || year : "";
+      }
+      case "added": {
+        const timestamp = book.created_at ? new Date(book.created_at).getTime() : 0;
+        return timestamp || "";
+      }
+      case "title":
+      default: return book.title || "";
+    }
+  }
+
+  const sortCollator = new Intl.Collator(undefined, {
+    numeric: true,
+    sensitivity: "base"
+  });
+
+  function sortBooks(books) {
+    const direction = sortDirection === "asc" ? 1 : -1;
+    return [...books].sort((a, b) => {
+      const aValue = getSortValue(a);
+      const bValue = getSortValue(b);
+      const aEmpty = aValue === "" || aValue === null || aValue === undefined;
+      const bEmpty = bValue === "" || bValue === null || bValue === undefined;
+
+      // Keep missing values at the end in either direction.
+      if (aEmpty !== bEmpty) return aEmpty ? 1 : -1;
+      if (aEmpty) return 0;
+
+      const comparison = typeof aValue === "number" && typeof bValue === "number"
+        ? aValue - bValue
+        : sortCollator.compare(String(aValue), String(bValue));
+      return comparison * direction;
+    });
+  }
+
+  function syncSortControls() {
+    const button = $("sortDirection");
+    const ascending = sortDirection === "asc";
+    button.setAttribute("aria-label", ascending ? "Sort ascending" : "Sort descending");
+    $("sortDirectionIcon").textContent = ascending ? "↑" : "↓";
+    $("sortDirectionLabel").textContent = ascending ? "Ascending" : "Descending";
   }
 
   function render() {
@@ -158,14 +224,14 @@ export function createLibraryView({
     filters.updateSummary("subgenreFilter", "Subgenres", selectedSubgenres.length);
     filters.updateSummary("themeFilter", "Themes", selectedThemes.length);
 
-    const filtered = filterBooks(books, {
+    const filtered = sortBooks(filterBooks(books, {
       status,
       genre,
       selectedSubgenres,
       selectedThemes,
       quickFilter,
       query: searchQuery
-    });
+    }));
 
     $("statTotal").textContent = books.length;
     $("statCompleted").textContent =
@@ -223,6 +289,18 @@ export function createLibraryView({
     render();
   }
 
+  function setSortBy(value) {
+    if (!["title", "author", "genre", "status", "ownership", "priority", "publicationYear", "added"].includes(value)) return;
+    sortBy = value;
+    render();
+  }
+
+  function toggleSortDirection() {
+    sortDirection = sortDirection === "asc" ? "desc" : "asc";
+    syncSortControls();
+    render();
+  }
+
   function setView(view) {
     if (!viewCoordinator.setView(view)) return false;
     syncViewControls();
@@ -236,6 +314,8 @@ export function createLibraryView({
     clearQuickFilter,
     clearAllFilters,
     setSearch,
+    setSortBy,
+    toggleSortDirection,
     setView,
     restoreState,
     getState,
