@@ -205,7 +205,7 @@ document.querySelectorAll("[data-clear-quick-filter]").forEach(button => {
 });
 $("clearAllFilters").addEventListener("click", () => libraryView.clearAllFilters());
 $("libraryContent").addEventListener("click",e=>{const edit=e.target.closest("[data-edit]")?.dataset.edit,del=e.target.closest("[data-delete]")?.dataset.delete;if(edit){e.stopPropagation();openBookForm(books.find(b=>b.id===edit));}else if(del){e.stopPropagation();deleteBook(del);}else{const item=e.target.closest("[data-row-id]");if(item){const book=books.find(b=>b.id===item.dataset.rowId);if(book)openBookDetails(book);}}});
-$("libraryContent").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-row-id]")){e.preventDefault();const book=books.find(b=>b.id===e.target.dataset.rowId);if(book)bookDetails.openBookDetails(book);}});
+$("libraryContent").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-row-id]")){e.preventDefault();const book=books.find(b=>b.id===e.target.dataset.rowId);if(book)openBookDetails(book);}});
 $("detailCloseBtn").addEventListener("click",bookDetails.closeDetails);$("detailEditBtn").addEventListener("click",()=>{const book=books.find(b=>b.id===activeDetailBookId);bookDetails.closeDetails();if(book)openBookForm(book);});
 $("detailPrevBtn").addEventListener("click",()=>bookDetails.moveDetail(-1));$("detailNextBtn").addEventListener("click",()=>bookDetails.moveDetail(1));$("detailRefreshBtn").addEventListener("click",bookDetails.refreshBookDetails);
 $("detailsDialog").addEventListener("click", e => {
