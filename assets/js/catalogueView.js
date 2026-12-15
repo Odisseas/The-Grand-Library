@@ -55,7 +55,7 @@ export function createCatalogueView({ $, coverManager, statusHues, onDraw = () =
 
     row.innerHTML = `<td data-order="${escapeHtml(book.title || "")}" data-search="${escapeHtml(searchText)}">
         <div class="book-cell">
-          <div class="book-cover-slot" data-cover-id="${escapeHtml(book.id)}">
+          <div class="book-cover-slot" data-cover-slot data-cover-id="${escapeHtml(book.id)}">
             <span class="book-cover-placeholder" aria-hidden="true">✧</span>
           </div>
           <div class="book-info">
