@@ -24,6 +24,11 @@ export function createInteractionManager({ getSupabaseClient }) {
 
   document.body.append(cursorDot, cursorRing);
 
+  function syncCursorLayer() {
+    const host = document.querySelector("dialog[open]") || document.body;
+    if (cursorDot.parentElement !== host) host.append(cursorDot, cursorRing);
+  }
+
   function updateCursorAvailability() {
     const active = enabled && finePointer.matches && !reducedMotion.matches;
     document.body.classList.toggle("has-custom-cursor", active);
@@ -42,9 +47,11 @@ export function createInteractionManager({ getSupabaseClient }) {
         element.currentTime = 0;
       });
       audio.clear();
+      document.body.append(cursorDot, cursorRing);
     }
 
     updateCursorAvailability();
+    syncCursorLayer();
   }
 
   async function prepareSounds() {
@@ -124,6 +131,8 @@ export function createInteractionManager({ getSupabaseClient }) {
   function handleDialogClose(event) {
     if (event.target?.tagName !== "DIALOG") return;
 
+    syncCursorLayer();
+
     if (suppressedDialogClose > 0) {
       suppressedDialogClose -= 1;
       return;
@@ -175,6 +184,7 @@ export function createInteractionManager({ getSupabaseClient }) {
     setEnabled,
     prepareSounds,
     playSound,
+    syncCursorLayer,
     suppressNextDialogClose
   };
 }
