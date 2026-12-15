@@ -21,6 +21,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, onOpenBook }
     });
 
     const completedBooks = books.filter(book => getEffectiveReadingStatus(book) === "Completed").length;
+    const currentlyReadingCount = books.filter(book => getEffectiveReadingStatus(book) === "Currently Reading").length;
     const completedSessions = sessions.filter(session => session.outcome === "completed");
     const completedThisYear = completedSessions.filter(session =>
       session.completed_at && new Date(session.completed_at).getFullYear() === currentYear
@@ -83,13 +84,29 @@ export function createDashboardRenderer({ $, getBooks, getSessions, onOpenBook }
     $("dashboardContent").innerHTML = `
       <section class="welcome">
         <div><p class="eyebrow">YOUR READING SPACE</p><h1>Welcome back to <em>the library.</em></h1><p class="intro">A quiet place to follow your reading, revisit old stories and discover what comes next.</p></div>
-        <div class="welcome-emblem" aria-hidden="true">${$("welcomeEmblemTemplate")?.innerHTML || ""}</div>
+        <div class="welcome-emblem dashboard-emblem" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="43" stroke="#B7A1E8" stroke-width="2" stroke-dasharray="2 9"/>
+            <circle cx="50" cy="50" r="34" stroke="#B18A43" stroke-width="1.5"/>
+            <path d="M50 20L57 43L80 50L57 57L50 80L43 57L20 50L43 43Z" fill="#B7A1E8" stroke="#B18A43" stroke-width="1.5"/>
+            <circle cx="50" cy="50" r="5" fill="#292B35" stroke="#D1BD91" stroke-width="2"/>
+          </svg>
+        </div>
       </section>
       <section class="stats" aria-label="Library overview">
-        <article class="stat-card"><span>Total books</span><strong>${books.length}</strong></article>
-        <article class="stat-card"><span>Completed books</span><strong>${completedBooks}</strong></article>
-        <article class="stat-card"><span>Completed reads</span><strong>${completedSessions.length}</strong></article>
-        <article class="stat-card"><span>Wishlist</span><strong>${wishlistCount}</strong></article>
+        <article class="stat-card"><span>Total books</span><strong id="statTotal">${books.length}</strong></article>
+        <article class="stat-card stat-card--interactive" data-filter-card="completed">
+          <button class="stat-card__trigger" type="button" data-quick-filter="completed" aria-pressed="false"><span>Completed</span><strong id="statCompleted">${completedBooks}</strong></button>
+          <button class="stat-card__clear" type="button" data-clear-quick-filter="completed" aria-label="Clear Completed filter" hidden>× Clear</button>
+        </article>
+        <article class="stat-card stat-card--interactive" data-filter-card="reading">
+          <button class="stat-card__trigger" type="button" data-quick-filter="reading" aria-pressed="false"><span>Currently reading</span><strong id="statReading">${currentlyReadingCount}</strong></button>
+          <button class="stat-card__clear" type="button" data-clear-quick-filter="reading" aria-label="Clear Currently reading filter" hidden>× Clear</button>
+        </article>
+        <article class="stat-card stat-card--interactive" data-filter-card="wishlist">
+          <button class="stat-card__trigger" type="button" data-quick-filter="wishlist" aria-pressed="false"><span>Wishlist</span><strong id="statWishlist">${wishlistCount}</strong></button>
+          <button class="stat-card__clear" type="button" data-clear-quick-filter="wishlist" aria-label="Clear Wishlist filter" hidden>× Clear</button>
+        </article>
       </section>
       <div class="dashboard-lower-grid">
         <section class="dashboard-card">
