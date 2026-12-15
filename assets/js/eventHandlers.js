@@ -59,11 +59,14 @@ export function wireAppEventHandlers({
   $("passwordForm").addEventListener("submit", event => account.updatePassword(event));
   $("interfaceSoundsToggle").addEventListener("change", event => account.updatePreference("interfaceSounds", event.target.checked));
 
-  $("signOutBtn").addEventListener("click", async () => {
+  const signOut = async () => {
     const { error } = await getSupabaseClient().auth.signOut();
     if (error) toast(error.message);
     else appController.showAuth("You have signed out.");
-  });
+  };
+
+  $("signOutAccountBtn").addEventListener("click", signOut);
+  $("signOutBtn").addEventListener("click", signOut);
 
   $("addBookBtn").addEventListener("click", () => openBookForm());
   $("emptyAddBtn").addEventListener("click", () => openBookForm());
