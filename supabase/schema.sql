@@ -34,6 +34,7 @@ create table if not exists public.books (
   "readingStatus" text not null default 'Not Started',
   "ownershipStatus" text not null default 'Unknown / Verify',
   "purchasePriority" text not null default 'Medium',
+  wishlist_override boolean not null default false,
   rating text not null default '',
   notes text not null default '',
   created_at timestamptz not null default now(),
