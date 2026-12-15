@@ -20,8 +20,6 @@ export function wireAppEventHandlers({
   toast,
   syncToastLayer
 }) {
-  const supabaseClient = getSupabaseClient;
-
   ["bookDialog", "detailsDialog"].forEach(id => {
     $(id).addEventListener("close", syncToastLayer);
   });
@@ -33,7 +31,7 @@ export function wireAppEventHandlers({
   $("loginForm").addEventListener("submit", async event => {
     event.preventDefault();
 
-    const client = supabaseClient();
+    const client = getSupabaseClient();
     if (!client) {
       appController.showAuth("Supabase setup is not configured yet.");
       return;
@@ -54,7 +52,7 @@ export function wireAppEventHandlers({
   });
 
   $("signOutBtn").addEventListener("click", async () => {
-    const { error } = await supabaseClient().auth.signOut();
+    const { error } = await getSupabaseClient().auth.signOut();
     if (error) toast(error.message);
     else appController.showAuth("You have signed out.");
   });
