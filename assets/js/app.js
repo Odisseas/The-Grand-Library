@@ -76,6 +76,7 @@ const dashboard = createDashboardRenderer({
   $,
   getBooks: () => books,
   getSessions: () => readingSessions,
+  getQuickFilter: () => libraryView.getState().quickFilter,
   onOpenBook: openBookDetails
 });
 
@@ -190,7 +191,10 @@ const appController = createAppController({
   toast
 });
 
-function render() { libraryView.render(); }
+function render() {
+  libraryView.render();
+  if (!$("dashboardPage").hidden) dashboard.render();
+}
 
 const APP_PAGE_STORAGE_PREFIX = "grandLibrary:activePage:v1:";
 
