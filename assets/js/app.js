@@ -30,6 +30,7 @@ let visibleBooks = [];
 let activeDetailBookId = null;
 let readingSessions = [];
 let activeUserId = null;
+let dashboardRequestId = 0;
 const $ = id => document.getElementById(id);
 
 const statusHues = {
@@ -229,14 +230,28 @@ function restoreActivePage(userId) {
 }
 
 async function loadDashboard() {
-  const { data, error } = await fetchAllReadingSessions(supabaseClient);
-  if (error) {
+  const requestId = ++dashboardRequestId;
+
+  try {
+    const { data, error } = await fetchAllReadingSessions(supabaseClient);
+    if (requestId !== dashboardRequestId) return;
+
+    if (error) {
+      console.error("[DASHBOARD HISTORY ERROR]", error);
+      readingSessions = [];
+      toast("Reading history could not be loaded. Other dashboard information is still available.");
+    } else {
+      readingSessions = data || [];
+    }
+
+    dashboard.render();
+  } catch (error) {
+    if (requestId !== dashboardRequestId) return;
     console.error("[DASHBOARD HISTORY ERROR]", error);
     readingSessions = [];
-  } else {
-    readingSessions = data || [];
+    dashboard.render();
+    toast("Reading history could not be loaded. Other dashboard information is still available.");
   }
-  dashboard.render();
 }
 async function deleteBook(id) { const b=books.find(x=>x.id===id);if(!b||!confirm(`Remove “${b.title}” from the library?`))return;const {error}=await deleteBookRecord(supabaseClient, id);if(error){toast(error.message);return;}books=books.filter(x=>x.id!==id);render();toast("Book removed."); }
 function exportJson(){const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),books,settings},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="grand-library-backup.json";a.click();URL.revokeObjectURL(url);toast("Library backup exported.");}
