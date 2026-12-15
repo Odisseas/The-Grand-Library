@@ -1406,23 +1406,22 @@ details[open] > summary .collapse-toggle-icon__vertical {
 .bookshelf-card__cover-badges .chip {
   max-width: 100%;
   padding: 5px 8px;
-  border: 1px solid rgba(255,255,255,.24);
+  border: 1px solid rgba(255,255,255,.2);
   border-radius: 4px;
-  box-shadow: 0 1px 5px rgba(0,0,0,.24);
+  box-shadow: 0 2px 6px rgba(0,0,0,.3);
+  color: #fff;
   font-size: 9px;
   line-height: 1.15;
   white-space: nowrap;
-  backdrop-filter: blur(5px);
+  text-shadow: 0 1px 1px rgba(0,0,0,.2);
 }
 
 .bookshelf-card__cover-badges .chip--reading {
-  color: #fff;
-  background: rgba(67, 91, 104, .9);
+  background: #354954;
 }
 
 .bookshelf-card__cover-badges .chip--wishlist {
-  color: #fff;
-  background: rgba(126, 91, 48, .92);
+  background: #76532f;
 }
 
 .bookshelf-card__chips {
