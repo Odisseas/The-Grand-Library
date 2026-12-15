@@ -7,6 +7,13 @@ export async function fetchLibraryData(client) {
   ]);
 }
 
+export async function fetchAllReadingSessions(client) {
+  return client
+    .from("reading_sessions")
+    .select("id, book_id, started_at, completed_at, outcome, started_by")
+    .order("started_at", { ascending: false });
+}
+
 export async function fetchReadingSessions(client, bookId) {
   return client
     .from("reading_sessions")
