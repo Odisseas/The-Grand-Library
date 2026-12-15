@@ -78,6 +78,18 @@ export function createDashboardRenderer({ $, getBooks, getSessions, onOpenBook }
       : '<p class="dashboard-empty">Reading history will appear here as you start and finish books.</p>';
 
     $("dashboardContent").innerHTML = `
+      <section class="dashboard-intro">
+        <div>
+          <p class="eyebrow">THE READING ROOM</p>
+          <h1>Your reading journey</h1>
+          <p class="intro">A living overview of the stories in progress, the reads you've completed, and the history you're building.</p>
+        </div>
+        <div class="dashboard-intro__year" aria-label="Current year">
+          <span>YEAR IN REVIEW</span>
+          <strong>${currentYear}</strong>
+        </div>
+      </section>
+
       <div class="dashboard-lower-grid">
         <section class="dashboard-card">
           <div class="dashboard-card__heading"><h2>Currently reading</h2><span>${currentlyReading.length} ${currentlyReading.length === 1 ? "book" : "books"}</span></div>
@@ -88,11 +100,37 @@ export function createDashboardRenderer({ $, getBooks, getSessions, onOpenBook }
           <div class="dashboard-history-list">${historyMarkup}</div>
         </section>
       </div>
-      <section class="dashboard-year-summary">
-        <div><span>${currentYear} reading so far</span><div><strong>${completedThisYear.length}</strong> completed reads</div></div>
-        <div><span>Abandoned sessions</span><div><strong>${abandonedSessions.length}</strong> recorded</div></div>
+
+      <section class="dashboard-insights" aria-labelledby="dashboardInsightsTitle">
+        <div class="dashboard-insights__heading">
+          <div><p class="eyebrow">THE BIGGER PICTURE</p><h2 id="dashboardInsightsTitle">Reading at a glance</h2></div>
+          <span>Based on recorded reading sessions</span>
+        </div>
+        <div class="dashboard-insights__grid">
+          <article class="dashboard-metric">
+            <span>Completed this year</span>
+            <strong>${completedThisYear.length.toLocaleString()}</strong>
+            <small>Finished reads in ${currentYear}</small>
+          </article>
+          <article class="dashboard-metric">
+            <span>Completed overall</span>
+            <strong>${completedSessions.length.toLocaleString()}</strong>
+            <small>Completed reading sessions, including rereads</small>
+          </article>
+          <article class="dashboard-metric">
+            <span>In progress</span>
+            <strong>${currentlyReading.length.toLocaleString()}</strong>
+            <small>Currently reading or on hold</small>
+          </article>
+          <article class="dashboard-metric">
+            <span>Abandoned sessions</span>
+            <strong>${abandonedSessions.length.toLocaleString()}</strong>
+            <small>Recorded as abandoned</small>
+          </article>
+        </div>
       </section>
     `;
+
     $("dashboardContent").querySelectorAll("[data-dashboard-book]").forEach(item => {
       const open = () => {
         const book = booksById.get(item.dataset.dashboardBook);
