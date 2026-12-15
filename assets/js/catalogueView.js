@@ -8,7 +8,7 @@ import {
   escapeHtml
 } from "./utils.js";
 import { getEffectiveReadingStatus } from "./reading.js";
-import { isWishlistBook } from "./library.js";
+import { getBookSearchText, isWishlistBook } from "./library.js";
 
 export function createCatalogueView({ $, coverManager, statusHues, onDraw = () => {} }) {
   let dataTable = null;
@@ -32,20 +32,7 @@ export function createCatalogueView({ $, coverManager, statusHues, onDraw = () =
       : "";
     const onWishlist = isWishlistBook(book);
 
-    const searchText = [
-      book.title,
-      book.author,
-      book.series,
-      book.genre,
-      effectiveStatus,
-      book.ownershipStatus,
-      book.purchasePriority,
-      publicationYear,
-      addedLabel,
-      onWishlist ? "Wishlist" : "",
-      ...(book.subgenres || []),
-      ...(book.themes || [])
-    ].filter(Boolean).join(" ");
+    const searchText = getBookSearchText(book);
 
     const row = document.createElement("tr");
     row.dataset.rowId = String(book.id);
@@ -100,6 +87,7 @@ export function createCatalogueView({ $, coverManager, statusHues, onDraw = () =
       lengthMenu: [10, 25, 50, 100],
       order: [[0, "asc"]],
       autoWidth: false,
+      searching: false,
       columnDefs: [
         { targets: 8, orderable: false, searchable: false }
       ],
@@ -121,14 +109,5 @@ export function createCatalogueView({ $, coverManager, statusHues, onDraw = () =
     dataTable.draw();
   }
 
-  function getSearch() {
-    return dataTable ? dataTable.search() : "";
-  }
-
-  function setSearch(value) {
-    if (!dataTable) return;
-    dataTable.search(value || "").draw();
-  }
-
-  return { render, getSearch, setSearch };
+  return { render };
 }
