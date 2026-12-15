@@ -8,10 +8,25 @@ export async function fetchLibraryData(client) {
 }
 
 export async function fetchAllReadingSessions(client) {
-  return client
-    .from("reading_sessions")
-    .select("id, book_id, started_at, completed_at, outcome, started_by")
-    .order("started_at", { ascending: false });
+  const pageSize = 1000;
+  const sessions = [];
+  let from = 0;
+
+  while (true) {
+    const { data, error } = await client
+      .from("reading_sessions")
+      .select("id, book_id, started_at, completed_at, outcome, started_by")
+      .order("started_at", { ascending: false })
+      .range(from, from + pageSize - 1);
+
+    if (error) return { data: null, error };
+    sessions.push(...(data || []));
+
+    if (!data || data.length < pageSize) break;
+    from += pageSize;
+  }
+
+  return { data: sessions, error: null };
 }
 
 export async function fetchReadingSessions(client, bookId) {
