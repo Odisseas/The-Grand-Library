@@ -2,6 +2,7 @@
 
 :root{--ink:#292b35;--ink-soft:#41464a;--muted:#85817a;--paper:#f3efe6;--paper-deep:#e9e0d0;--card:#fbf9f4;--gold:#b18a43;--gold-light:#d1bd91;--wine:#783b50;--line:#ded5c5;--green:#426b53;--blue:#426a91;--shadow:0 18px 50px rgba(41,43,53,.09)}
 *{box-sizing:border-box}
+html{overflow-y:scroll}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans",sans-serif;font-size:15px}
 button,input,select,textarea{font:inherit}
 .topbar{height:76px;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,24px);border-bottom:2px solid var(--gold)}
@@ -1028,7 +1029,8 @@ details[open] > summary .collapse-toggle-icon__vertical {
 .stat-card--interactive {
   position: relative;
   padding: 0;
-  transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+  border: 1px solid var(--line);
+  transition: border-color .16s ease, background .16s ease;
 }
 .stat-card__trigger {
   display: block;
@@ -1055,18 +1057,16 @@ details[open] > summary .collapse-toggle-icon__vertical {
   color: var(--wine);
 }
 .stat-card--interactive:hover {
-  border-color: var(--gold-light);
+  border-color: color-mix(in srgb, var(--gold) 48%, var(--line));
   background: #fffdf9;
-  box-shadow: 0 3px 12px rgba(41,43,53,.05);
 }
 .stat-card--interactive:focus-within {
-  outline: 2px solid var(--gold);
-  outline-offset: 3px;
+  outline: 1px solid var(--gold-light);
+  outline-offset: 2px;
 }
 .stat-card--interactive.is-active {
-  border-color: var(--gold);
-  background: #f5eee2;
-  box-shadow: 0 0 0 1px rgba(177,138,67,.12), 0 3px 12px rgba(41,43,53,.04);
+  border: 1px solid color-mix(in srgb, var(--gold) 62%, var(--line));
+  background: #faf6ef;
 }
 .stat-card__clear {
   position: absolute;
@@ -1074,24 +1074,24 @@ details[open] > summary .collapse-toggle-icon__vertical {
   top: 10px;
   right: 12px;
   padding: 4px 7px;
-  border: 1px solid rgba(120,59,80,.18);
+  border: 1px solid color-mix(in srgb, var(--gold) 38%, var(--line));
   border-radius: 20px;
-  background: rgba(255,253,249,.88);
-  color: var(--wine);
+  background: #f7f1e7;
+  color: #856b43;
   font: inherit;
   font-size: 10px;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.2;
   cursor: pointer;
   transition: background .16s ease, border-color .16s ease;
 }
 .stat-card__clear:hover {
-  border-color: var(--gold-light);
-  background: #fff;
+  border-color: color-mix(in srgb, var(--gold) 65%, var(--line));
+  background: #f1e7d6;
 }
 .stat-card__clear:focus-visible,
 .clear-filters-button:focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 1px solid var(--gold-light);
   outline-offset: 2px;
 }
 .stat-card__clear[hidden],
@@ -1102,19 +1102,19 @@ details[open] > summary .collapse-toggle-icon__vertical {
   flex: 0 0 auto;
   align-self: stretch;
   padding: 0 12px;
-  border: 1px solid var(--line);
+  border: 1px solid color-mix(in srgb, var(--gold) 38%, var(--line));
   border-radius: 7px;
-  background: #f8f3e9;
-  color: var(--wine);
+  background: #f7f1e7;
+  color: #856b43;
   font: inherit;
   font-size: 11px;
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
   transition: border-color .16s ease, background .16s ease;
 }
 .clear-filters-button:hover {
-  border-color: var(--gold-light);
-  background: #f1e8d8;
+  border-color: color-mix(in srgb, var(--gold) 65%, var(--line));
+  background: #f1e7d6;
 }
 @media (max-width: 760px) {
   .stat-card__trigger { padding: 13px; }
