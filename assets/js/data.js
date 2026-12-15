@@ -10,7 +10,7 @@ export async function fetchLibraryData(client) {
 export async function fetchReadingSessions(client, bookId) {
   return client
     .from("reading_sessions")
-    .select("id, started_at, completed_at")
+    .select("id, started_at, completed_at, outcome")
     .eq("book_id", bookId)
     .order("started_at", { ascending: true });
 }
