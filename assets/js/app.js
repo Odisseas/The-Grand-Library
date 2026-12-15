@@ -116,7 +116,39 @@ const bookForm = createBookFormController({
 function fillSelect(id, items, placeholder="— Select —") { const el=$(id), values=optionsFrom(items); el.innerHTML=`<option value="">${escapeHtml(placeholder)}</option>`+values.map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join(""); }
 
 
-function toast(message) { const el=$("toast"); el.textContent=message; el.classList.add("show"); clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove("show"),2600); }
+function activeDialog() {
+  return [$("detailsDialog"), $("bookDialog")].find(dialog => dialog.open) || null;
+}
+
+function syncToastLayer() {
+  const el = $("toast");
+  const host = activeDialog() || document.body;
+
+  if (el.parentElement !== host) host.appendChild(el);
+}
+
+function toast(message) {
+  const el = $("toast");
+  syncToastLayer();
+  el.textContent = message;
+  el.classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function openBookForm(book) {
+  bookForm.openDialog(book);
+  syncToastLayer();
+}
+
+function openBookDetails(book) {
+  bookDetails.openBookDetails(book);
+  syncToastLayer();
+}
+
+["bookDialog", "detailsDialog"].forEach(id => {
+  $(id).addEventListener("close", syncToastLayer);
+});
 
 
 
@@ -151,7 +183,7 @@ $("sortBy").addEventListener("change", event => libraryView.setSortBy(event.targ
 $("sortDirection").addEventListener("click", () => libraryView.toggleSortDirection());
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!supabaseClient){appController.showAuth("Supabase setup is not configured yet.");return;}$("authMessage").textContent="Signing in…";const {data,error}=await supabaseClient.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error){$("authMessage").textContent=error.message;return;}await appController.enterLibrary(data.user);});
 $("signOutBtn").addEventListener("click",async()=>{const {error}=await supabaseClient.auth.signOut();if(error)toast(error.message);else appController.showAuth("You have signed out.");});
-$("addBookBtn").addEventListener("click",()=>bookForm.openDialog());$("emptyAddBtn").addEventListener("click",()=>bookForm.openDialog());$("closeDialog").addEventListener("click",()=>bookForm.closeDialog());$("cancelDialog").addEventListener("click",()=>bookForm.closeDialog());
+$("addBookBtn").addEventListener("click",()=>openBookForm());$("emptyAddBtn").addEventListener("click",()=>openBookForm());$("closeDialog").addEventListener("click",()=>bookForm.closeDialog());$("cancelDialog").addEventListener("click",()=>bookForm.closeDialog());
 $("bookForm").addEventListener("submit",event=>bookForm.saveBook(event));$("statusFilter").addEventListener("change",render);$("genreFilter").addEventListener("change",render);$("exportBtn").addEventListener("click",exportJson);
 document.querySelectorAll("[data-quick-filter]").forEach(trigger => {
   trigger.addEventListener("click", () => libraryView.toggleQuickFilter(trigger.dataset.quickFilter));
@@ -172,9 +204,9 @@ document.querySelectorAll("[data-clear-quick-filter]").forEach(button => {
   button.addEventListener("click", () => libraryView.clearQuickFilter());
 });
 $("clearAllFilters").addEventListener("click", () => libraryView.clearAllFilters());
-$("libraryContent").addEventListener("click",e=>{const edit=e.target.closest("[data-edit]")?.dataset.edit,del=e.target.closest("[data-delete]")?.dataset.delete;if(edit){e.stopPropagation();bookForm.openDialog(books.find(b=>b.id===edit));}else if(del){e.stopPropagation();deleteBook(del);}else{const item=e.target.closest("[data-row-id]");if(item){const book=books.find(b=>b.id===item.dataset.rowId);if(book)bookDetails.openBookDetails(book);}}});
+$("libraryContent").addEventListener("click",e=>{const edit=e.target.closest("[data-edit]")?.dataset.edit,del=e.target.closest("[data-delete]")?.dataset.delete;if(edit){e.stopPropagation();openBookForm(books.find(b=>b.id===edit));}else if(del){e.stopPropagation();deleteBook(del);}else{const item=e.target.closest("[data-row-id]");if(item){const book=books.find(b=>b.id===item.dataset.rowId);if(book)openBookDetails(book);}}});
 $("libraryContent").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-row-id]")){e.preventDefault();const book=books.find(b=>b.id===e.target.dataset.rowId);if(book)bookDetails.openBookDetails(book);}});
-$("detailCloseBtn").addEventListener("click",bookDetails.closeDetails);$("detailEditBtn").addEventListener("click",()=>{const book=books.find(b=>b.id===activeDetailBookId);bookDetails.closeDetails();if(book)bookForm.openDialog(book);});
+$("detailCloseBtn").addEventListener("click",bookDetails.closeDetails);$("detailEditBtn").addEventListener("click",()=>{const book=books.find(b=>b.id===activeDetailBookId);bookDetails.closeDetails();if(book)openBookForm(book);});
 $("detailPrevBtn").addEventListener("click",()=>bookDetails.moveDetail(-1));$("detailNextBtn").addEventListener("click",()=>bookDetails.moveDetail(1));$("detailRefreshBtn").addEventListener("click",bookDetails.refreshBookDetails);
 $("detailsDialog").addEventListener("click", e => {
   if (e.target.closest("[data-apply-classification]")) {
