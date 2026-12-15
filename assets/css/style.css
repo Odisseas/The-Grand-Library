@@ -1843,3 +1843,131 @@ body.has-custom-cursor.cursor-pressed .grand-cursor--ring {
     display: none !important;
   }
 }
+
+
+/* Dashboard foundation — distinct from the Library's own introduction and quick filters. */
+.dashboard-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 8px 0 28px;
+}
+.dashboard-intro h1 {
+  margin-bottom: 9px;
+}
+.dashboard-intro .intro {
+  max-width: 650px;
+  line-height: 1.65;
+}
+.dashboard-intro__year {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 112px;
+  padding: 13px 20px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: linear-gradient(145deg, #fbf9f4, #eee7da);
+}
+.dashboard-intro__year span {
+  color: #817b71;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+.dashboard-intro__year strong {
+  color: var(--wine);
+  font: 600 29px "Playfair Display", serif;
+}
+.dashboard-insights {
+  margin-top: 26px;
+}
+.dashboard-insights__heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 13px;
+}
+.dashboard-insights__heading .eyebrow {
+  margin-bottom: 5px;
+}
+.dashboard-insights__heading h2 {
+  margin: 0;
+  font: 600 24px "Playfair Display", serif;
+}
+.dashboard-insights__heading > span {
+  color: #918879;
+  font-size: 10px;
+}
+.dashboard-insights__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+}
+.dashboard-metric {
+  min-width: 0;
+  padding: 17px 19px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--card);
+  box-shadow: 0 3px 12px rgba(41,43,53,.025);
+}
+.dashboard-metric > span,
+.dashboard-metric small {
+  display: block;
+  color: #77736d;
+}
+.dashboard-metric > span {
+  font-size: 12px;
+  font-weight: 600;
+}
+.dashboard-metric strong {
+  display: block;
+  margin: 7px 0 4px;
+  color: var(--wine);
+  font: 600 30px "Playfair Display", serif;
+}
+.dashboard-metric small {
+  font-size: 10px;
+  line-height: 1.5;
+}
+@media (max-width: 900px) {
+  .dashboard-insights__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .dashboard-intro {
+    align-items: flex-start;
+    padding-bottom: 22px;
+  }
+  .dashboard-intro__year {
+    min-width: 78px;
+    padding: 10px;
+  }
+  .dashboard-intro__year span {
+    font-size: 7px;
+    letter-spacing: .8px;
+  }
+  .dashboard-intro__year strong {
+    font-size: 23px;
+  }
+  .dashboard-insights__heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .dashboard-insights__grid {
+    gap: 9px;
+  }
+  .dashboard-metric {
+    padding: 13px;
+  }
+  .dashboard-metric strong {
+    font-size: 26px;
+  }
+}
