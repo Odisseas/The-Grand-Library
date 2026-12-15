@@ -5,6 +5,7 @@
   <meta name="theme-color" content="#292b35"><title>The Grand Library</title>
   <link rel="icon" type="image/png" sizes="64x64" href="assets/images/grand-library-favicon.png">
   <link rel="apple-touch-icon" href="assets/images/grand-library-crest.png">
+  <link rel="stylesheet" href="https://cdn.datatables.net/3.1.8/css/dataTables.dataTables.css">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -56,11 +57,7 @@
       <section class="library-panel">
         <div class="panel-heading"><div><p class="eyebrow">THE COLLECTION</p><h2>Library catalogue</h2></div><span class="book-count" id="resultCount">0 books</span></div>        
         <div class="toolbar" id="toolbar">
-          <label class="search-wrap">
-            <span aria-hidden="true">⌕</span>
-            <input id="searchInput" type="search" placeholder="Search title, author or series…" autocomplete="off">
-          </label>
-        
+
           <select id="statusFilter" aria-label="Filter by reading status">
             <option value="">All reading statuses</option>
           </select>
@@ -92,7 +89,7 @@
           </details>
         </div>
 
-        <div class="table-wrap"><table><thead><tr><th>Book</th><th>Genre</th><th>Reading status</th><th>Ownership</th><th>Priority</th><th></th></tr></thead><tbody id="bookRows"><tr><td colspan="6" class="empty">Loading your library…</td></tr></tbody></table></div>
+        <div class="table-wrap"><table id="libraryTable"><thead><tr><th>Book</th><th>Genre</th><th>Reading status</th><th>Ownership</th><th>Priority</th><th></th></tr></thead><tbody id="bookRows"><tr><td colspan="6" class="empty">Loading your library…</td></tr></tbody></table></div>
         <div class="empty-state" id="emptyState" hidden><div class="empty-icon">✧</div><h3>Your shelves are waiting</h3><p>Add the first book to begin building the collection.</p><button class="button button-primary" id="emptyAddBtn" type="button">Add your first book</button></div>
       </section>
       <footer><span>✦ THE GRAND LIBRARY</span><span>Every story has a place.</span></footer>
@@ -146,5 +143,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/js/config.js"></script>
+  <script src="https://cdn.datatables.net/3.1.8/js/dataTables.js"></script>
   <script type="module" src="assets/js/app.js"></script>
 </body></html>
