@@ -210,7 +210,10 @@ const appController = createAppController({
     void interaction.prepareSounds();
     await account.load(user);
   },
-  onUnauthenticated: () => interaction.setEnabled(false)
+  onUnauthenticated: () => {
+    interaction.setEnabled(false);
+    document.documentElement.dataset.theme = "archivist";
+  }
 });
 
 function render() {
