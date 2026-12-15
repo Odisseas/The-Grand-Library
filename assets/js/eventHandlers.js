@@ -12,6 +12,7 @@ export function wireAppEventHandlers({
   bookDetails,
   readingController,
   interaction,
+  account,
   render,
   openBookForm,
   openBookDetails,
@@ -51,11 +52,21 @@ export function wireAppEventHandlers({
     await appController.enterLibrary(data.user);
   });
 
-  $("signOutBtn").addEventListener("click", async () => {
+  $("profileForm").addEventListener("submit", event => account.saveProfile(event));
+  $("avatarInput").addEventListener("change", event => account.uploadAvatar(event));
+  $("removeAvatarBtn").addEventListener("click", () => account.removeAvatar());
+  $("emailForm").addEventListener("submit", event => account.updateEmail(event));
+  $("passwordForm").addEventListener("submit", event => account.updatePassword(event));
+  $("interfaceSoundsToggle").addEventListener("change", event => account.updatePreference("interfaceSounds", event.target.checked));
+
+  const signOut = async () => {
     const { error } = await getSupabaseClient().auth.signOut();
     if (error) toast(error.message);
     else appController.showAuth("You have signed out.");
-  });
+  };
+
+  $("signOutAccountBtn").addEventListener("click", signOut);
+  $("signOutBtn").addEventListener("click", signOut);
 
   $("addBookBtn").addEventListener("click", () => openBookForm());
   $("emptyAddBtn").addEventListener("click", () => openBookForm());

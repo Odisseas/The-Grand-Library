@@ -14,6 +14,7 @@
     <nav class="primary-nav" id="primaryNav" aria-label="Main navigation" hidden>
       <button class="primary-nav__link is-active" type="button" data-app-page-link="library" aria-current="page">Library</button>
       <button class="primary-nav__link" type="button" data-app-page-link="dashboard">Dashboard</button>
+      <button class="primary-nav__link" type="button" data-app-page-link="account">Account</button>
     </nav>
     <div class="top-actions" id="topActions" hidden>
       <span id="signedInAs" class="signed-in-as"></span>
@@ -38,6 +39,89 @@
     <div id="libraryApp" hidden>
       <section class="app-page dashboard-page" id="dashboardPage" data-app-page="dashboard">
         <div class="dashboard-content" id="dashboardContent"></div>
+      </section>
+      <section class="app-page account-page" id="accountPage" data-app-page="account" hidden>
+        <div class="account-page__heading">
+          <div>
+            <p class="eyebrow">YOUR PLACE IN THE ARCHIVE</p>
+            <h1>Account <em>&amp; profile.</em></h1>
+            <p class="intro">Manage your personal details and sign-in security.</p>
+          </div>
+          <div class="account-page__sigil" aria-hidden="true">✦</div>
+        </div>
+
+        <div class="account-layout">
+          <section class="account-card account-profile-card">
+            <div class="account-card__heading">
+              <div><p class="eyebrow">PERSONAL PROFILE</p><h2>Your profile</h2></div>
+            </div>
+            <form id="profileForm" class="account-form">
+              <div class="account-avatar-editor">
+                <div class="account-avatar" id="accountAvatar" aria-label="Profile picture">
+                  <img id="accountAvatarImage" alt="Your profile picture" hidden>
+                  <span id="accountAvatarFallback" aria-hidden="true">✦</span>
+                </div>
+                <div class="account-avatar-actions">
+                  <label class="button button-quiet" for="avatarInput">Change photo</label>
+                  <input id="avatarInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+                  <button class="account-text-button" id="removeAvatarBtn" type="button" hidden>Remove photo</button>
+                  <small>JPG, PNG or WebP. Images are resized and stored privately.</small>
+                </div>
+              </div>
+              <label class="field" for="profileDisplayName">Display name
+                <input id="profileDisplayName" name="displayName" type="text" maxlength="60" autocomplete="nickname" required>
+                <small>This name belongs to your account, not the shared book collection.</small>
+              </label>
+              <div class="account-form__actions">
+                <button class="button button-primary" type="submit" id="saveProfileBtn">Save profile</button>
+                <p class="account-message" id="profileMessage" role="status" aria-live="polite"></p>
+              </div>
+            </form>
+          </section>
+
+          <section class="account-card account-security-card">
+            <div class="account-card__heading">
+              <div><p class="eyebrow">ACCOUNT SECURITY</p><h2>Sign-in details</h2></div>
+            </div>
+            <div class="account-current-email">
+              <span>Current email address</span>
+              <strong id="accountCurrentEmail">—</strong>
+            </div>
+            <form id="emailForm" class="account-form account-form--separated">
+              <label class="field" for="newEmail">Change email address
+                <input id="newEmail" type="email" autocomplete="email" placeholder="New email address" required>
+                <small>Supabase may ask you to confirm the new address before it takes effect.</small>
+              </label>
+              <button class="button button-quiet" type="submit" id="updateEmailBtn">Update email</button>
+              <p class="account-message" id="emailMessage" role="status" aria-live="polite"></p>
+            </form>
+            <form id="passwordForm" class="account-form account-form--separated">
+              <label class="field" for="newPassword">New password
+                <input id="newPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+              </label>
+              <label class="field" for="confirmPassword">Confirm new password
+                <input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Enter it again" required>
+              </label>
+              <button class="button button-quiet" type="submit" id="updatePasswordBtn">Change password</button>
+              <p class="account-message" id="passwordMessage" role="status" aria-live="polite"></p>
+            </form>
+            <div class="account-signout">
+              <div><strong>Finished for now?</strong><small>Sign out of your personal account on this device.</small></div>
+              <button class="button button-quiet" id="signOutAccountBtn" type="button">Sign out</button>
+            </div>
+          </section>
+
+          <section class="account-card account-preferences-card">
+            <div class="account-card__heading">
+              <div><p class="eyebrow">YOUR EXPERIENCE</p><h2>Preferences</h2></div>
+            </div>
+            <label class="account-preference">
+              <span><strong>Interface sounds</strong><small>Play the subtle sounds used when navigating the archive.</small></span>
+              <input id="interfaceSoundsToggle" type="checkbox">
+            </label>
+            <p class="account-message" id="preferencesMessage" role="status" aria-live="polite"></p>
+          </section>
+        </div>
       </section>
       <section class="app-page library-page" id="libraryPage" data-app-page="library" hidden>
       <section class="welcome"><div><p class="eyebrow">A PRIVATE COLLECTION</p><h1><b>Valia's</b> library, <em>beautifully</em> catalogued.</h1><p class="intro">A home for stories, worlds and the books still waiting to be discovered.</p></div><div class="welcome-emblem" aria-hidden="true">
