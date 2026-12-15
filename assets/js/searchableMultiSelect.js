@@ -181,19 +181,21 @@ export function createSearchableMultiSelect({
     render();
   }
 
-  function setValues(values = []) {
+  function setValues(values = [], { notify = false } = {}) {
     const valid = new Set(options);
     selected = [...new Set((values || []).filter(value => valid.has(value)))];
     render();
+    if (notify) onChange([...selected]);
   }
 
   function getValues() {
     return [...selected];
   }
 
-  function clear() {
+  function clear({ notify = false } = {}) {
     selected = [];
     render();
+    if (notify) onChange([]);
   }
 
   render();
