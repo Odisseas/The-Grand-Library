@@ -11,9 +11,12 @@ export function createAppController({
   populateFormOptions,
   restoreViewState,
   render,
-  toast
+  toast,
+  onAuthenticated = () => {},
+  onUnauthenticated = () => {}
 }) {
   function showAuth(message = "") {
+    onUnauthenticated();
     $("authPanel").hidden = false;
     $("libraryApp").hidden = true;
     $("topActions").hidden = true;
@@ -82,6 +85,7 @@ export function createAppController({
 
   async function enterLibrary(user) {
     showLibrary(user.email);
+    onAuthenticated(user);
     try {
       await loadLibrary(user.id);
     } catch (error) {
