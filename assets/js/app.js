@@ -7,10 +7,7 @@ import {
 import {
   getEffectiveReadingStatus
 } from "./reading.js";
-import {
-  deleteBookRecord,
-  fetchAllReadingSessions
-} from "./data.js";
+import { deleteBookRecord } from "./data.js";
 import { createCoverManager } from "./covers.js";
 import { createBookDetailsRenderer } from "./details.js";
 import { createReadingController } from "./readingController.js";
@@ -22,6 +19,7 @@ import { createBookshelfView } from "./bookshelfView.js";
 import { createAppController } from "./appController.js";
 import { createDashboardRenderer } from "./dashboard.js";
 import { createInteractionManager } from "./interaction.js";
+import { createNavigationController } from "./navigation.js";
 
 
 let supabaseClient;
@@ -31,7 +29,6 @@ let visibleBooks = [];
 let activeDetailBookId = null;
 let readingSessions = [];
 let activeUserId = null;
-let dashboardRequestId = 0;
 const $ = id => document.getElementById(id);
 const interaction = createInteractionManager({ getSupabaseClient: () => supabaseClient });
 
@@ -79,6 +76,16 @@ const dashboard = createDashboardRenderer({
   getBooks: () => books,
   getSessions: () => readingSessions,
   onOpenBook: openBookDetails
+});
+
+const navigation = createNavigationController({
+  getSupabaseClient: () => supabaseClient,
+  getActiveUserId: () => activeUserId,
+  setReadingSessions: value => { readingSessions = value; },
+  dashboard,
+  render,
+  toast,
+  interaction
 });
 
 const readingController = createReadingController({
@@ -190,7 +197,7 @@ const appController = createAppController({
   restoreViewState: userId => {
     activeUserId = userId;
     libraryView.restoreState(userId);
-    restoreActivePage(userId);
+    navigation.restoreActivePage(userId);
   },
   render,
   toast,
@@ -206,71 +213,6 @@ function render() {
   if (!$("dashboardPage").hidden) dashboard.render();
 }
 
-const APP_PAGE_STORAGE_PREFIX = "grandLibrary:activePage:v1:";
-
-function setActivePage(page, persist = true) {
-  if (!["dashboard", "library"].includes(page)) return;
-  const currentPage = [...document.querySelectorAll("[data-app-page]")].find(section => !section.hidden)?.dataset.appPage;
-  if (persist && currentPage && currentPage !== page) {
-    interaction.playSound(page === "library" ? "close" : "open");
-  }
-  document.querySelectorAll("[data-app-page]").forEach(section => {
-    section.hidden = section.dataset.appPage !== page;
-  });
-  document.querySelectorAll("[data-app-page-link]").forEach(button => {
-    const active = button.dataset.appPageLink === page;
-    button.classList.toggle("is-active", active);
-    if (active) button.setAttribute("aria-current", "page");
-    else button.removeAttribute("aria-current");
-  });
-
-  if (persist && activeUserId) {
-    try {
-      localStorage.setItem(APP_PAGE_STORAGE_PREFIX + activeUserId, page);
-    } catch (error) {
-      console.warn("[Grand Library] Could not persist active page.", error);
-    }
-  }
-
-  if (page === "dashboard") loadDashboard();
-  if (page === "library") render();
-}
-
-function restoreActivePage(userId) {
-  let page = "library";
-  try {
-    const saved = localStorage.getItem(APP_PAGE_STORAGE_PREFIX + userId);
-    if (["dashboard", "library"].includes(saved)) page = saved;
-  } catch (error) {
-    console.warn("[Grand Library] Could not restore active page.", error);
-  }
-  setActivePage(page, false);
-}
-
-async function loadDashboard() {
-  const requestId = ++dashboardRequestId;
-
-  try {
-    const { data, error } = await fetchAllReadingSessions(supabaseClient);
-    if (requestId !== dashboardRequestId) return;
-
-    if (error) {
-      console.error("[DASHBOARD HISTORY ERROR]", error);
-      readingSessions = [];
-      toast("Reading history could not be loaded. Other dashboard information is still available.");
-    } else {
-      readingSessions = data || [];
-    }
-
-    dashboard.render();
-  } catch (error) {
-    if (requestId !== dashboardRequestId) return;
-    console.error("[DASHBOARD HISTORY ERROR]", error);
-    readingSessions = [];
-    dashboard.render();
-    toast("Reading history could not be loaded. Other dashboard information is still available.");
-  }
-}
 async function deleteBook(id) { const b=books.find(x=>x.id===id);if(!b||!confirm(`Remove “${b.title}” from the library?`))return;const {error}=await deleteBookRecord(supabaseClient, id);if(error){toast(error.message);return;}books=books.filter(x=>x.id!==id);render();toast("Book removed."); }
 function exportJson(){const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),books,settings},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="grand-library-backup.json";a.click();URL.revokeObjectURL(url);toast("Library backup exported.");}
 
@@ -297,7 +239,7 @@ $("libraryPage").addEventListener("click", event => {
 document.querySelectorAll("[data-app-page-link]").forEach(link => {
   link.addEventListener("click", event => {
     event.preventDefault();
-    setActivePage(link.dataset.appPageLink);
+    navigation.setActivePage(link.dataset.appPageLink);
   });
 });
 document.querySelectorAll("[data-library-view]").forEach(trigger => {
