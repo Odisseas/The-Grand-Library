@@ -71,3 +71,21 @@ For an existing live library, run `supabase/reading_state_integrity.sql` in the 
 Existing closed sessions are retained with an `unknown` outcome because their historical completion/abandonment status cannot be inferred safely. New completed and abandoned sessions are recorded distinctly. The migration does not delete books, sessions, users, or settings.
 
 The Add/Edit dialog continues to edit reading status and pages read; it now saves through `save_book_record()` so book changes and session history stay consistent. The edition page-count action uses `update_book_page_count()`, which rejects a page count below recorded progress.
+
+
+## Optional interface sounds and cursor
+
+The app includes the Soft Halo cursor and a small interaction sound manager. The ordinary click sound is Kenney's `bong_001.wav` (CC0) and is stored in `assets/audio/`.
+
+The two selected Mixkit sounds are kept outside the public source repository in a private Supabase Storage bucket. To enable them:
+
+1. Run `supabase/interaction_audio_storage.sql` in the Supabase SQL Editor.
+2. In **Storage**, open the new private bucket `grand-library-audio`.
+3. Upload the Mixkit WAV files into a folder named `sounds`, using these exact filenames:
+   - `game-user-interface-tone.wav`
+   - `negative-tone-interface-tap.wav`
+
+The app creates short-lived signed URLs for authenticated users. If the files are not uploaded yet, those two sounds simply remain silent; the rest of the app continues to work.
+
+Mixkit source: https://mixkit.co/free-sound-effects/interface/
+Mixkit Sound Effects Free License: https://mixkit.co/license/#sfxFree
