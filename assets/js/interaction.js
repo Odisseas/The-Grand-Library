@@ -1,0 +1,178 @@
+console.info("[Grand Library] interaction.js loaded");
+
+const AUDIO_BUCKET = "grand-library-audio";
+const REMOTE_SOUND_FILES = {
+  open: "sounds/game-user-interface-tone.wav",
+  close: "sounds/negative-tone-interface-tap.wav"
+};
+
+export function createInteractionManager({ getSupabaseClient }) {
+  const audio = new Map();
+  let enabled = false;
+  let suppressedDialogClose = 0;
+
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  const cursorDot = document.createElement("span");
+  cursorDot.className = "grand-cursor grand-cursor--dot";
+  cursorDot.setAttribute("aria-hidden", "true");
+
+  const cursorRing = document.createElement("span");
+  cursorRing.className = "grand-cursor grand-cursor--ring";
+  cursorRing.setAttribute("aria-hidden", "true");
+
+  document.body.append(cursorDot, cursorRing);
+
+  function updateCursorAvailability() {
+    const active = enabled && finePointer.matches && !reducedMotion.matches;
+    document.body.classList.toggle("has-custom-cursor", active);
+
+    if (!active) {
+      document.body.classList.remove("cursor-visible", "cursor-hover", "cursor-pressed", "cursor-over-text");
+    }
+  }
+
+  function setEnabled(value) {
+    enabled = Boolean(value);
+
+    if (!enabled) {
+      audio.forEach(element => {
+        element.pause();
+        element.currentTime = 0;
+      });
+    }
+
+    updateCursorAvailability();
+  }
+
+  async function prepareSounds() {
+    const client = getSupabaseClient();
+    if (!client) return;
+
+    await Promise.all(Object.entries(REMOTE_SOUND_FILES).map(async ([name, path]) => {
+      if (audio.has(name)) return;
+
+      try {
+        const { data, error } = await client.storage
+          .from(AUDIO_BUCKET)
+          .createSignedUrl(path, 3600);
+
+        if (error || !data?.signedUrl) {
+          console.info("[Grand Library] Optional UI sound is not available yet:", name);
+          return;
+        }
+
+        const element = new Audio(data.signedUrl);
+        element.preload = "auto";
+        element.volume = name === "open" ? 0.38 : 0.34;
+        element.load();
+        audio.set(name, element);
+      } catch (error) {
+        console.info("[Grand Library] Could not prepare optional UI sound:", name, error);
+      }
+    }));
+  }
+
+  function getAudio(name) {
+    if (audio.has(name)) return audio.get(name);
+
+    if (name === "click") {
+      const element = new Audio(new URL("../audio/bong_001.wav", import.meta.url).href);
+      element.preload = "auto";
+      element.volume = 0.28;
+      audio.set(name, element);
+      return element;
+    }
+
+    return null;
+  }
+
+  function playSound(name) {
+    if (!enabled) return;
+
+    const element = getAudio(name);
+    if (!element) return;
+
+    try {
+      element.currentTime = 0;
+      const playback = element.play();
+      if (playback?.catch) playback.catch(() => {});
+    } catch (error) {
+      // Audio is decorative only; playback failures must never affect an action.
+    }
+  }
+
+  function suppressNextDialogClose() {
+    suppressedDialogClose += 1;
+  }
+
+  function handleDocumentClick(event) {
+    const target = event.target.closest("button, a, [role='button'], [data-row-id], .dashboard-book");
+    if (!target || target.disabled) return;
+
+    if (target.closest("[data-app-page-link]")) return;
+    if (target.closest("#addBookBtn, #emptyAddBtn, #detailEditBtn, [data-edit]")) return;
+    if (target.closest("[data-row-id]") && !target.closest("[data-delete]")) return;
+    if (target.closest("#detailCloseBtn, #closeDialog, #cancelDialog")) return;
+
+    playSound("click");
+  }
+
+  function handleDialogClose(event) {
+    if (event.target?.tagName !== "DIALOG") return;
+
+    if (suppressedDialogClose > 0) {
+      suppressedDialogClose -= 1;
+      return;
+    }
+
+    playSound("close");
+  }
+
+  function handlePointerMove(event) {
+    if (!enabled || !finePointer.matches || event.pointerType !== "mouse") return;
+
+    const transform = "translate3d(" + event.clientX + "px, " + event.clientY + "px, 0) translate(-50%, -50%)";
+    cursorDot.style.transform = transform;
+    cursorRing.style.transform = transform;
+    document.body.classList.add("cursor-visible");
+  }
+
+  function handlePointerOver(event) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    document.body.classList.toggle(
+      "cursor-hover",
+      Boolean(target.closest("button, a, [role='button'], [data-row-id], .dashboard-book"))
+    );
+
+    document.body.classList.toggle(
+      "cursor-over-text",
+      Boolean(target.closest("input:not([type='button']):not([type='submit']):not([type='checkbox']):not([type='radio']), textarea, [contenteditable='true']"))
+    );
+  }
+
+  function handlePointerLeave() {
+    document.body.classList.remove("cursor-visible", "cursor-hover", "cursor-pressed", "cursor-over-text");
+  }
+
+  document.addEventListener("click", handleDocumentClick);
+  document.addEventListener("close", handleDialogClose, true);
+  document.addEventListener("pointermove", handlePointerMove);
+  document.addEventListener("pointerover", handlePointerOver);
+  document.addEventListener("pointerdown", () => document.body.classList.add("cursor-pressed"));
+  document.addEventListener("pointerup", () => document.body.classList.remove("cursor-pressed"));
+  document.documentElement.addEventListener("pointerleave", handlePointerLeave);
+
+  finePointer.addEventListener?.("change", updateCursorAvailability);
+  reducedMotion.addEventListener?.("change", updateCursorAvailability);
+
+  return {
+    setEnabled,
+    prepareSounds,
+    playSound,
+    suppressNextDialogClose
+  };
+}
