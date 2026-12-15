@@ -9,13 +9,15 @@ export function createSearchableMultiSelect({
   const root = document.createElement("div");
   root.className = "search-multi-select";
   root.innerHTML = `
-    <div class="search-multi-select__control" role="button" tabindex="0"
-      aria-haspopup="listbox" aria-expanded="false" aria-label="${placeholder}">
+    <div class="search-multi-select__control">
       <span class="search-multi-select__chips"></span>
       <span class="search-multi-select__placeholder"></span>
-      <svg class="search-multi-select__icon" viewBox="0 0 20 20" aria-hidden="true">
-        <path d="m5 7.5 5 5 5-5"></path>
-      </svg>
+      <button class="search-multi-select__toggle" type="button"
+        aria-haspopup="listbox" aria-expanded="false" aria-label="${placeholder}">
+        <svg class="search-multi-select__icon" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="m5 7.5 5 5 5-5"></path>
+        </svg>
+      </button>
     </div>
     <div class="search-multi-select__menu" hidden>
       <div class="search-multi-select__search-wrap">
@@ -34,6 +36,7 @@ export function createSearchableMultiSelect({
   host.replaceChildren(root);
 
   const control = root.querySelector(".search-multi-select__control");
+  const toggle = root.querySelector(".search-multi-select__toggle");
   const chips = root.querySelector(".search-multi-select__chips");
   const placeholderEl = root.querySelector(".search-multi-select__placeholder");
   const menu = root.querySelector(".search-multi-select__menu");
@@ -125,7 +128,7 @@ export function createSearchableMultiSelect({
     if (isOpen) return;
     isOpen = true;
     menu.hidden = false;
-    control.setAttribute("aria-expanded", "true");
+    toggle.setAttribute("aria-expanded", "true");
     root.classList.add("is-open");
     search.value = "";
     renderOptions();
@@ -136,18 +139,22 @@ export function createSearchableMultiSelect({
     if (!isOpen) return;
     isOpen = false;
     menu.hidden = true;
-    control.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-expanded", "false");
     root.classList.remove("is-open");
     search.value = "";
-    if (returnFocus) control.focus();
+    if (returnFocus) toggle.focus();
   }
 
-  control.addEventListener("click", () => isOpen ? close() : open());
-  control.addEventListener("keydown", event => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      isOpen ? close() : open();
-    } else if (event.key === "ArrowDown") {
+  control.addEventListener("click", event => {
+    if (event.target.closest(".search-multi-select__remove")) return;
+    isOpen ? close() : open();
+  });
+  toggle.addEventListener("click", event => {
+    event.stopPropagation();
+    isOpen ? close() : open();
+  });
+  toggle.addEventListener("keydown", event => {
+    if (event.key === "ArrowDown") {
       event.preventDefault();
       open();
     }
