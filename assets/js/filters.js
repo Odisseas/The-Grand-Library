@@ -1,55 +1,45 @@
 console.info("[Grand Library] filters.js loaded");
 
-import { escapeHtml, optionsFrom } from "./utils.js";
+import { optionsFrom } from "./utils.js";
+import { createSearchableMultiSelect } from "./searchableMultiSelect.js";
 
 export function createFilterController({ $, renderLibrary }) {
-  function populateFilterOptions(id, items) {
-    const values = optionsFrom(items);
-
-    $(id).innerHTML = values.length
-      ? values.map(value => `
-          <label class="filter-option">
-            <input type="checkbox" value="${escapeHtml(value)}">
-            <span>${escapeHtml(value)}</span>
-          </label>
-        `).join("")
-      : '<p class="filter-empty">No options configured.</p>';
-  }
+  const selectors = {};
 
   function populateOptions(settings) {
-    populateFilterOptions("subgenreFilterOptions", settings.subgenres);
-    populateFilterOptions("themeFilterOptions", settings.themes);
+    const definitions = [
+      ["subgenreFilterOptions", settings.subgenres, "Search subgenres…"],
+      ["themeFilterOptions", settings.themes, "Search themes…"]
+    ];
+
+    definitions.forEach(([id, values, placeholder]) => {
+      const options = optionsFrom(values);
+      if (!selectors[id]) {
+        selectors[id] = createSearchableMultiSelect({
+          host: $(id),
+          placeholder,
+          onChange: renderLibrary
+        });
+      }
+      selectors[id].setOptions(options);
+    });
   }
 
   function selectedValues(id) {
-    return [...$(id).querySelectorAll('input:checked')]
-      .map(input => input.value);
+    return selectors[id]?.getValues() || [];
   }
 
-  function updateSummary(id, label, count) {
-    $(id).querySelector("summary").textContent =
-      count ? `${label} (${count})` : `All ${label.toLowerCase()}`;
+  function setSelectedValues(id, values) {
+    selectors[id]?.setValues(values, { notify: false });
   }
 
-  function clearMultiFilter(event) {
-    const button = event.target.closest("[data-clear-filter]");
-    if (!button) return;
-
-    const listId = button.dataset.clearFilter === "subgenre"
-      ? "subgenreFilterOptions"
-      : "themeFilterOptions";
-
-    $(listId).querySelectorAll("input").forEach(input => {
-      input.checked = false;
-    });
-
-    renderLibrary();
+  function clearAll() {
+    Object.values(selectors).forEach(selector => selector.clear());
   }
 
-  return {
-    populateOptions,
-    selectedValues,
-    updateSummary,
-    clearMultiFilter
-  };
+  function closeAll() {
+    Object.values(selectors).forEach(selector => selector.close());
+  }
+
+  return { populateOptions, selectedValues, setSelectedValues, clearAll, closeAll };
 }

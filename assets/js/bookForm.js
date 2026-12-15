@@ -2,6 +2,7 @@ console.info("[Grand Library] bookForm.js loaded");
 
 import { upsertBookRecord } from "./data.js";
 import { escapeHtml, optionsFrom } from "./utils.js";
+import { createSearchableMultiSelect } from "./searchableMultiSelect.js";
 
 export function createBookFormController({
   $,
@@ -11,6 +12,9 @@ export function createBookFormController({
   renderLibrary,
   toast
 }) {
+  let subgenresPicker;
+  let themesPicker;
+
   const fields = [
     "title", "author", "series", "bookNumber", "genre",
     "publicationYear", "pages", "pages_read",
@@ -24,28 +28,37 @@ export function createBookFormController({
       values.map(value => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join("");
   }
 
-  function fillMulti(id, items) {
-    $(id).innerHTML = optionsFrom(items).map(value =>
-      `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`
-    ).join("");
-  }
-
   function selectedValues(id) {
-    return [...$(id).selectedOptions].map(option => option.value);
+    return id === "subgenres"
+      ? subgenresPicker?.getValues() || []
+      : themesPicker?.getValues() || [];
   }
 
-  function setSelected(id, values=[]) {
-    const chosen = new Set(values || []);
-    [...$(id).options].forEach(option => option.selected = chosen.has(option.value));
+  function setSelected(id, values = []) {
+    const picker = id === "subgenres" ? subgenresPicker : themesPicker;
+    picker?.setValues(values);
   }
 
   function populateOptions(settings) {
     fillSelect("genre", settings.genres);
-    fillMulti("subgenres", settings.subgenres);
-    fillMulti("themes", settings.themes);
     fillSelect("readingStatus", settings.readingStatuses);
     fillSelect("ownershipStatus", settings.ownershipStatuses);
     fillSelect("purchasePriority", settings.priorities);
+
+    if (!subgenresPicker) {
+      subgenresPicker = createSearchableMultiSelect({
+        host: $("subgenresPicker"),
+        placeholder: "Search subgenres…",
+        clearLabel: "Clear selection"
+      });
+      themesPicker = createSearchableMultiSelect({
+        host: $("themesPicker"),
+        placeholder: "Search themes…",
+        clearLabel: "Clear selection"
+      });
+    }
+    subgenresPicker.setOptions(optionsFrom(settings.subgenres));
+    themesPicker.setOptions(optionsFrom(settings.themes));
   }
 
   function openDialog(book=null) { $("bookForm").reset(); $("bookId").value=book?.id||""; $("dialogTitle").textContent=book?"Edit book":"Add a book"; fields.forEach(id=>$(id).value=book?.[id]??""); $("wishlistOverride").checked = Boolean(book?.wishlist_override); setSelected("subgenres",book?.subgenres||[]);setSelected("themes",book?.themes||[]);$("bookDialog").showModal();$("title").focus(); }
