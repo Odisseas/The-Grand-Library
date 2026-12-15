@@ -1377,3 +1377,46 @@ details[open] > summary .collapse-toggle-icon__vertical {
     font-size: 10px;
   }
 }
+
+
+/* Compact status badges sit on the cover; genre remains below it. */
+.bookshelf-card__cover-badges {
+  position: absolute;
+  z-index: 2;
+  inset: 8px 7px auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  pointer-events: none;
+}
+
+.bookshelf-card__cover-badges .chip {
+  max-width: 100%;
+  padding: 5px 8px;
+  border: 1px solid rgba(255,255,255,.24);
+  border-radius: 4px;
+  box-shadow: 0 1px 5px rgba(0,0,0,.24);
+  font-size: 9px;
+  line-height: 1.15;
+  white-space: nowrap;
+  backdrop-filter: blur(5px);
+}
+
+.bookshelf-card__cover-badges .chip--reading {
+  color: #fff;
+  background: rgba(67, 91, 104, .9);
+}
+
+.bookshelf-card__cover-badges .chip--wishlist {
+  color: #fff;
+  background: rgba(126, 91, 48, .92);
+}
+
+.bookshelf-card__chips {
+  min-height: 22px;
+}
+
+.bookshelf-card__chips:empty {
+  min-height: 0;
+}

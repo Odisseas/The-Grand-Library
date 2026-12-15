@@ -19,15 +19,13 @@ export function createBookshelfView({ $, coverManager, statusHues }) {
       ? 215
       : statusHues[effectiveStatus] ?? 215;
 
-    const chips = [
-      book.genre ? renderChip(book.genre, genreHue) : "",
-      effectiveStatus
-        ? renderChip(
-            effectiveStatus,
-            statusHue,
-            "soft",
-            effectiveStatus === "Currently Reading" ? "chip--reading" : ""
-          )
+    const genreChip = book.genre
+      ? renderChip(book.genre, genreHue)
+      : "";
+
+    const coverBadges = [
+      effectiveStatus === "Currently Reading"
+        ? renderChip("Currently Reading", statusHue, "soft", "chip--reading")
         : "",
       isWishlistBook(book)
         ? renderChip("Wishlist", 42, "soft", "chip--wishlist")
@@ -37,11 +35,12 @@ export function createBookshelfView({ $, coverManager, statusHues }) {
     return `<article class="bookshelf-card" data-row-id="${escapeHtml(book.id)}" tabindex="0" aria-label="View details for ${escapeHtml(book.title)}">
       <div class="bookshelf-card__cover book-cover-slot" data-cover-slot data-cover-id="${escapeHtml(book.id)}">
         <span class="book-cover-placeholder" aria-hidden="true">✧</span>
+        ${coverBadges ? `<div class="bookshelf-card__cover-badges">${coverBadges}</div>` : ""}
       </div>
       <div class="bookshelf-card__body">
         <h3 class="bookshelf-card__title">${escapeHtml(book.title || "Untitled")}</h3>
         <p class="bookshelf-card__author">${escapeHtml(book.author || "Author not entered")}</p>
-        <div class="bookshelf-card__chips">${chips}</div>
+        <div class="bookshelf-card__chips">${genreChip}</div>
         <div class="bookshelf-card__actions">
           <button class="small-action" data-edit="${escapeHtml(book.id)}" type="button">Edit</button>
           <button class="small-action" data-delete="${escapeHtml(book.id)}" type="button">Delete</button>
