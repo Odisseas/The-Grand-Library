@@ -2,6 +2,7 @@ console.info("[Grand Library] libraryView.js loaded");
 
 import { getEffectiveReadingStatus } from "./reading.js";
 import { createCatalogueView } from "./catalogueView.js";
+import { createBookshelfView } from "./bookshelfView.js";
 import { createViewCoordinator } from "./viewCoordinator.js";
 import { filterBooks, isWishlistBook } from "./library.js";
 
@@ -40,8 +41,17 @@ export function createLibraryView({
     onDraw: updateClearFiltersVisibility
   });
 
+  const bookshelfView = createBookshelfView({
+    $,
+    coverManager,
+    statusHues
+  });
+
   const viewCoordinator = createViewCoordinator({
-    views: { catalogue: catalogueView },
+    views: {
+      catalogue: catalogueView,
+      bookshelf: bookshelfView
+    },
     initialView: "catalogue"
   });
 
@@ -87,7 +97,7 @@ export function createLibraryView({
     $("emptyState").hidden = filtered.length !== 0 || books.length !== 0;
 
     setVisibleBooks(filtered);
-    viewCoordinator.render(filtered, settings);
+    viewCoordinator.render(filtered, settings, books.length === 0);
     updateClearFiltersVisibility();
   }
 
@@ -123,6 +133,11 @@ export function createLibraryView({
 
   function setView(view) {
     if (!viewCoordinator.setView(view)) return false;
+
+    document.querySelectorAll("[data-library-view-panel]").forEach(panel => {
+      panel.hidden = panel.dataset.libraryViewPanel !== view;
+    });
+
     render();
     return true;
   }

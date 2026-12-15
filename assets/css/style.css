@@ -1204,3 +1204,176 @@ details[open] > summary .collapse-toggle-icon__vertical {
     padding: 7px 10px;
   }
 }
+
+
+/* Bookshelf renderer */
+.bookshelf-view {
+  padding: 8px 25px 28px;
+}
+
+.bookshelf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
+  gap: 22px 18px;
+}
+
+.bookshelf-card {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 15px 12px 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.bookshelf-card:hover {
+  border-color: color-mix(in srgb, var(--gold) 32%, transparent);
+  background: #f7f2e9;
+  transform: translateY(-2px);
+}
+
+.bookshelf-card:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.bookshelf-card__cover {
+  position: relative;
+  width: min(100%, 142px);
+  height: auto;
+  aspect-ratio: 2 / 3;
+  flex: 0 0 auto;
+  margin-bottom: 14px;
+  border: 1px solid color-mix(in oklch, var(--gold) 42%, var(--line));
+  border-radius: 4px 7px 7px 4px;
+  background: linear-gradient(145deg, #292b35, #4b303c 58%, #783b50);
+  box-shadow: 4px 5px 12px rgba(41, 43, 53, .16), inset 3px 0 4px rgba(255,255,255,.08);
+  overflow: hidden;
+}
+
+.bookshelf-card__cover::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 5px;
+  width: 2px;
+  background: rgba(255,255,255,.13);
+  pointer-events: none;
+}
+
+.bookshelf-card__cover .book-cover-placeholder {
+  font-size: 38px;
+}
+
+.bookshelf-card__body {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+}
+
+.bookshelf-card__title {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: var(--ink);
+  font: 600 15px/1.35 "Playfair Display", serif;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.bookshelf-card__author {
+  overflow: hidden;
+  margin: 6px 0 10px;
+  color: #817b71;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bookshelf-card__chips {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 25px;
+}
+
+.bookshelf-card__chips .chip {
+  padding: 4px 8px;
+  font-size: 9px;
+}
+
+.bookshelf-card__actions {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 8px;
+  opacity: .78;
+  transition: opacity .16s ease;
+}
+
+.bookshelf-card:hover .bookshelf-card__actions,
+.bookshelf-card:focus-within .bookshelf-card__actions {
+  opacity: 1;
+}
+
+.bookshelf-card__actions .small-action {
+  padding: 5px 8px;
+  font-size: 11px;
+}
+
+.bookshelf-empty {
+  padding: 54px 20px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.bookshelf-empty__icon {
+  margin-bottom: 10px;
+  color: var(--gold);
+  font: 36px "Playfair Display", serif;
+}
+
+.bookshelf-empty h3 {
+  margin: 0 0 7px;
+  color: var(--ink);
+  font: 600 20px "Playfair Display", serif;
+}
+
+.bookshelf-empty p {
+  margin: 0;
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .bookshelf-view {
+    padding: 5px 14px 20px;
+  }
+
+  .bookshelf-grid {
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    gap: 13px 9px;
+  }
+
+  .bookshelf-card {
+    padding: 10px 7px;
+  }
+
+  .bookshelf-card__cover {
+    width: min(100%, 122px);
+    margin-bottom: 10px;
+  }
+
+  .bookshelf-card__title {
+    font-size: 13px;
+  }
+
+  .bookshelf-card__author {
+    font-size: 10px;
+  }
+}

@@ -71,9 +71,9 @@
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5h9M7.5 10h9M7.5 15.5h9"/><circle cx="3.5" cy="4.5" r=".8"/><circle cx="3.5" cy="10" r=".8"/><circle cx="3.5" cy="15.5" r=".8"/></svg>
               <span>Catalogue</span>
             </button>
-            <button class="library-view-option is-upcoming" type="button" data-library-view="bookshelf" disabled aria-disabled="true" title="Bookshelf view is coming next">
+            <button class="library-view-option" type="button" data-library-view="bookshelf" aria-pressed="false">
               <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3" width="6" height="14" rx="1"/><rect x="11.5" y="3" width="6" height="14" rx="1"/></svg>
-              <span>Bookshelf</span><small>Coming next</small>
+              <span>Bookshelf</span>
             </button>
           </div>
         </div>        
@@ -115,8 +115,13 @@
           <button class="clear-filters-button" id="clearAllFilters" type="button" hidden>Clear filters ×</button>
         </div>
 
-        <div class="table-wrap"><table id="libraryTable"><thead><tr><th>Book</th><th>Genre</th><th>Reading status</th><th>Ownership</th><th>Priority</th><th>Publication year</th><th>Added</th><th>Wishlist</th><th></th></tr></thead><tbody id="bookRows"></tbody></table></div>
-        <div class="empty-state" id="emptyState" hidden><div class="empty-icon">✧</div><h3>Your shelves are waiting</h3><p>Add the first book to begin building the collection.</p><button class="button button-primary" id="emptyAddBtn" type="button">Add your first book</button></div>
+        <div id="libraryContent">
+          <section class="library-view-panel" data-library-view-panel="catalogue">
+            <div class="table-wrap"><table id="libraryTable"><thead><tr><th>Book</th><th>Genre</th><th>Reading status</th><th>Ownership</th><th>Priority</th><th>Publication year</th><th>Added</th><th>Wishlist</th><th></th></tr></thead><tbody id="bookRows"></tbody></table></div>
+          </section>
+          <section class="library-view-panel bookshelf-view" id="bookshelfView" data-library-view-panel="bookshelf" hidden aria-label="Bookshelf view"></section>
+          <div class="empty-state" id="emptyState" hidden><div class="empty-icon">✧</div><h3>Your shelves are waiting</h3><p>Add the first book to begin building the collection.</p><button class="button button-primary" id="emptyAddBtn" type="button">Add your first book</button></div>
+        </div>
       </section>
       <footer><span>✦ THE GRAND LIBRARY</span><span>Every story has a place.</span></footer>
     </div>
