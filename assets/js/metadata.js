@@ -91,14 +91,35 @@ export function getMetadataIdentitySuggestions(book, metadata) {
       // Preserve exact identity matches, including punctuation/spacing differences.
       if (candidate === currentAuthorNormalised) return true;
 
-      // A single entered surname may be expanded to the full catalogue name.
-      // Require an exact final-token match to avoid loose partial-name guesses.
       const enteredWords = currentAuthorNormalised.split(/\s+/).filter(Boolean);
       const candidateWords = candidate.split(/\s+/).filter(Boolean);
 
-      return enteredWords.length === 1 &&
+      // A single entered surname may be expanded to the full catalogue name.
+      // Require an exact final-token match to avoid loose partial-name guesses.
+      if (
+        enteredWords.length === 1 &&
         candidateWords.length > 1 &&
-        candidateWords[candidateWords.length - 1] === enteredWords[0];
+        candidateWords[candidateWords.length - 1] === enteredWords[0]
+      ) {
+        return true;
+      }
+
+      // Allow one typo in the surname when the rest of the author's name
+      // matches exactly. Keep this deliberately strict to avoid false positives.
+      if (
+        enteredWords.length >= 2 &&
+        enteredWords.length === candidateWords.length &&
+        enteredWords.slice(0, -1).every((word, index) => word === candidateWords[index])
+      ) {
+        const enteredSurname = enteredWords[enteredWords.length - 1];
+        const candidateSurname = candidateWords[candidateWords.length - 1];
+
+        return enteredSurname.length >= 5 &&
+          candidateSurname.length >= 5 &&
+          editDistance(enteredSurname, candidateSurname) === 1;
+      }
+
+      return false;
     });
 
   if (matchingAuthor) suggestions.author = matchingAuthor;
