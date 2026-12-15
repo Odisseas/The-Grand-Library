@@ -92,7 +92,7 @@ export function createCatalogueView({ $, coverManager, statusHues, onDraw = () =
         { targets: 8, orderable: false, searchable: false }
       ],
       language: {
-        emptyTable: "Your shelves are waiting for their first books.",
+        emptyTable: "No books match your search or selected filters.",
         zeroRecords: "No books match your search or selected filters."
       },
       drawCallback: () => {
