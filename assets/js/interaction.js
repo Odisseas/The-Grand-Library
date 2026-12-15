@@ -9,6 +9,7 @@ const REMOTE_SOUND_FILES = {
 export function createInteractionManager({ getSupabaseClient }) {
   const audio = new Map();
   let enabled = false;
+  let soundsEnabled = true;
   let suppressedDialogClose = 0;
 
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -100,7 +101,7 @@ export function createInteractionManager({ getSupabaseClient }) {
   }
 
   function playSound(name) {
-    if (!enabled) return;
+    if (!enabled || !soundsEnabled) return;
 
     const element = getAudio(name);
     if (!element) return;
@@ -111,6 +112,16 @@ export function createInteractionManager({ getSupabaseClient }) {
       if (playback?.catch) playback.catch(() => {});
     } catch (error) {
       // Audio is decorative only; playback failures must never affect an action.
+    }
+  }
+
+  function setSoundsEnabled(value) {
+    soundsEnabled = Boolean(value);
+    if (!soundsEnabled) {
+      audio.forEach(element => {
+        element.pause();
+        element.currentTime = 0;
+      });
     }
   }
 
@@ -190,6 +201,7 @@ export function createInteractionManager({ getSupabaseClient }) {
   return {
     setEnabled,
     prepareSounds,
+    setSoundsEnabled,
     playSound,
     syncCursorLayer,
     suppressNextDialogClose
