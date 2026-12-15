@@ -1797,7 +1797,8 @@ body.has-custom-cursor {
 body.has-custom-cursor button,
 body.has-custom-cursor a,
 body.has-custom-cursor [role="button"],
-body.has-custom-cursor [data-row-id] {
+body.has-custom-cursor [data-row-id],
+body.has-custom-cursor .dashboard-book {
   cursor: none !important;
 }
 
