@@ -172,6 +172,13 @@ begin
 
     update public.books
     set "readingStatus" = 'Currently Reading',
+        pages_read = case
+          when not v_is_new
+            and v_existing."readingStatus" = 'Completed'
+            and v_pages_read = coalesce(v_existing.pages_read, 0)
+          then 0
+          else pages_read
+        end,
         reading_started_at = v_session_started_at,
         progress_updated_at = now(), completed_at = null
     where id = v_book.id
@@ -221,7 +228,14 @@ begin
     end if;
 
     update public.books
-    set reading_started_at = v_session_started_at,
+    set pages_read = case
+          when not v_is_new
+            and v_existing."readingStatus" = 'Completed'
+            and v_pages_read = coalesce(v_existing.pages_read, 0)
+          then 0
+          else pages_read
+        end,
+        reading_started_at = v_session_started_at,
         progress_updated_at = now(), completed_at = null
     where id = v_book.id
     returning * into v_book;
