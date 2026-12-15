@@ -1022,3 +1022,62 @@ details[open] > summary .collapse-toggle-icon__vertical {
     overflow-x: auto;
   }
 }
+
+
+/* Interactive library statistics and active quick-filter notice */
+.stat-card--interactive {
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+.stat-card--interactive:hover {
+  border-color: var(--gold-light);
+  background: #fffdf9;
+  transform: translateY(-1px);
+}
+.stat-card--interactive:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.stat-card--interactive.is-active {
+  border-color: var(--gold);
+  background: #f5eee2;
+  box-shadow: 0 0 0 1px rgba(177,138,67,.12), 0 3px 12px rgba(41,43,53,.04);
+}
+.active-filter-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 25px 14px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #f8f3e9;
+  color: #71695d;
+  font-size: 12px;
+}
+.active-filter-notice strong {
+  color: var(--wine);
+  font-weight: 700;
+}
+.active-filter-notice button {
+  border: 0;
+  padding: 2px 4px;
+  background: transparent;
+  color: var(--wine);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.active-filter-notice button:hover {
+  text-decoration: underline;
+}
+@media (max-width: 760px) {
+  .active-filter-notice {
+    margin: 0 14px 12px;
+  }
+}
