@@ -14,7 +14,7 @@ export function createBookDetailsController({
   getVisibleBooks,
   getActiveDetailBookId,
   setActiveDetailBookId,
-  rowCovers,
+  coverManager,
   detailUI,
   readingController,
   lookupBookMetadata,
@@ -161,7 +161,7 @@ export function createBookDetailsController({
 
     try {
       const metadata = await lookupBookMetadata(book, false, (updated, fromCache) => {
-        rowCovers.update(book, updated?.cover);
+        coverManager.update(book, updated?.cover);
         if (!isCurrent()) return;
         activeMetadata = updated;
         detailUI.renderOnlineDetails(book, updated);
@@ -210,7 +210,7 @@ export function createBookDetailsController({
 
     try {
       const metadata = await lookupBookMetadata(book, true, updated => {
-        rowCovers.update(book, updated?.cover);
+        coverManager.update(book, updated?.cover);
         if (isCurrent()) {
           activeMetadata = updated;
           detailUI.renderOnlineDetails(book, updated);
