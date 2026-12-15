@@ -7,14 +7,26 @@ export function createCoverManager({
   readMetadataCache,
   lookupBookMetadata
 }) {
+  let activeContainer = null;
   let coverObserver = null;
   const coverQueue = [];
   const coverQueued = new Set();
   let activeLookups = 0;
   const MAX_CONCURRENT_LOOKUPS = 2;
 
+  function getCoverSlots(container = activeContainer) {
+    if (!container) return [];
+
+    const slots = [];
+    if (container.matches?.("[data-cover-slot][data-cover-id]")) {
+      slots.push(container);
+    }
+    slots.push(...container.querySelectorAll("[data-cover-slot][data-cover-id]"));
+    return slots;
+  }
+
   function update(book, coverUrl) {
-    if (!coverUrl) return;
+    if (!coverUrl || !activeContainer) return;
 
     let url;
     try {
@@ -24,8 +36,9 @@ export function createCoverManager({
       return;
     }
 
-    const slots = [...document.querySelectorAll(".book-cover-slot")]
-      .filter(element => element.dataset.coverId === String(book.id));
+    const slots = getCoverSlots().filter(
+      element => element.dataset.coverId === String(book.id)
+    );
 
     slots.forEach(slot => {
       const image = document.createElement("img");
@@ -93,13 +106,16 @@ export function createCoverManager({
     }
   }
 
-  function observe(container = document) {
+  function observe(container) {
+    if (!container) return;
+
     if (coverObserver) {
       coverObserver.disconnect();
       coverObserver = null;
     }
 
-    const slots = container.querySelectorAll(".book-cover-slot");
+    activeContainer = container;
+    const slots = getCoverSlots(container);
 
     if (!("IntersectionObserver" in window)) {
       slots.forEach(queueLookup);
@@ -135,6 +151,7 @@ export function createCoverManager({
       coverObserver.disconnect();
       coverObserver = null;
     }
+    activeContainer = null;
   }
 
   return { observe, update, disconnect };
