@@ -58,6 +58,12 @@ For an existing live library, run `supabase/add_catalogue_publication.sql` in th
 Fresh installations get this column automatically from the updated `supabase/schema.sql`.
 
 
+## Dashboard and reading history
+
+The Dashboard presents current library totals, active reading progress, recent reading sessions and completed reads for the current year. Session-based figures use the recorded outcome and timestamps in reading_sessions.
+
+Older closed sessions are marked unknown where their original outcome was not recorded. The app does not infer completion dates, reading streaks or historical page totals from incomplete records. Those metrics will only be introduced if the database can support them accurately.
+
 ## Reading-state integrity
 
 For an existing live library, run `supabase/reading_state_integrity.sql` in the Supabase SQL Editor before deploying the matching application changes. It adds explicit reading-session outcomes, installs a transactional save function for the Add/Edit dialog, and validates edition page-count changes in PostgreSQL.

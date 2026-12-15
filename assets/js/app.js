@@ -8,7 +8,8 @@ import {
   getEffectiveReadingStatus
 } from "./reading.js";
 import {
-  deleteBookRecord
+  deleteBookRecord,
+  fetchAllReadingSessions
 } from "./data.js";
 import { createCoverManager } from "./covers.js";
 import { createBookDetailsRenderer } from "./details.js";
@@ -19,6 +20,7 @@ import { createBookDetailsController } from "./bookDetailsController.js";
 import { createLibraryView } from "./libraryView.js";
 import { createBookshelfView } from "./bookshelfView.js";
 import { createAppController } from "./appController.js";
+import { createDashboardRenderer } from "./dashboard.js";
 
 
 let supabaseClient;
@@ -26,6 +28,9 @@ let books = [];
 let settings = {};
 let visibleBooks = [];
 let activeDetailBookId = null;
+let readingSessions = [];
+let activeUserId = null;
+let dashboardRequestId = 0;
 const $ = id => document.getElementById(id);
 
 const statusHues = {
@@ -65,6 +70,14 @@ const libraryView = createLibraryView({
   filters,
   coverManager,
   statusHues
+});
+
+const dashboard = createDashboardRenderer({
+  $,
+  getBooks: () => books,
+  getSessions: () => readingSessions,
+  getQuickFilter: () => libraryView.getState().quickFilter,
+  onOpenBook: openBookDetails
 });
 
 const readingController = createReadingController({
@@ -169,12 +182,81 @@ const appController = createAppController({
   setBooks: value => { books = value; },
   setSettings: value => { settings = value; },
   populateFormOptions,
-  restoreViewState: userId => libraryView.restoreState(userId),
+  restoreViewState: userId => {
+    activeUserId = userId;
+    libraryView.restoreState(userId);
+    restoreActivePage(userId);
+  },
   render,
   toast
 });
 
-function render() { libraryView.render(); }
+function render() {
+  libraryView.render();
+  if (!$("dashboardPage").hidden) dashboard.render();
+}
+
+const APP_PAGE_STORAGE_PREFIX = "grandLibrary:activePage:v1:";
+
+function setActivePage(page, persist = true) {
+  if (!["dashboard", "library"].includes(page)) return;
+  document.querySelectorAll("[data-app-page]").forEach(section => {
+    section.hidden = section.dataset.appPage !== page;
+  });
+  document.querySelectorAll("[data-app-page-link]").forEach(button => {
+    const active = button.dataset.appPageLink === page;
+    button.classList.toggle("is-active", active);
+    if (active) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+
+  if (persist && activeUserId) {
+    try {
+      localStorage.setItem(APP_PAGE_STORAGE_PREFIX + activeUserId, page);
+    } catch (error) {
+      console.warn("[Grand Library] Could not persist active page.", error);
+    }
+  }
+
+  if (page === "dashboard") loadDashboard();
+  if (page === "library") render();
+}
+
+function restoreActivePage(userId) {
+  let page = "dashboard";
+  try {
+    const saved = localStorage.getItem(APP_PAGE_STORAGE_PREFIX + userId);
+    if (["dashboard", "library"].includes(saved)) page = saved;
+  } catch (error) {
+    console.warn("[Grand Library] Could not restore active page.", error);
+  }
+  setActivePage(page, false);
+}
+
+async function loadDashboard() {
+  const requestId = ++dashboardRequestId;
+
+  try {
+    const { data, error } = await fetchAllReadingSessions(supabaseClient);
+    if (requestId !== dashboardRequestId) return;
+
+    if (error) {
+      console.error("[DASHBOARD HISTORY ERROR]", error);
+      readingSessions = [];
+      toast("Reading history could not be loaded. Other dashboard information is still available.");
+    } else {
+      readingSessions = data || [];
+    }
+
+    dashboard.render();
+  } catch (error) {
+    if (requestId !== dashboardRequestId) return;
+    console.error("[DASHBOARD HISTORY ERROR]", error);
+    readingSessions = [];
+    dashboard.render();
+    toast("Reading history could not be loaded. Other dashboard information is still available.");
+  }
+}
 async function deleteBook(id) { const b=books.find(x=>x.id===id);if(!b||!confirm(`Remove “${b.title}” from the library?`))return;const {error}=await deleteBookRecord(supabaseClient, id);if(error){toast(error.message);return;}books=books.filter(x=>x.id!==id);render();toast("Book removed."); }
 function exportJson(){const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),books,settings},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="grand-library-backup.json";a.click();URL.revokeObjectURL(url);toast("Library backup exported.");}
 
@@ -185,8 +267,22 @@ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!supaba
 $("signOutBtn").addEventListener("click",async()=>{const {error}=await supabaseClient.auth.signOut();if(error)toast(error.message);else appController.showAuth("You have signed out.");});
 $("addBookBtn").addEventListener("click",()=>openBookForm());$("emptyAddBtn").addEventListener("click",()=>openBookForm());$("closeDialog").addEventListener("click",()=>bookForm.closeDialog());$("cancelDialog").addEventListener("click",()=>bookForm.closeDialog());
 $("bookForm").addEventListener("submit",event=>bookForm.saveBook(event));$("statusFilter").addEventListener("change",render);$("genreFilter").addEventListener("change",render);$("exportBtn").addEventListener("click",exportJson);
-document.querySelectorAll("[data-quick-filter]").forEach(trigger => {
-  trigger.addEventListener("click", () => libraryView.toggleQuickFilter(trigger.dataset.quickFilter));
+$("dashboardContent").addEventListener("click", event => {
+  const clear = event.target.closest("[data-clear-quick-filter]");
+  if (clear) {
+    libraryView.clearQuickFilter();
+    return;
+  }
+
+  const trigger = event.target.closest("[data-quick-filter]");
+  if (trigger) {
+    libraryView.toggleQuickFilter(trigger.dataset.quickFilter);
+    setActivePage("library");
+  }
+});
+
+document.querySelectorAll("[data-app-page-link]").forEach(button => {
+  button.addEventListener("click", () => setActivePage(button.dataset.appPageLink));
 });
 document.querySelectorAll("[data-library-view]").forEach(trigger => {
   trigger.addEventListener("click", () => {

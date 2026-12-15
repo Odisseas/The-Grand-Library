@@ -11,6 +11,10 @@
 <body>
   <header class="topbar">
     <a class="brand" href="#"><img class="brand-crest" src="assets/images/grand-library-crest.png" alt=""><span><strong>The Grand Library</strong><small>THE ROYAL ARCHIVE</small></span></a>
+    <nav class="primary-nav" id="primaryNav" aria-label="Main navigation" hidden>
+      <button class="primary-nav__link is-active" type="button" data-app-page-link="dashboard" aria-current="page">Dashboard</button>
+      <button class="primary-nav__link" type="button" data-app-page-link="library">Library</button>
+    </nav>
     <div class="top-actions" id="topActions" hidden>
       <span id="signedInAs" class="signed-in-as"></span>
       <button class="button button-quiet" id="exportBtn" type="button">Export JSON</button>
@@ -32,6 +36,8 @@
     </section>
 
     <div id="libraryApp" hidden>
+      <section class="app-page dashboard-page" id="dashboardPage" data-app-page="dashboard">
+        <div class="dashboard-content" id="dashboardContent">
       <section class="welcome"><div><p class="eyebrow">A PRIVATE COLLECTION</p><h1><b>Valia's</b> library, <em>beautifully</em> catalogued.</h1><p class="intro">A home for stories, worlds and the books still waiting to be discovered.</p></div><div class="welcome-emblem" aria-hidden="true">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="#D69A83" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <circle class="seal-orbit" cx="50" cy="50" r="46" fill="none" stroke="#D69A83" stroke-width="2" stroke-dasharray="2 12" opacity=".6"></circle>
@@ -63,8 +69,11 @@
           <button class="stat-card__clear" type="button" data-clear-quick-filter="wishlist" aria-label="Clear Wishlist filter" hidden>× Clear</button>
         </article>
       </section>
+        </div>
+      </section>
+      <section class="app-page library-page" id="libraryPage" data-app-page="library" hidden>
       <section class="library-panel">
-        <div class="panel-heading"><div><p class="eyebrow">THE COLLECTION</p><h2>Library catalogue</h2></div><span class="book-count" id="resultCount">0 books</span></div>
+        <div class="panel-heading"><div><p class="eyebrow">THE COLLECTION</p><h2>Your Library</h2></div><span class="book-count" id="resultCount">0 books</span></div>
         <div class="library-view-bar">
           <div class="library-view-switch" role="group" aria-label="Choose library view">
             <button class="library-view-option is-active" type="button" data-library-view="catalogue" aria-pressed="true">
@@ -125,6 +134,7 @@
           <section class="library-view-panel bookshelf-view" id="bookshelfView" data-library-view-panel="bookshelf" hidden aria-label="Bookshelf view"></section>
           <div class="empty-state" id="emptyState" hidden><div class="empty-icon">✧</div><h3>Your shelves are waiting</h3><p>Add the first book to begin building the collection.</p><button class="button button-primary" id="emptyAddBtn" type="button">Add your first book</button></div>
         </div>
+      </section>
       </section>
       <footer><span>✦ THE GRAND LIBRARY</span><span>Every story has a place.</span></footer>
     </div>

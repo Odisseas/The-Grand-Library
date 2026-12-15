@@ -17,6 +17,7 @@ export function createAppController({
     $("authPanel").hidden = false;
     $("libraryApp").hidden = true;
     $("topActions").hidden = true;
+    $("primaryNav").hidden = true;
     $("authMessage").textContent = message;
   }
 
@@ -24,6 +25,7 @@ export function createAppController({
     $("authPanel").hidden = true;
     $("libraryApp").hidden = false;
     $("topActions").hidden = false;
+    $("primaryNav").hidden = false;
     $("signedInAs").textContent = email || "Signed in";
   }
 
