@@ -36,7 +36,11 @@ export function createLibraryView({
 
   function updateClearFiltersVisibility() {
     const button = $("clearAllFilters");
-    if (button) button.hidden = !hasActiveFilters();
+    if (!button) return;
+    const active = hasActiveFilters();
+    button.classList.toggle("is-visible", active);
+    button.setAttribute("aria-hidden", String(!active));
+    button.tabIndex = active ? 0 : -1;
   }
 
   const catalogueView = createCatalogueView({
@@ -103,9 +107,7 @@ export function createLibraryView({
     $("librarySearch").value = "";
     $("statusFilter").value = "";
     $("genreFilter").value = "";
-    ["subgenreFilterOptions", "themeFilterOptions"].forEach(id => {
-      $(id).querySelectorAll("input").forEach(input => { input.checked = false; });
-    });
+    filters.clearAll();
 
     const saved = loadLibraryViewState(stateUserId);
 
@@ -139,20 +141,11 @@ export function createLibraryView({
         quickFilter = saved.quickFilter;
       }
 
-      const restoreChecks = (id, values) => {
-        if (!Array.isArray(values)) return;
-        const selected = new Set(values.filter(value => typeof value === "string"));
-        $(id).querySelectorAll("input").forEach(input => {
-          input.checked = selected.has(input.value);
-        });
-      };
-
-      restoreChecks("subgenreFilterOptions", saved.subgenres);
-      restoreChecks("themeFilterOptions", saved.themes);
+      filters.setSelectedValues("subgenreFilterOptions", saved.subgenres);
+      filters.setSelectedValues("themeFilterOptions", saved.themes);
     }
 
-    $("subgenreFilter").open = false;
-    $("themeFilter").open = false;
+    filters.closeAll();
     $("sortBy").value = sortBy;
     syncSortControls();
     syncViewControls();
@@ -221,8 +214,6 @@ export function createLibraryView({
     const selectedSubgenres = filters.selectedValues("subgenreFilterOptions");
     const selectedThemes = filters.selectedValues("themeFilterOptions");
 
-    filters.updateSummary("subgenreFilter", "Subgenres", selectedSubgenres.length);
-    filters.updateSummary("themeFilter", "Themes", selectedThemes.length);
 
     const filtered = sortBooks(filterBooks(books, {
       status,
@@ -273,11 +264,8 @@ export function createLibraryView({
   function clearAllFilters() {
     $("statusFilter").value = "";
     $("genreFilter").value = "";
-    ["subgenreFilterOptions", "themeFilterOptions"].forEach(id => {
-      $(id).querySelectorAll("input").forEach(input => { input.checked = false; });
-    });
-    $("subgenreFilter").open = false;
-    $("themeFilter").open = false;
+    filters.clearAll();
+    filters.closeAll();
     quickFilter = "";
     searchQuery = "";
     $("librarySearch").value = "";
