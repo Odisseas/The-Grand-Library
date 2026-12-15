@@ -2,9 +2,11 @@ console.info("[Grand Library] dashboard.js loaded");
 
 import { escapeHtml } from "./utils.js";
 import { getEffectiveReadingStatus, formatReadingDate } from "./reading.js";
+import { renderDashboardInsights } from "./dashboardInsights.js";
 
 export function createDashboardRenderer({ $, getBooks, getSessions, onOpenBook }) {
   const currentYear = new Date().getFullYear();
+  let selectedInsightYear = String(currentYear);
 
   function render() {
     const books = getBooks();
@@ -24,6 +26,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, onOpenBook }
       session.completed_at && new Date(session.completed_at).getFullYear() === currentYear
     );
     const abandonedSessions = sessions.filter(session => session.outcome === "abandoned");
+    const insightsMarkup = renderDashboardInsights(books, sessions, selectedInsightYear);
 
     const readingMarkup = currentlyReading.length
       ? currentlyReading.map(book => {
@@ -197,6 +200,8 @@ export function createDashboardRenderer({ $, getBooks, getSessions, onOpenBook }
         </div>
       </section>
 
+      ${insightsMarkup}
+
       <dialog class="dashboard-dialog" id="dashboardMetricDialog" aria-labelledby="dashboardDialogTitle">
         <div class="dashboard-dialog__shell">
           <header class="dashboard-dialog__header">
@@ -234,6 +239,13 @@ export function createDashboardRenderer({ $, getBooks, getSessions, onOpenBook }
         }
       });
     });
+
+    content.onchange = event => {
+      const yearFilter = event.target.closest("#dashboardYearFilter");
+      if (!yearFilter) return;
+      selectedInsightYear = yearFilter.value;
+      render();
+    };
 
     content.onclick = event => {
       const metricTrigger = event.target.closest("[data-dashboard-metric]");
