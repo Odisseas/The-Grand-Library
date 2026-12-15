@@ -618,17 +618,7 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
 }
 
 .search-multi-select__chips {
-  display: flex;
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  gap: 4px;
-  min-width: 0;
-  max-height: 54px;
-  overflow: hidden;
-}
-
-.search-multi-select__control.has-selection .search-multi-select__placeholder {
-  flex: 0 0 0;
+  display: none;
 }
 
 .search-multi-select__placeholder {

@@ -52,29 +52,9 @@ export function createSearchableMultiSelect({
 
   function renderSelected() {
     chips.replaceChildren();
-    placeholderEl.textContent = selected.length ? "" : placeholder;
-
-    selected.forEach(value => {
-      const chip = document.createElement("span");
-      chip.className = "search-multi-select__chip";
-      chip.append(document.createTextNode(value));
-
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.className = "search-multi-select__remove";
-      remove.textContent = "×";
-      remove.setAttribute("aria-label", `Remove ${value}`);
-      remove.addEventListener("click", event => {
-        event.stopPropagation();
-        selected = selected.filter(item => item !== value);
-        render();
-        (isOpen ? search : toggle).focus();
-        onChange([...selected]);
-      });
-
-      chip.append(remove);
-      chips.append(chip);
-    });
+    placeholderEl.textContent = selected.length
+      ? `${selected.length} selected`
+      : placeholder;
 
     count.textContent = selected.length
       ? `${selected.length} selected`
@@ -88,6 +68,9 @@ export function createSearchableMultiSelect({
     const matches = options.filter(value =>
       value.toLocaleLowerCase().includes(query)
     );
+    // Keep selected values at the top so they can be reviewed and removed
+    // without hunting through the full taxonomy list.
+    matches.sort((a, b) => Number(selected.includes(b)) - Number(selected.includes(a)));
 
     optionsEl.replaceChildren();
     matches.forEach(value => {
