@@ -3,6 +3,7 @@ console.info("[Grand Library] bookDetailsController.js loaded");
 import {
   updateBookIdentity,
   updateBookCatalogueCategories,
+  updateBookCataloguePublication,
   updateBookClassification
 } from "./data.js";
 import { getMetadataIdentitySuggestions, writeMetadataCache } from "./metadata.js";
@@ -54,6 +55,30 @@ export function createBookDetailsController({
       updateBook(data);
     } catch (error) {
       console.warn("Could not save catalogue categories:", error);
+    }
+  }
+
+
+  async function persistCataloguePublication(book, metadata) {
+    const publishedDate = String(metadata?.publishedDate || "").trim();
+    if (!publishedDate) return;
+
+    const latestBook = getBooks().find(item => item.id === book.id) || book;
+    if (latestBook.catalogue_published_date === publishedDate) return;
+
+    try {
+      const { data, error } = await updateBookCataloguePublication(
+        getSupabaseClient(),
+        book.id,
+        publishedDate
+      );
+      if (error) throw error;
+      if (!data) throw new Error("Catalogue publication date was not saved.");
+
+      updateBook(data);
+      renderLibrary();
+    } catch (error) {
+      console.warn("Could not save catalogue publication date:", error);
     }
   }
 
@@ -149,6 +174,7 @@ export function createBookDetailsController({
 
       if (metadata) {
         await persistCatalogueCategories(book, metadata);
+        await persistCataloguePublication(book, metadata);
       }
 
       if (isCurrent()) {
@@ -196,6 +222,7 @@ export function createBookDetailsController({
 
       if (metadata) {
         await persistCatalogueCategories(book, metadata);
+        await persistCataloguePublication(book, metadata);
       }
 
       if (isCurrent()) {
