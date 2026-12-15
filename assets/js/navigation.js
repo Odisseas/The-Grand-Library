@@ -3,7 +3,6 @@ console.info("[Grand Library] navigation.js loaded");
 import { fetchAllReadingSessions } from "./data.js";
 
 export function createNavigationController({
-  $,
   getSupabaseClient,
   getActiveUserId,
   setReadingSessions,
