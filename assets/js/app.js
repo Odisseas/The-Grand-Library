@@ -18,6 +18,7 @@ import { createLibraryView } from "./libraryView.js";
 import { createBookshelfView } from "./bookshelfView.js";
 import { createAppController } from "./appController.js";
 import { createDashboardRenderer } from "./dashboard.js";
+import { createAccountController } from "./accountController.js";
 import { createInteractionManager } from "./interaction.js";
 import { createNavigationController } from "./navigation.js";
 import { wireAppEventHandlers } from "./eventHandlers.js";
@@ -43,6 +44,13 @@ const statusHues = {
   "Unknown / Verify": 285
 };
 
+
+const account = createAccountController({
+  $,
+  getSupabaseClient: () => supabaseClient,
+  getInteraction: () => interaction,
+  toast
+});
 
 const coverManager = createCoverManager({
   getBooks: () => books,
@@ -197,9 +205,10 @@ const appController = createAppController({
   },
   render,
   toast,
-  onAuthenticated: () => {
+  onAuthenticated: async user => {
     interaction.setEnabled(true);
     void interaction.prepareSounds();
+    await account.load(user);
   },
   onUnauthenticated: () => interaction.setEnabled(false)
 });
@@ -224,6 +233,7 @@ wireAppEventHandlers({
   bookDetails,
   readingController,
   interaction,
+  account,
   render,
   openBookForm,
   openBookDetails,
