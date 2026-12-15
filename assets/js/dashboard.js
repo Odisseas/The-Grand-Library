@@ -63,7 +63,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, onOpenBook }
           const book = booksById.get(session.book_id);
           if (!book) return "";
           const active = !session.completed_at;
-          const outcome = active ? (book.readingStatus === "On Hold" ? "On hold" : "In progress")
+          const outcome = active ? (book.readingStatus === "On Hold" ? "On hold" : getEffectiveReadingStatus(book) === "Dormant" ? "Dormant" : "In progress")
             : session.outcome === "completed" ? "Completed"
             : session.outcome === "abandoned" ? "Abandoned"
             : "Outcome unknown";
