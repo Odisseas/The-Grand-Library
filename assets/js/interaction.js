@@ -180,7 +180,7 @@ export function createInteractionManager({ getSupabaseClient }) {
 
     document.body.classList.toggle(
       "cursor-hover",
-      Boolean(target.closest("button, a, [role='button'], [data-row-id], .dashboard-book"))
+      Boolean(target.closest("button, a, select, [role='button'], [role='combobox'], [data-row-id], .dashboard-book, .search-multi-select__control, .search-multi-select__toggle, .search-multi-select__option, .search-multi-select__remove, .search-multi-select__clear"))
     );
 
     document.body.classList.toggle(
