@@ -15,7 +15,7 @@ button,input,select,textarea{font:inherit}
 .button-primary:hover{background:#c5a45e}
 .button-quiet{background:transparent;border-color:#77716a;color:inherit}
 .button-quiet:hover{border-color:var(--gold-light);color:var(--gold-light)}
-.shell{max-width:1280px;margin:0 auto;padding:42px 32px 28px}
+.shell{max-width:1500px;margin:0 auto;padding:42px 32px 28px}
 .welcome{display:flex;justify-content:space-between;align-items:center;padding:8px 0 34px}
 .eyebrow{margin:0 0 9px;color:var(--gold);font-size:10px;font-weight:700;letter-spacing:2.2px}
 h1,h2,h3,p{margin-top:0}
