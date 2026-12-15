@@ -1242,13 +1242,20 @@ details[open] > summary .collapse-toggle-icon__vertical {
   outline-offset: 2px;
 }
 
-.bookshelf-card__cover {
+.bookshelf-card__cover-frame {
   position: relative;
   width: min(100%, 142px);
-  height: auto;
   aspect-ratio: 2 / 3;
   flex: 0 0 auto;
   margin-bottom: 14px;
+}
+
+.bookshelf-card__cover {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  margin-bottom: 0;
   border: 1px solid color-mix(in oklch, var(--gold) 42%, var(--line));
   border-radius: 4px 7px 7px 4px;
   background: linear-gradient(145deg, #292b35, #4b303c 58%, #783b50);
@@ -1364,9 +1371,14 @@ details[open] > summary .collapse-toggle-icon__vertical {
     padding: 10px 7px;
   }
 
-  .bookshelf-card__cover {
+  .bookshelf-card__cover-frame {
     width: min(100%, 122px);
     margin-bottom: 10px;
+  }
+
+  .bookshelf-card__cover {
+    width: 100%;
+    margin-bottom: 0;
   }
 
   .bookshelf-card__title {
