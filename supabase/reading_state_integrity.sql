@@ -209,13 +209,29 @@ begin
     returning * into v_book;
 
   elsif v_status = 'On Hold' then
+    if not v_has_open_session then
+      insert into public.reading_sessions (book_id, started_by)
+      values (v_book.id, auth.uid())
+      returning started_at into v_session_started_at;
+    else
+      select started_at into v_session_started_at
+      from public.reading_sessions
+      where book_id = v_book.id and completed_at is null
+      order by started_at desc limit 1;
+    end if;
+
     update public.books
-    set progress_updated_at = now()
+    set reading_started_at = v_session_started_at,
+        progress_updated_at = now(), completed_at = null
     where id = v_book.id
     returning * into v_book;
   else
+    update public.reading_sessions
+    set completed_at = now(), outcome = 'unknown'
+    where book_id = v_book.id and completed_at is null;
+
     update public.books
-    set progress_updated_at = now()
+    set reading_started_at = null, progress_updated_at = now(), completed_at = null
     where id = v_book.id
     returning * into v_book;
   end if;
