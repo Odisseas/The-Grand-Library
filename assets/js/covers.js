@@ -106,13 +106,15 @@ export function createCoverManager({
       return;
     }
 
-    coverObserver = new IntersectionObserver(entries => {
+    const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
-        coverObserver.unobserve(entry.target);
+        observer.unobserve(entry.target);
         queueLookup(entry.target);
       });
     }, { root: null, rootMargin: "120px 0px", threshold: 0 });
+
+    coverObserver = observer;
 
     slots.forEach(slot => {
       const book = getBooks().find(item => String(item.id) === slot.dataset.coverId);
