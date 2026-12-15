@@ -33,6 +33,11 @@
   --button-text: #211f1c;
   --focus-ring: rgba(177,138,67,.12);
   --shadow: 0 18px 50px rgba(41,43,53,.09);
+  --cursor-ink: #526c70;
+  --cursor-outline: rgba(82,108,112,.68);
+  --cursor-wash: rgba(82,108,112,.035);
+  --cursor-halo: rgba(245,240,231,.62);
+  --cursor-shadow: rgba(48,66,68,.10);
 
   /* Shared palette vocabulary inspired by the uploaded theme system. */
   --main-1: var(--page-bg);
@@ -65,6 +70,9 @@
   --chrome: #11141c; --chrome-text: #eee7d9; --chrome-muted: #aaa292;
   --button-text: #211f1c; --focus-ring: rgba(200,168,109,.2);
   --shadow: 0 18px 50px rgba(0,0,0,.32);
+  --cursor-ink: #e1c98d; --cursor-outline: rgba(225,201,141,.75);
+  --cursor-wash: rgba(225,201,141,.07); --cursor-halo: rgba(238,231,217,.7);
+  --cursor-shadow: rgba(0,0,0,.28);
 }
 
 /* Sage, moss and warm stone. */
@@ -81,6 +89,9 @@
   --chrome: #263a31; --chrome-text: #f0f3eb; --chrome-muted: #c5d0c3;
   --button-text: #20271f; --focus-ring: rgba(71,118,90,.15);
   --shadow: 0 18px 50px rgba(35,59,45,.1);
+  --cursor-ink: #47765a; --cursor-outline: rgba(71,118,90,.72);
+  --cursor-wash: rgba(71,118,90,.06); --cursor-halo: rgba(248,250,245,.75);
+  --cursor-shadow: rgba(35,59,45,.14);
 }
 
 /* A softer, romantic library: dusty rose and antique gold. */
@@ -97,6 +108,9 @@
   --chrome: #382b34; --chrome-text: #f7eeee; --chrome-muted: #d7c3c6;
   --button-text: #261e1d; --focus-ring: rgba(146,91,112,.14);
   --shadow: 0 18px 50px rgba(65,42,52,.1);
+  --cursor-ink: #925b70; --cursor-outline: rgba(146,91,112,.72);
+  --cursor-wash: rgba(146,91,112,.06); --cursor-halo: rgba(252,248,247,.75);
+  --cursor-shadow: rgba(65,42,52,.14);
 }
 
 /* Sea-glass, blue-grey and pale coastal stone. */
@@ -113,6 +127,9 @@
   --chrome: #263b43; --chrome-text: #edf4f2; --chrome-muted: #bfd0d0;
   --button-text: #202729; --focus-ring: rgba(82,125,131,.15);
   --shadow: 0 18px 50px rgba(38,59,67,.1);
+  --cursor-ink: #527d83; --cursor-outline: rgba(82,125,131,.72);
+  --cursor-wash: rgba(82,125,131,.06); --cursor-halo: rgba(249,251,250,.75);
+  --cursor-shadow: rgba(38,59,67,.14);
 }
 *{box-sizing:border-box}
 html{overflow-y:scroll}
@@ -3139,28 +3156,28 @@ body.has-custom-cursor.cursor-pressed .grand-cursor--ring {
 .grand-cursor--dot {
   width: 6px;
   height: 6px;
-  border: 1.5px solid #526c70;
+  border: 1.5px solid var(--cursor-ink);
   background: var(--surface-current);
-  box-shadow: 0 0 0 1px rgba(245,240,231,.72);
+  box-shadow: 0 0 0 1px var(--cursor-halo);
 }
 .grand-cursor--ring {
   width: 32px;
   height: 32px;
-  border: 1.5px solid rgba(82,108,112,.68);
-  background: rgba(82,108,112,.035);
-  box-shadow: 0 0 0 1px rgba(245,240,231,.62);
+  border: 1.5px solid var(--cursor-outline);
+  background: var(--cursor-wash);
+  box-shadow: 0 0 0 1px var(--cursor-halo);
 }
 body.has-custom-cursor.cursor-hover .grand-cursor--ring {
   width: 39px;
   height: 39px;
-  border-color: #526c70;
-  background: rgba(82,108,112,.075);
-  box-shadow: 0 0 0 1px rgba(245,240,231,.75), 0 2px 9px rgba(48,66,68,.10);
+  border-color: var(--cursor-ink);
+  background: color-mix(in srgb, var(--cursor-wash) 220%, transparent);
+  box-shadow: 0 0 0 1px var(--cursor-halo), 0 2px 9px var(--cursor-shadow);
 }
 body.has-custom-cursor.cursor-pressed .grand-cursor--ring {
   width: 27px;
   height: 27px;
-  background: rgba(82,108,112,.12);
+  background: color-mix(in srgb, var(--cursor-wash) 340%, transparent);
   box-shadow: 0 0 0 1px rgba(245,240,231,.72);
 }
 
@@ -3219,3 +3236,7 @@ body.has-custom-cursor .search-multi-select__clear {
 }
 
 .visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+/* Preserve legible category identities on dark surfaces. */
+[data-theme="midnight"] .chip { --chip-text-lightness: 78%; --chip-bg-mix: 18%; }
+[data-theme="midnight"] .chip--strong { --chip-text-lightness: 82%; --chip-bg-mix: 25%; }
