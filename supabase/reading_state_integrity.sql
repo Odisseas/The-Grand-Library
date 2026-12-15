@@ -262,7 +262,7 @@ create or replace function public.validate_book_page_progress()
 returns trigger
 language plpgsql
 set search_path = public, pg_temp
-as $
+as $$
 declare
   v_total numeric;
 begin
@@ -271,48 +271,7 @@ begin
   end if;
 
   if coalesce(trim(new.pages), '') <> '' then
-    if trim(new.pages) !~ '^[0-9]+
-  p_book_id text,
-  p_page_count integer
-)
-returns public.books
-language plpgsql
-security invoker
-set search_path = public, pg_temp
-as $$
-declare
-  v_book public.books;
-begin
-  if p_page_count is null or p_page_count < 1 then
-    raise exception 'Total pages must be a positive whole number.';
-  end if;
-
-  select * into v_book
-  from public.books
-  where id = p_book_id
-  for update;
-
-  if not found then
-    raise exception 'Book not found.';
-  end if;
-
-  if coalesce(v_book.pages_read, 0) > p_page_count then
-    raise exception 'The new edition page count (%) is lower than the current reading progress (%). Review the edition or reading progress before saving.',
-      p_page_count, v_book.pages_read;
-  end if;
-
-  update public.books
-  set pages = p_page_count::text
-  where id = p_book_id
-  returning * into v_book;
-
-  return v_book;
-end;
-$$;
-
-revoke all on function public.update_book_page_count(text, integer) from public;
-grant execute on function public.update_book_page_count(text, integer) to authenticated;
- or trim(new.pages)::numeric < 1 then
+    if trim(new.pages) !~ '^[0-9]+$' or trim(new.pages)::numeric < 1 then
       raise exception 'Total pages must be a positive whole number.';
     end if;
 
@@ -325,7 +284,7 @@ grant execute on function public.update_book_page_count(text, integer) to authen
 
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists books_validate_page_progress on public.books;
 create trigger books_validate_page_progress
