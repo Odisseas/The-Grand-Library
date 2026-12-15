@@ -23,10 +23,11 @@ The website URL is public, but the library is not. The browser only contains the
      ('SECOND-USER-UUID', 'Her');
    ```
 
-5. Run `supabase/seed_initial_data.sql` once to import the current 31-book catalogue and settings.
-6. Copy `assets/js/config.example.js` to `assets/js/config.js`. Add the Supabase Project URL and the **publishable** key (or legacy anon key) from Project Settings > API.
-7. Push the contents of this folder to a GitHub repository. Enable GitHub Pages for the `main` branch / root folder.
-8. Open the published URL and sign in from both devices.
+5. Run `supabase/account_profiles.sql` to create the individual profile records and private avatar bucket. This backfills a profile for each authorised member.
+6. Run `supabase/seed_initial_data.sql` once to import the current 31-book catalogue and settings.
+7. Copy `assets/js/config.example.js` to `assets/js/config.js`. Add the Supabase Project URL and the **publishable** key (or legacy anon key) from Project Settings > API.
+8. Push the contents of this folder to a GitHub repository. Enable GitHub Pages for the `main` branch / root folder.
+9. Open the published URL and sign in from both devices.
 
 ## Current status
 This is a preparation build, not yet deployed or connected to a live Supabase project. It cannot sign in until `config.js` is filled in and the Supabase SQL setup is completed. No account credentials or keys are included.
@@ -89,3 +90,12 @@ The app creates short-lived signed URLs for authenticated users. If the files ar
 
 Mixkit source: https://mixkit.co/free-sound-effects/interface/
 Mixkit Sound Effects Free License: https://mixkit.co/license/#sfxFree
+
+
+## Individual account profiles
+
+For an existing live library, run `supabase/account_profiles.sql` in the Supabase SQL Editor after the two authorised users have been added to `library_members`. The migration creates a separate `profiles` table, backfills one profile per authorised member, and automatically creates profiles for members added later.
+
+Profile rows are private to their owner. The browser may read its own profile and update only the display name, avatar path and preferences; it cannot create profiles, change ownership, or modify membership access. Email addresses and passwords remain managed by Supabase Auth.
+
+The migration also creates a private `grand-library-avatars` Storage bucket. Avatar objects are restricted to the signed-in user's own UUID folder. It accepts JPEG, PNG and WebP files up to 3 MB; SVG and public avatar URLs are not used. The migration does not alter books, reading sessions, shared settings or existing audio storage.
