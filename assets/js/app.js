@@ -76,7 +76,6 @@ const dashboard = createDashboardRenderer({
   $,
   getBooks: () => books,
   getSessions: () => readingSessions,
-  getQuickFilter: () => libraryView.getState().quickFilter,
   onOpenBook: openBookDetails
 });
 
@@ -223,7 +222,7 @@ function setActivePage(page, persist = true) {
 }
 
 function restoreActivePage(userId) {
-  let page = "dashboard";
+  let page = "library";
   try {
     const saved = localStorage.getItem(APP_PAGE_STORAGE_PREFIX + userId);
     if (["dashboard", "library"].includes(saved)) page = saved;
@@ -267,7 +266,7 @@ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!supaba
 $("signOutBtn").addEventListener("click",async()=>{const {error}=await supabaseClient.auth.signOut();if(error)toast(error.message);else appController.showAuth("You have signed out.");});
 $("addBookBtn").addEventListener("click",()=>openBookForm());$("emptyAddBtn").addEventListener("click",()=>openBookForm());$("closeDialog").addEventListener("click",()=>bookForm.closeDialog());$("cancelDialog").addEventListener("click",()=>bookForm.closeDialog());
 $("bookForm").addEventListener("submit",event=>bookForm.saveBook(event));$("statusFilter").addEventListener("change",render);$("genreFilter").addEventListener("change",render);$("exportBtn").addEventListener("click",exportJson);
-$("dashboardContent").addEventListener("click", event => {
+$("libraryPage").addEventListener("click", event => {
   const clear = event.target.closest("[data-clear-quick-filter]");
   if (clear) {
     libraryView.clearQuickFilter();
@@ -277,12 +276,14 @@ $("dashboardContent").addEventListener("click", event => {
   const trigger = event.target.closest("[data-quick-filter]");
   if (trigger) {
     libraryView.toggleQuickFilter(trigger.dataset.quickFilter);
-    setActivePage("library");
   }
 });
 
-document.querySelectorAll("[data-app-page-link]").forEach(button => {
-  button.addEventListener("click", () => setActivePage(button.dataset.appPageLink));
+document.querySelectorAll("[data-app-page-link]").forEach(link => {
+  link.addEventListener("click", event => {
+    event.preventDefault();
+    setActivePage(link.dataset.appPageLink);
+  });
 });
 document.querySelectorAll("[data-library-view]").forEach(trigger => {
   trigger.addEventListener("click", () => {
