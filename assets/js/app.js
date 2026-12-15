@@ -193,8 +193,6 @@ $("detailsDialog").addEventListener("click", e => {
 
   if (e.target === $("detailsDialog")) bookDetails.closeDetails();
 });
-$("subgenreFilter").addEventListener("change", render);
-$("themeFilter").addEventListener("change", render);
 $("detailPersonal").addEventListener("click", e => {
   if (e.target.closest("#saveProgressBtn")) {
     readingController.saveReadingProgress();
