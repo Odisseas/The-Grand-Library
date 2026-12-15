@@ -29,7 +29,7 @@ export function createAppController({
     $("libraryApp").hidden = false;
     $("topActions").hidden = false;
     $("primaryNav").hidden = false;
-    $("signedInAs").textContent = email || "Signed in";
+
   }
 
   async function initialise() {
