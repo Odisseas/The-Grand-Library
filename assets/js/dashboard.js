@@ -77,6 +77,69 @@ export function createDashboardRenderer({ $, getBooks, getSessions, onOpenBook }
         }).join("")
       : '<p class="dashboard-empty">Reading history will appear here as you start and finish books.</p>';
 
+    const metricRows = {
+      completedThisYear: {
+        title: "Completed this year",
+        description: `Reading sessions finished in ${currentYear}. Each reread is counted as its own session.`,
+        sessions: completedThisYear
+      },
+      completedOverall: {
+        title: "Completed overall",
+        description: "All recorded completed reading sessions, including rereads.",
+        sessions: completedSessions
+      },
+      inProgress: {
+        title: "In progress",
+        description: "Books currently marked as Currently Reading or On Hold.",
+        books: currentlyReading
+      },
+      abandoned: {
+        title: "Abandoned sessions",
+        description: "Reading sessions explicitly recorded as abandoned.",
+        sessions: abandonedSessions
+      }
+    };
+
+    function renderMetricEntries(metric) {
+      if (metric.books) {
+        if (!metric.books.length) return '<p class="dashboard-dialog__empty">No books are currently in progress.</p>';
+        return `<div class="dashboard-dialog__entries">${metric.books.map(book => {
+          const total = Number.parseInt(book.pages, 10);
+          const read = Number.parseInt(book.pages_read, 10) || 0;
+          const percent = total > 0 ? Math.min(100, Math.round(read / total * 100)) : null;
+          const status = book.readingStatus === "On Hold" ? "On hold" : getEffectiveReadingStatus(book);
+          const progress = percent === null ? "Page count not set" : `${read.toLocaleString()} of ${total.toLocaleString()} pages · ${percent}%`;
+          return `
+            <button class="dashboard-dialog__entry" type="button" data-metric-book="${escapeHtml(book.id)}">
+              <span class="dashboard-dialog__entry-main"><strong>${escapeHtml(book.title)}</strong><small>${escapeHtml(book.author || "Unknown author")}</small></span>
+              <span class="dashboard-dialog__entry-meta"><strong>${escapeHtml(status)}</strong><small>${escapeHtml(progress)}</small></span>
+            </button>
+          `;
+        }).join("")}</div>`;
+      }
+
+      const rows = [...(metric.sessions || [])].sort((a, b) =>
+        (Date.parse(b.completed_at || b.started_at || "") || 0) -
+        (Date.parse(a.completed_at || a.started_at || "") || 0)
+      );
+      if (!rows.length) return '<p class="dashboard-dialog__empty">No matching reading sessions have been recorded.</p>';
+
+      const availableRows = rows.filter(session => booksById.has(session.book_id));
+      const missingCount = rows.length - availableRows.length;
+      const entries = availableRows.map(session => {
+        const book = booksById.get(session.book_id);
+        const start = formatReadingDate(session.started_at);
+        const finish = session.completed_at ? formatReadingDate(session.completed_at) : "Not finished";
+        return `
+          <button class="dashboard-dialog__entry" type="button" data-metric-book="${escapeHtml(book.id)}">
+            <span class="dashboard-dialog__entry-main"><strong>${escapeHtml(book.title)}</strong><small>${escapeHtml(book.author || "Unknown author")}</small></span>
+            <span class="dashboard-dialog__entry-meta"><strong>${escapeHtml(finish)}</strong><small>Started ${escapeHtml(start)}</small></span>
+          </button>
+        `;
+      }).join("");
+      return `<div class="dashboard-dialog__entries">${entries}</div>${missingCount ? `<p class="dashboard-dialog__note">${missingCount} session ${missingCount === 1 ? "record refers" : "records refer"} to a book no longer in the Library.</p>` : ""}`;
+    }
+
     $("dashboardContent").innerHTML = `
       <section class="dashboard-intro">
         <div>
@@ -107,31 +170,58 @@ export function createDashboardRenderer({ $, getBooks, getSessions, onOpenBook }
           <span>Based on recorded reading sessions</span>
         </div>
         <div class="dashboard-insights__grid">
-          <article class="dashboard-metric">
+          <button class="dashboard-metric" type="button" data-dashboard-metric="completedThisYear" aria-label="View completed reading sessions this year">
             <span>Completed this year</span>
             <strong>${completedThisYear.length.toLocaleString()}</strong>
             <small>Finished reads in ${currentYear}</small>
-          </article>
-          <article class="dashboard-metric">
+            <span class="dashboard-metric__hint">Explore sessions <span aria-hidden="true">↗</span></span>
+          </button>
+          <button class="dashboard-metric" type="button" data-dashboard-metric="completedOverall" aria-label="View all completed reading sessions">
             <span>Completed overall</span>
             <strong>${completedSessions.length.toLocaleString()}</strong>
             <small>Completed reading sessions, including rereads</small>
-          </article>
-          <article class="dashboard-metric">
+            <span class="dashboard-metric__hint">Explore sessions <span aria-hidden="true">↗</span></span>
+          </button>
+          <button class="dashboard-metric" type="button" data-dashboard-metric="inProgress" aria-label="View books in progress">
             <span>In progress</span>
             <strong>${currentlyReading.length.toLocaleString()}</strong>
             <small>Currently reading or on hold</small>
-          </article>
-          <article class="dashboard-metric">
+            <span class="dashboard-metric__hint">Explore books <span aria-hidden="true">↗</span></span>
+          </button>
+          <button class="dashboard-metric" type="button" data-dashboard-metric="abandoned" aria-label="View abandoned reading sessions">
             <span>Abandoned sessions</span>
             <strong>${abandonedSessions.length.toLocaleString()}</strong>
             <small>Recorded as abandoned</small>
-          </article>
+            <span class="dashboard-metric__hint">Explore sessions <span aria-hidden="true">↗</span></span>
+          </button>
         </div>
       </section>
+
+      <dialog class="dashboard-dialog" id="dashboardMetricDialog" aria-labelledby="dashboardDialogTitle">
+        <div class="dashboard-dialog__shell">
+          <header class="dashboard-dialog__header">
+            <div><p class="eyebrow">THE READING ROOM · INSIGHT</p><h2 id="dashboardDialogTitle"></h2><p id="dashboardDialogDescription"></p></div>
+            <button class="icon-button" type="button" data-dashboard-dialog-close aria-label="Close">×</button>
+          </header>
+          <div class="dashboard-dialog__body" id="dashboardDialogBody"></div>
+          <footer class="dashboard-dialog__footer"><span>From the shared Library records</span><button class="button button-quiet" type="button" data-dashboard-dialog-close>Close</button></footer>
+        </div>
+      </dialog>
     `;
 
-    $("dashboardContent").querySelectorAll("[data-dashboard-book]").forEach(item => {
+    const content = $("dashboardContent");
+    const dialog = $("dashboardMetricDialog");
+
+    function openMetric(key) {
+      const metric = metricRows[key];
+      if (!metric) return;
+      $("dashboardDialogTitle").textContent = metric.title;
+      $("dashboardDialogDescription").textContent = metric.description;
+      $("dashboardDialogBody").innerHTML = renderMetricEntries(metric);
+      dialog.showModal();
+    }
+
+    content.querySelectorAll("[data-dashboard-book]").forEach(item => {
       const open = () => {
         const book = booksById.get(item.dataset.dashboardBook);
         if (book) onOpenBook(book);
@@ -143,6 +233,39 @@ export function createDashboardRenderer({ $, getBooks, getSessions, onOpenBook }
           open();
         }
       });
+    });
+
+    content.addEventListener("click", event => {
+      const metricTrigger = event.target.closest("[data-dashboard-metric]");
+      if (metricTrigger) {
+        openMetric(metricTrigger.dataset.dashboardMetric);
+        return;
+      }
+
+      if (event.target.closest("[data-dashboard-dialog-close]")) {
+        dialog.close();
+        return;
+      }
+
+      const bookTrigger = event.target.closest("[data-metric-book]");
+      if (bookTrigger) {
+        const book = booksById.get(bookTrigger.dataset.metricBook);
+        dialog.close();
+        if (book) onOpenBook(book);
+        return;
+      }
+
+      if (event.target === dialog) dialog.close();
+    });
+
+    content.addEventListener("keydown", event => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const bookTrigger = event.target.closest("[data-metric-book]");
+      if (!bookTrigger) return;
+      event.preventDefault();
+      const book = booksById.get(bookTrigger.dataset.metricBook);
+      dialog.close();
+      if (book) onOpenBook(book);
     });
   }
 
