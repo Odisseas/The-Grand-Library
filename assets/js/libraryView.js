@@ -15,6 +15,7 @@ export function createLibraryView({
   statusHues
 }) {
   let quickFilter = "";
+  let searchQuery = "";
 
   function hasActiveFilters() {
     return Boolean(
@@ -23,7 +24,7 @@ export function createLibraryView({
       $("genreFilter").value ||
       filters.selectedValues("subgenreFilterOptions").length ||
       filters.selectedValues("themeFilterOptions").length ||
-      catalogueView.getSearch()
+      searchQuery.trim()
     );
   }
 
@@ -61,7 +62,8 @@ export function createLibraryView({
       genre,
       selectedSubgenres,
       selectedThemes,
-      quickFilter
+      quickFilter,
+      query: searchQuery
     });
 
     $("statTotal").textContent = books.length;
@@ -109,7 +111,13 @@ export function createLibraryView({
     $("subgenreFilter").open = false;
     $("themeFilter").open = false;
     quickFilter = "";
-    catalogueView.setSearch("");
+    searchQuery = "";
+    $("librarySearch").value = "";
+    render();
+  }
+
+  function setSearch(value) {
+    searchQuery = value || "";
     render();
   }
 
@@ -124,6 +132,7 @@ export function createLibraryView({
     toggleQuickFilter,
     clearQuickFilter,
     clearAllFilters,
+    setSearch,
     setView,
     getActiveView: viewCoordinator.getActiveView
   };
