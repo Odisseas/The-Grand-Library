@@ -152,6 +152,18 @@ $("bookForm").addEventListener("submit",event=>bookForm.saveBook(event));$("stat
 document.querySelectorAll("[data-quick-filter]").forEach(trigger => {
   trigger.addEventListener("click", () => libraryView.toggleQuickFilter(trigger.dataset.quickFilter));
 });
+document.querySelectorAll("[data-library-view]").forEach(trigger => {
+  trigger.addEventListener("click", () => {
+    const changed = libraryView.setView(trigger.dataset.libraryView);
+    if (!changed) return;
+
+    document.querySelectorAll("[data-library-view]").forEach(option => {
+      const active = option.dataset.libraryView === libraryView.getActiveView();
+      option.classList.toggle("is-active", active);
+      option.setAttribute("aria-pressed", String(active));
+    });
+  });
+});
 document.querySelectorAll("[data-clear-quick-filter]").forEach(button => {
   button.addEventListener("click", () => libraryView.clearQuickFilter());
 });
