@@ -36,6 +36,7 @@
   --cursor-ink: #526c70;
   --cursor-outline: rgba(82,108,112,.68);
   --cursor-wash: rgba(82,108,112,.035);
+  --cursor-hover-wash: rgba(82,108,112,.075); --cursor-pressed-wash: rgba(82,108,112,.12);
   --cursor-halo: rgba(245,240,231,.62);
   --cursor-shadow: rgba(48,66,68,.10);
 
@@ -71,7 +72,7 @@
   --button-text: #211f1c; --focus-ring: rgba(200,168,109,.2);
   --shadow: 0 18px 50px rgba(0,0,0,.32);
   --cursor-ink: #e1c98d; --cursor-outline: rgba(225,201,141,.75);
-  --cursor-wash: rgba(225,201,141,.07); --cursor-halo: rgba(238,231,217,.7);
+  --cursor-wash: rgba(225,201,141,.07); --cursor-hover-wash: rgba(225,201,141,.12); --cursor-pressed-wash: rgba(225,201,141,.18); --cursor-halo: rgba(238,231,217,.7);
   --cursor-shadow: rgba(0,0,0,.28);
 }
 
@@ -90,7 +91,7 @@
   --button-text: #20271f; --focus-ring: rgba(71,118,90,.15);
   --shadow: 0 18px 50px rgba(35,59,45,.1);
   --cursor-ink: #47765a; --cursor-outline: rgba(71,118,90,.72);
-  --cursor-wash: rgba(71,118,90,.06); --cursor-halo: rgba(248,250,245,.75);
+  --cursor-wash: rgba(71,118,90,.06); --cursor-hover-wash: rgba(71,118,90,.11); --cursor-pressed-wash: rgba(71,118,90,.16); --cursor-halo: rgba(248,250,245,.75);
   --cursor-shadow: rgba(35,59,45,.14);
 }
 
@@ -109,7 +110,7 @@
   --button-text: #261e1d; --focus-ring: rgba(146,91,112,.14);
   --shadow: 0 18px 50px rgba(65,42,52,.1);
   --cursor-ink: #925b70; --cursor-outline: rgba(146,91,112,.72);
-  --cursor-wash: rgba(146,91,112,.06); --cursor-halo: rgba(252,248,247,.75);
+  --cursor-wash: rgba(146,91,112,.06); --cursor-hover-wash: rgba(146,91,112,.11); --cursor-pressed-wash: rgba(146,91,112,.16); --cursor-halo: rgba(252,248,247,.75);
   --cursor-shadow: rgba(65,42,52,.14);
 }
 
@@ -128,7 +129,7 @@
   --button-text: #202729; --focus-ring: rgba(82,125,131,.15);
   --shadow: 0 18px 50px rgba(38,59,67,.1);
   --cursor-ink: #527d83; --cursor-outline: rgba(82,125,131,.72);
-  --cursor-wash: rgba(82,125,131,.06); --cursor-halo: rgba(249,251,250,.75);
+  --cursor-wash: rgba(82,125,131,.06); --cursor-hover-wash: rgba(82,125,131,.11); --cursor-pressed-wash: rgba(82,125,131,.16); --cursor-halo: rgba(249,251,250,.75);
   --cursor-shadow: rgba(38,59,67,.14);
 }
 *{box-sizing:border-box}
@@ -3171,13 +3172,13 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring {
   width: 39px;
   height: 39px;
   border-color: var(--cursor-ink);
-  background: color-mix(in srgb, var(--cursor-wash) 220%, transparent);
+  background: var(--cursor-hover-wash);
   box-shadow: 0 0 0 1px var(--cursor-halo), 0 2px 9px var(--cursor-shadow);
 }
 body.has-custom-cursor.cursor-pressed .grand-cursor--ring {
   width: 27px;
   height: 27px;
-  background: color-mix(in srgb, var(--cursor-wash) 340%, transparent);
+  background: var(--cursor-pressed-wash);
   box-shadow: 0 0 0 1px rgba(245,240,231,.72);
 }
 
