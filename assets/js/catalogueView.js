@@ -85,7 +85,7 @@ export function createCatalogueView({ $, coverManager, statusHues, onDraw = () =
     dataTable = new DataTable($("libraryTable"), {
       pageLength: 10,
       lengthMenu: [10, 25, 50, 100],
-      order: [[0, "asc"]],
+      ordering: false,
       autoWidth: false,
       searching: false,
       columnDefs: [
