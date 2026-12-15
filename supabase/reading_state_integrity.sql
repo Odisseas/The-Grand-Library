@@ -54,6 +54,7 @@ declare
   v_pages_read integer;
   v_session_started_at timestamptz;
   v_has_open_session boolean;
+  v_is_new boolean := false;
 begin
   if p_book is null or jsonb_typeof(p_book) <> 'object' then
     raise exception 'A valid book record is required.';
@@ -85,7 +86,9 @@ begin
     for update;
   end if;
 
-  if v_existing.id is null then
+  v_is_new := v_existing.id is null;
+
+  if v_is_new then
     insert into public.books (
       title, author, series, "bookNumber", genre, subgenres, themes,
       "publicationYear", pages, "readingStatus", "ownershipStatus",
@@ -169,17 +172,18 @@ begin
 
     update public.books
     set "readingStatus" = 'Currently Reading',
-        reading_started_at = coalesce(reading_started_at, v_session_started_at),
+        reading_started_at = v_session_started_at,
         progress_updated_at = now(), completed_at = null
     where id = v_book.id
     returning * into v_book;
 
   elsif v_status = 'Completed' then
-    if not v_has_open_session then
+    if not v_has_open_session
+       and (v_is_new or v_existing."readingStatus" <> 'Completed') then
       insert into public.reading_sessions (book_id, started_by)
       values (v_book.id, auth.uid())
       returning started_at into v_session_started_at;
-    else
+    elsif v_has_open_session then
       select started_at into v_session_started_at
       from public.reading_sessions
       where book_id = v_book.id and completed_at is null
@@ -192,8 +196,15 @@ begin
 
     update public.books
     set pages_read = coalesce(v_total_pages, pages_read),
-        reading_started_at = coalesce(reading_started_at, v_session_started_at),
-        progress_updated_at = now(), completed_at = now()
+        reading_started_at = coalesce(v_session_started_at, reading_started_at),
+        progress_updated_at = case
+          when v_is_new or v_existing."readingStatus" <> 'Completed' then now()
+          else progress_updated_at
+        end,
+        completed_at = case
+          when v_is_new or v_existing."readingStatus" <> 'Completed' then now()
+          else coalesce(completed_at, now())
+        end
     where id = v_book.id
     returning * into v_book;
 
