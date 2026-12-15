@@ -36,7 +36,8 @@ export function createLibraryView({
       ? 215
       : statusHues[effectiveStatus] ?? 215;
 
-    const publicationYear = book.publicationYear || "";
+    const catalogueYear = String(book.catalogue_published_date || "").match(/\b(1[0-9]{3}|20[0-9]{2}|21[0-9]{2})\b/)?.[0] || "";
+    const publicationYear = book.publicationYear || catalogueYear;
     const addedDate = book.created_at ? new Date(book.created_at) : null;
     const addedTimestamp = addedDate && !Number.isNaN(addedDate.getTime())
       ? addedDate.getTime()
