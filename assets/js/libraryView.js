@@ -22,11 +22,21 @@ export function createLibraryView({
   let dataTable = null;
   let quickFilter = "";
 
-  const quickFilterLabels = {
-    completed: "Completed",
-    reading: "Currently reading",
-    wishlist: "Wishlist"
-  };
+  function hasActiveFilters() {
+    return Boolean(
+      quickFilter ||
+      $("statusFilter").value ||
+      $("genreFilter").value ||
+      filters.selectedValues("subgenreFilterOptions").length ||
+      filters.selectedValues("themeFilterOptions").length ||
+      (dataTable && dataTable.search())
+    );
+  }
+
+  function updateClearFiltersVisibility() {
+    const button = $("clearAllFilters");
+    if (button) button.hidden = !hasActiveFilters();
+  }
 
   function createBookRow(book, settings) {
     const genre = (settings.genres || []).find(item => item.name === book.genre);
@@ -122,7 +132,10 @@ export function createLibraryView({
         emptyTable: "Your shelves are waiting for their first books.",
         zeroRecords: "No books match your search or selected filters."
       },
-      drawCallback: () => rowCovers.observe()
+      drawCallback: () => {
+        rowCovers.observe();
+        updateClearFiltersVisibility();
+      }
     });
   }
 
@@ -153,17 +166,15 @@ export function createLibraryView({
       books.filter(book => getEffectiveReadingStatus(book) === "Currently Reading").length;
     $("statWishlist").textContent = books.filter(isWishlistBook).length;
 
-    document.querySelectorAll("[data-quick-filter]").forEach(panel => {
-      const active = panel.dataset.quickFilter === quickFilter;
-      panel.classList.toggle("is-active", active);
-      panel.setAttribute("aria-pressed", String(active));
+    document.querySelectorAll("[data-quick-filter]").forEach(trigger => {
+      const active = trigger.dataset.quickFilter === quickFilter;
+      trigger.setAttribute("aria-pressed", String(active));
+      trigger.closest("[data-filter-card]")?.classList.toggle("is-active", active);
     });
 
-    const notice = $("activeFilterNotice");
-    notice.hidden = !quickFilter;
-    $("activeFilterLabel").textContent = quickFilter
-      ? quickFilterLabels[quickFilter]
-      : "";
+    document.querySelectorAll("[data-clear-quick-filter]").forEach(button => {
+      button.hidden = button.dataset.clearQuickFilter !== quickFilter;
+    });
     $("resultCount").textContent =
       `${filtered.length} ${filtered.length === 1 ? "book" : "books"}`;
     $("emptyState").hidden = filtered.length !== 0 || books.length !== 0;
@@ -187,5 +198,18 @@ export function createLibraryView({
     render();
   }
 
-  return { render, toggleQuickFilter, clearQuickFilter };
+  function clearAllFilters() {
+    $("statusFilter").value = "";
+    $("genreFilter").value = "";
+    ["subgenreFilterOptions", "themeFilterOptions"].forEach(id => {
+      $(id).querySelectorAll("input").forEach(input => { input.checked = false; });
+    });
+    $("subgenreFilter").open = false;
+    $("themeFilter").open = false;
+    quickFilter = "";
+    if (dataTable) dataTable.search("");
+    render();
+  }
+
+  return { render, toggleQuickFilter, clearQuickFilter, clearAllFilters };
 }
