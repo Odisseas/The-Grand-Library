@@ -4,7 +4,7 @@ import { escapeHtml } from "./utils.js";
 import { getEffectiveReadingStatus, formatReadingDate } from "./reading.js";
 import { isWishlistBook } from "./library.js";
 
-export function createDashboardRenderer({ $, getBooks, getSessions, onOpenBook }) {
+export function createDashboardRenderer({ $, getBooks, getSessions, getQuickFilter, onOpenBook }) {
   const currentYear = new Date().getFullYear();
 
   function render() {
@@ -28,6 +28,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, onOpenBook }
     );
     const abandonedSessions = sessions.filter(session => session.outcome === "abandoned");
     const wishlistCount = books.filter(isWishlistBook).length;
+    const quickFilter = getQuickFilter();
 
     const readingMarkup = currentlyReading.length
       ? currentlyReading.map(book => {
@@ -97,15 +98,15 @@ export function createDashboardRenderer({ $, getBooks, getSessions, onOpenBook }
         <article class="stat-card"><span>Total books</span><strong id="statTotal">${books.length}</strong></article>
         <article class="stat-card stat-card--interactive" data-filter-card="completed">
           <button class="stat-card__trigger" type="button" data-quick-filter="completed" aria-pressed="false"><span>Completed</span><strong id="statCompleted">${completedBooks}</strong></button>
-          <button class="stat-card__clear" type="button" data-clear-quick-filter="completed" aria-label="Clear Completed filter" hidden>× Clear</button>
+          <button class="stat-card__clear" type="button" data-clear-quick-filter="completed" aria-label="Clear Completed filter" ${quickFilter !== "completed" ? "hidden" : ""}>× Clear</button>
         </article>
         <article class="stat-card stat-card--interactive" data-filter-card="reading">
           <button class="stat-card__trigger" type="button" data-quick-filter="reading" aria-pressed="false"><span>Currently reading</span><strong id="statReading">${currentlyReadingCount}</strong></button>
-          <button class="stat-card__clear" type="button" data-clear-quick-filter="reading" aria-label="Clear Currently reading filter" hidden>× Clear</button>
+          <button class="stat-card__clear" type="button" data-clear-quick-filter="reading" aria-label="Clear Currently reading filter" ${quickFilter !== "reading" ? "hidden" : ""}>× Clear</button>
         </article>
         <article class="stat-card stat-card--interactive" data-filter-card="wishlist">
           <button class="stat-card__trigger" type="button" data-quick-filter="wishlist" aria-pressed="false"><span>Wishlist</span><strong id="statWishlist">${wishlistCount}</strong></button>
-          <button class="stat-card__clear" type="button" data-clear-quick-filter="wishlist" aria-label="Clear Wishlist filter" hidden>× Clear</button>
+          <button class="stat-card__clear" type="button" data-clear-quick-filter="wishlist" aria-label="Clear Wishlist filter" ${quickFilter !== "wishlist" ? "hidden" : ""}>× Clear</button>
         </article>
       </section>
       <div class="dashboard-lower-grid">
