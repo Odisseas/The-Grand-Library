@@ -14,15 +14,23 @@
     <nav class="primary-nav" id="primaryNav" aria-label="Main navigation" hidden>
       <button class="primary-nav__link is-active" type="button" data-app-page-link="library" aria-current="page">Library</button>
       <button class="primary-nav__link" type="button" data-app-page-link="dashboard">Dashboard</button>
-      <button class="primary-nav__link" type="button" data-app-page-link="account">Account</button>
+
     </nav>
     <div class="top-actions" id="topActions" hidden>
-      <span id="signedInAs" class="signed-in-as"></span>
-      <button class="button button-quiet" id="exportBtn" type="button">Export JSON</button>
-      <button class="button button-quiet" id="signOutBtn" type="button">Sign out</button>
-      <button class="button button-primary" id="addBookBtn" type="button">＋ Add book</button>
+      <div class="user-menu" id="userMenu">
+        <button class="user-menu__trigger" id="userMenuToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="userMenuDropdown">
+          <span class="user-menu__avatar" id="navAvatar"><img id="navAvatarImage" alt="" hidden><span id="navAvatarFallback" aria-hidden="true">✦</span></span>
+          <span class="user-menu__identity"><strong id="navDisplayName">Reader</strong><small>My account</small></span>
+          <span class="user-menu__chevron" aria-hidden="true">⌄</span>
+        </button>
+        <div class="user-menu__dropdown" id="userMenuDropdown" hidden>
+          <button type="button" class="user-menu__item" data-app-page-link="account"><span aria-hidden="true">◈</span> Account &amp; profile</button>
+          <button type="button" class="user-menu__item user-menu__item--signout" id="signOutMenuBtn"><span aria-hidden="true">↪</span> Sign out</button>
+        </div>
+      </div>
     </div>
   </header>
+  <button class="button button-primary floating-add-book" id="addBookBtn" type="button"><span aria-hidden="true">＋</span> Add book</button>
 
   <main class="shell">
     <section class="auth-panel" id="authPanel">
@@ -47,7 +55,6 @@
             <h1>Account <em>&amp; profile.</em></h1>
             <p class="intro">Manage your personal details and sign-in security.</p>
           </div>
-          <div class="account-page__sigil" aria-hidden="true">✦</div>
         </div>
 
         <div class="account-layout">
@@ -84,15 +91,22 @@
               <div><p class="eyebrow">ACCOUNT SECURITY</p><h2>Sign-in details</h2></div>
             </div>
             <div class="account-current-email">
-              <span>Current email address</span>
-              <strong id="accountCurrentEmail">—</strong>
+              <div><span>Current email address</span><strong id="accountCurrentEmail">—</strong></div>
+              <button class="account-text-button" id="showEmailFormBtn" type="button">Change</button>
             </div>
-            <form id="emailForm" class="account-form account-form--separated">
-              <label class="field" for="newEmail">Change email address
-                <input id="newEmail" type="email" autocomplete="email" placeholder="New email address" required>
-                <small>Supabase may ask you to confirm the new address before it takes effect.</small>
+            <div class="account-email-pending" id="emailPendingPanel" hidden>
+              <span class="account-email-pending__dot" aria-hidden="true"></span>
+              <div><strong>Confirmation pending</strong><small id="pendingEmailText"></small></div>
+            </div>
+            <form id="emailForm" class="account-form account-form--separated" hidden>
+              <label class="field" for="newEmail">New email address
+                <input id="newEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
+                <small>Supabase will send the required confirmation email(s). Your current address stays active until the change is confirmed.</small>
               </label>
-              <button class="button button-quiet" type="submit" id="updateEmailBtn">Update email</button>
+              <div class="account-form__actions">
+                <button class="button button-primary" type="submit" id="updateEmailBtn">Send confirmation</button>
+                <button class="button button-quiet" id="cancelEmailChangeBtn" type="button">Cancel</button>
+              </div>
               <p class="account-message" id="emailMessage" role="status" aria-live="polite"></p>
             </form>
             <form id="passwordForm" class="account-form account-form--separated">
@@ -105,10 +119,6 @@
               <button class="button button-quiet" type="submit" id="updatePasswordBtn">Change password</button>
               <p class="account-message" id="passwordMessage" role="status" aria-live="polite"></p>
             </form>
-            <div class="account-signout">
-              <div><strong>Finished for now?</strong><small>Sign out of your personal account on this device.</small></div>
-              <button class="button button-quiet" id="signOutAccountBtn" type="button">Sign out</button>
-            </div>
           </section>
 
           <section class="account-card account-preferences-card">
@@ -119,27 +129,20 @@
               <span><strong>Interface sounds</strong><small>Play the subtle sounds used when navigating the archive.</small></span>
               <input id="interfaceSoundsToggle" type="checkbox">
             </label>
+            <label class="account-preference">
+              <span><strong>Custom cursor</strong><small>Use the Grand Library cursor effect instead of your system cursor.</small></span>
+              <input id="customCursorToggle" type="checkbox">
+            </label>
             <p class="account-message" id="preferencesMessage" role="status" aria-live="polite"></p>
           </section>
         </div>
+        <section class="account-card account-export-card" id="accountExportCard" hidden>
+          <div><p class="eyebrow">YOUR DATA</p><h2>Library backup</h2><p>Download a JSON copy of the shared catalogue and its settings.</p></div>
+          <button class="button button-quiet" id="exportBtn" type="button">↓ Export JSON</button>
+        </section>
       </section>
       <section class="app-page library-page" id="libraryPage" data-app-page="library" hidden>
-      <section class="welcome"><div><p class="eyebrow">A PRIVATE COLLECTION</p><h1><b>Valia's</b> library, <em>beautifully</em> catalogued.</h1><p class="intro">A home for stories, worlds and the books still waiting to be discovered.</p></div><div class="welcome-emblem" aria-hidden="true">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="#D69A83" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <circle class="seal-orbit" cx="50" cy="50" r="46" fill="none" stroke="#D69A83" stroke-width="2" stroke-dasharray="2 12" opacity=".6"></circle>
-          <circle cx="50" cy="50" r="39" fill="#B7A1E8"></circle>
-          <circle cx="50" cy="50" r="33"></circle>
-          <path d="M50 18L57 40L80 50L57 57L50 82L43 57L20 50L43 40Z"></path>
-          <path d="M50 29L55 45L71 50L55 55L50 71L45 55L29 50L45 45Z"></path>
-          <circle cx="50" cy="50" r="5" fill="#B7A1E8"></circle>
-          <path d="M50 4V11M50 89V96M4 50H11M89 50H96"></path>
-          <path d="M17 17L22 22M78 78L83 83M83 17L78 22M22 78L17 83"></path>
-          <circle cx="50" cy="4" r="2"></circle>
-          <circle cx="96" cy="50" r="2"></circle>
-          <circle cx="50" cy="96" r="2"></circle>
-          <circle cx="4" cy="50" r="2"></circle>
-        </svg>
-      </div></section>
+      <section class="welcome"><div><p class="eyebrow">A PRIVATE COLLECTION</p><h1><b>Valia's</b> library, <em>beautifully</em> catalogued.</h1><p class="intro">A home for stories, worlds and the books still waiting to be discovered.</p></div></section>
       <section class="stats" aria-label="Library statistics">
         <article class="stat-card"><span>Total books</span><strong id="statTotal">0</strong></article>
         <article class="stat-card stat-card--interactive" data-filter-card="completed">

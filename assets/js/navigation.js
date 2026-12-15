@@ -24,6 +24,8 @@ export function createNavigationController({
       interaction.playSound(page === "library" ? "close" : "open");
     }
 
+    document.body.dataset.activePage = page;
+
     document.querySelectorAll("[data-app-page]").forEach(section => {
       section.hidden = section.dataset.appPage !== page;
     });

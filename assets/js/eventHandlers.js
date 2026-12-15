@@ -58,6 +58,9 @@ export function wireAppEventHandlers({
   $("emailForm").addEventListener("submit", event => account.updateEmail(event));
   $("passwordForm").addEventListener("submit", event => account.updatePassword(event));
   $("interfaceSoundsToggle").addEventListener("change", event => account.updatePreference("interfaceSounds", event.target.checked));
+  $("customCursorToggle").addEventListener("change", event => account.updatePreference("customCursor", event.target.checked));
+  $("showEmailFormBtn").addEventListener("click", () => account.showEmailForm());
+  $("cancelEmailChangeBtn").addEventListener("click", () => account.hideEmailForm());
 
   const signOut = async () => {
     const { error } = await getSupabaseClient().auth.signOut();
@@ -65,8 +68,25 @@ export function wireAppEventHandlers({
     else appController.showAuth("You have signed out.");
   };
 
-  $("signOutAccountBtn").addEventListener("click", signOut);
-  $("signOutBtn").addEventListener("click", signOut);
+  $("signOutMenuBtn").addEventListener("click", signOut);
+
+  const closeUserMenu = () => {
+    $("userMenuDropdown").hidden = true;
+    $("userMenuToggle").setAttribute("aria-expanded", "false");
+  };
+
+  $("userMenuToggle").addEventListener("click", () => {
+    const isOpening = $("userMenuDropdown").hidden;
+    $("userMenuDropdown").hidden = !isOpening;
+    $("userMenuToggle").setAttribute("aria-expanded", String(isOpening));
+  });
+
+  document.addEventListener("click", event => {
+    if (!event.target.closest("#userMenu")) closeUserMenu();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeUserMenu();
+  });
 
   $("addBookBtn").addEventListener("click", () => openBookForm());
   $("emptyAddBtn").addEventListener("click", () => openBookForm());
@@ -95,6 +115,7 @@ export function wireAppEventHandlers({
     link.addEventListener("click", event => {
       event.preventDefault();
       navigation.setActivePage(link.dataset.appPageLink);
+      closeUserMenu();
     });
   });
 

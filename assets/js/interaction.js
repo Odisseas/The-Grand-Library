@@ -10,6 +10,7 @@ export function createInteractionManager({ getSupabaseClient }) {
   const audio = new Map();
   let enabled = false;
   let soundsEnabled = true;
+  let customCursorEnabled = true;
   let suppressedDialogClose = 0;
 
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -34,7 +35,7 @@ export function createInteractionManager({ getSupabaseClient }) {
   }
 
   function updateCursorAvailability() {
-    const active = enabled && finePointer.matches && !reducedMotion.matches;
+    const active = enabled && customCursorEnabled && finePointer.matches && !reducedMotion.matches;
     document.body.classList.toggle("has-custom-cursor", active);
 
     if (!active) {
@@ -125,6 +126,11 @@ export function createInteractionManager({ getSupabaseClient }) {
     }
   }
 
+  function setCustomCursorEnabled(value) {
+    customCursorEnabled = Boolean(value);
+    updateCursorAvailability();
+  }
+
   function suppressNextDialogClose() {
     suppressedDialogClose += 1;
   }
@@ -202,6 +208,7 @@ export function createInteractionManager({ getSupabaseClient }) {
     setEnabled,
     prepareSounds,
     setSoundsEnabled,
+    setCustomCursorEnabled,
     playSound,
     syncCursorLayer,
     suppressNextDialogClose
