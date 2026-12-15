@@ -41,6 +41,10 @@ For an existing live library, run `supabase/add_catalogue_categories.sql` in the
 
 Fresh installations get this column automatically from the updated `supabase/schema.sql`.
 
+## Manual wishlist override
+
+For an existing live library, run `supabase/add_wishlist_override.sql` in the Supabase SQL Editor. This adds the `wishlist_override` boolean used by the manual wishlist checkbox. When checked, it explicitly includes the book in the Wishlist regardless of ownership status or purchase priority. Fresh installations get the column from `supabase/schema.sql`.
+
 ## Notes
 - The first version uses the existing JSON-shaped `library_settings` row to preserve the app's current genre/subgenre/theme options.
 - Book records are shared. Both authorised users can add, edit and delete.
