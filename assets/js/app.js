@@ -137,6 +137,7 @@ const appController = createAppController({
   setBooks: value => { books = value; },
   setSettings: value => { settings = value; },
   populateFormOptions,
+  restoreViewState: userId => libraryView.restoreState(userId),
   render,
   toast
 });
