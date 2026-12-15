@@ -1453,3 +1453,65 @@ details[open] > summary .collapse-toggle-icon__vertical {
 .bookshelf-card__chips:empty {
   min-height: 0;
 }
+
+
+/* Shared library sorting controls */
+.sort-control {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  gap: 5px;
+}
+
+.toolbar .sort-control select {
+  min-width: 150px;
+}
+
+.sort-direction-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 105px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fffdf9;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, color .16s ease;
+}
+
+.sort-direction-button:hover {
+  border-color: var(--gold);
+  background: #f7f1e7;
+  color: var(--wine);
+}
+
+.sort-direction-button span:first-child {
+  color: var(--gold);
+  font-size: 17px;
+  line-height: 1;
+}
+
+.sort-direction-button:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .sort-control {
+    flex: 1 1 100%;
+  }
+
+  .toolbar .sort-control select {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .sort-direction-button {
+    min-height: 40px;
+  }
+}
