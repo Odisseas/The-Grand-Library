@@ -104,6 +104,14 @@ export function createSearchableMultiSelect({
       mark.textContent = selected.includes(value) ? "✓" : "+";
       option.append(label, mark);
 
+      option.addEventListener("keydown", event => {
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+        event.preventDefault();
+        const items = [...optionsEl.querySelectorAll(".search-multi-select__option")];
+        const index = items.indexOf(option);
+        items[index + (event.key === "ArrowDown" ? 1 : -1)]?.focus();
+      });
+
       option.addEventListener("click", () => {
         selected = selected.includes(value)
           ? selected.filter(item => item !== value)
@@ -161,7 +169,13 @@ export function createSearchableMultiSelect({
   });
   search.addEventListener("input", renderOptions);
   search.addEventListener("keydown", event => {
-    if (event.key === "Escape") {
+    if (event.key === "ArrowDown") {
+      const first = optionsEl.querySelector(".search-multi-select__option");
+      if (first) {
+        event.preventDefault();
+        first.focus();
+      }
+    } else if (event.key === "Escape") {
       event.preventDefault();
       close({ returnFocus: true });
     } else if (event.key === "Enter") {
