@@ -1515,3 +1515,13 @@ details[open] > summary .collapse-toggle-icon__vertical {
     min-height: 40px;
   }
 }
+
+@media (max-width: 1150px) {
+  .toolbar {
+    flex-wrap: wrap;
+  }
+
+  .toolbar .search-wrap {
+    flex: 1 1 100%;
+  }
+}
