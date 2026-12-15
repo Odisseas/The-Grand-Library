@@ -78,6 +78,11 @@ export function createDashboardRenderer({ $, getBooks, getSessions, onOpenBook }
       : '<p class="dashboard-empty">Reading history will appear here as you start and finish books.</p>';
 
     $("dashboardContent").innerHTML = `
+      <div class="dashboard-lower-grid">
+        <section class="dashboard-card">
+          <div class="dashboard-card__heading"><h2>Currently reading</h2><span>${currentlyReading.length} ${currentlyReading.length === 1 ? "book" : "books"}</span></div>
+          <div class="dashboard-reading-list">${readingMarkup}</div>
+        </section>
         <section class="dashboard-card">
           <div class="dashboard-card__heading"><h2>Recent reading history</h2><span>${sessions.length} recorded sessions</span></div>
           <div class="dashboard-history-list">${historyMarkup}</div>
