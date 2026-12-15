@@ -17,6 +17,7 @@ import { createBookFormController } from "./bookForm.js";
 import { createFilterController } from "./filters.js";
 import { createBookDetailsController } from "./bookDetailsController.js";
 import { createLibraryView } from "./libraryView.js";
+import { createBookshelfView } from "./bookshelfView.js";
 import { createAppController } from "./appController.js";
 
 
@@ -168,8 +169,8 @@ document.querySelectorAll("[data-clear-quick-filter]").forEach(button => {
   button.addEventListener("click", () => libraryView.clearQuickFilter());
 });
 $("clearAllFilters").addEventListener("click", () => libraryView.clearAllFilters());
-$("bookRows").addEventListener("click",e=>{const edit=e.target.closest("[data-edit]")?.dataset.edit,del=e.target.closest("[data-delete]")?.dataset.delete;if(edit){e.stopPropagation();bookForm.openDialog(books.find(b=>b.id===edit));}else if(del){e.stopPropagation();deleteBook(del);}else{const row=e.target.closest("[data-row-id]");if(row){const book=books.find(b=>b.id===row.dataset.rowId);if(book)bookDetails.openBookDetails(book);}}});
-$("bookRows").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-row-id]")){e.preventDefault();const book=books.find(b=>b.id===e.target.dataset.rowId);if(book)bookDetails.openBookDetails(book);}});
+$("libraryContent").addEventListener("click",e=>{const edit=e.target.closest("[data-edit]")?.dataset.edit,del=e.target.closest("[data-delete]")?.dataset.delete;if(edit){e.stopPropagation();bookForm.openDialog(books.find(b=>b.id===edit));}else if(del){e.stopPropagation();deleteBook(del);}else{const item=e.target.closest("[data-row-id]");if(item){const book=books.find(b=>b.id===item.dataset.rowId);if(book)bookDetails.openBookDetails(book);}}});
+$("libraryContent").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-row-id]")){e.preventDefault();const book=books.find(b=>b.id===e.target.dataset.rowId);if(book)bookDetails.openBookDetails(book);}});
 $("detailCloseBtn").addEventListener("click",bookDetails.closeDetails);$("detailEditBtn").addEventListener("click",()=>{const book=books.find(b=>b.id===activeDetailBookId);bookDetails.closeDetails();if(book)bookForm.openDialog(book);});
 $("detailPrevBtn").addEventListener("click",()=>bookDetails.moveDetail(-1));$("detailNextBtn").addEventListener("click",()=>bookDetails.moveDetail(1));$("detailRefreshBtn").addEventListener("click",bookDetails.refreshBookDetails);
 $("detailsDialog").addEventListener("click", e => {
