@@ -25,7 +25,10 @@ export function createInteractionManager({ getSupabaseClient }) {
   document.body.append(cursorDot, cursorRing);
 
   function syncCursorLayer() {
-    const host = document.querySelector("dialog[open]") || document.body;
+    // Native modal dialogs live in the browser's top layer. The custom cursor
+    // must join the topmost open dialog or it will remain underneath the modal.
+    const openDialogs = document.querySelectorAll("dialog[open]");
+    const host = openDialogs.length ? openDialogs[openDialogs.length - 1] : document.body;
     if (cursorDot.parentElement !== host) host.append(cursorDot, cursorRing);
   }
 
@@ -143,6 +146,10 @@ export function createInteractionManager({ getSupabaseClient }) {
 
   function handlePointerMove(event) {
     if (!enabled || !finePointer.matches || event.pointerType !== "mouse") return;
+
+    // A dialog can open after the cursor manager's initial setup. Re-check
+    // the top layer during movement so the cursor follows newly opened modals.
+    syncCursorLayer();
 
     const transform = "translate3d(" + event.clientX + "px, " + event.clientY + "px, 0) translate(-50%, -50%)";
     cursorDot.style.transform = transform;
