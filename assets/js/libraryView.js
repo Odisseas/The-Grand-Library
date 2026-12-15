@@ -167,7 +167,7 @@ export function createLibraryView({
       case "ownership": return book.ownershipStatus || "";
       case "priority": return ({ Low: 1, Medium: 2, High: 3 })[book.purchasePriority] ?? "";
       case "publicationYear": {
-        const catalogueYear = String(book.catalogue_published_date || "").match(/\\b(1[0-9]{3}|20[0-9]{2}|21[0-9]{2})\\b/)?.[0] || "";
+        const catalogueYear = String(book.catalogue_published_date || "").match(/\b(1[0-9]{3}|20[0-9]{2}|21[0-9]{2})\b/)?.[0] || "";
         const year = book.publicationYear || catalogueYear;
         return year ? Number(year) || year : "";
       }
