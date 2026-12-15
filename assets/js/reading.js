@@ -57,7 +57,9 @@ export function renderReadingHistoryMarkup(sessions, book, wasOpen = false) {
       : `Read #${originalIndex + 1}`;
 
     const endLabel = isActive
-      ? (progressPercent !== null ? `In progress (${progressPercent}%)` : "In progress")
+      ? book?.readingStatus === "On Hold"
+        ? "On hold"
+        : (progressPercent !== null ? `In progress (${progressPercent}%)` : "In progress")
       : outcome === "completed"
         ? formatReadingDate(session.completed_at)
         : outcome === "abandoned"
