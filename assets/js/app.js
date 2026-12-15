@@ -147,6 +147,8 @@ async function deleteBook(id) { const b=books.find(x=>x.id===id);if(!b||!confirm
 function exportJson(){const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),books,settings},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="grand-library-backup.json";a.click();URL.revokeObjectURL(url);toast("Library backup exported.");}
 
 $("librarySearch").addEventListener("input", event => libraryView.setSearch(event.target.value));
+$("sortBy").addEventListener("change", event => libraryView.setSortBy(event.target.value));
+$("sortDirection").addEventListener("click", () => libraryView.toggleSortDirection());
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!supabaseClient){appController.showAuth("Supabase setup is not configured yet.");return;}$("authMessage").textContent="Signing in…";const {data,error}=await supabaseClient.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error){$("authMessage").textContent=error.message;return;}await appController.enterLibrary(data.user);});
 $("signOutBtn").addEventListener("click",async()=>{const {error}=await supabaseClient.auth.signOut();if(error)toast(error.message);else appController.showAuth("You have signed out.");});
 $("addBookBtn").addEventListener("click",()=>bookForm.openDialog());$("emptyAddBtn").addEventListener("click",()=>bookForm.openDialog());$("closeDialog").addEventListener("click",()=>bookForm.closeDialog());$("cancelDialog").addEventListener("click",()=>bookForm.closeDialog());
