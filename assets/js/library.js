@@ -23,7 +23,8 @@ export function filterBooks(books, {
   status = "",
   genre = "",
   selectedSubgenres = [],
-  selectedThemes = []
+  selectedThemes = [],
+  quickFilter = ""
 } = {}) {
   const matchesAny = (bookValues, selectedValues) =>
     !selectedValues.length ||
@@ -32,6 +33,15 @@ export function filterBooks(books, {
   return books.filter(book => {
     return (
       (!status || getEffectiveReadingStatus(book) === status) &&
+      (!quickFilter || (
+        quickFilter === "completed"
+          ? getEffectiveReadingStatus(book) === "Completed"
+          : quickFilter === "reading"
+            ? getEffectiveReadingStatus(book) === "Currently Reading"
+            : quickFilter === "wishlist"
+              ? isWishlistBook(book)
+              : true
+      )) &&
       (!genre || book.genre === genre) &&
       matchesAny(book.subgenres, selectedSubgenres) &&
       matchesAny(book.themes, selectedThemes)
