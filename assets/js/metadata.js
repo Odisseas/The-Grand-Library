@@ -104,19 +104,34 @@ export function getMetadataIdentitySuggestions(book, metadata) {
         return true;
       }
 
-      // Allow one typo in the surname when the rest of the author's name
-      // matches exactly. Keep this deliberately strict to avoid false positives.
+      // For a full name, allow small spelling mistakes anywhere in the name.
+      // Keep the number of name components fixed so initials/extra names are
+      // not guessed, and cap the total edit distance to avoid loose matches.
       if (
         enteredWords.length >= 2 &&
-        enteredWords.length === candidateWords.length &&
-        enteredWords.slice(0, -1).every((word, index) => word === candidateWords[index])
+        enteredWords.length === candidateWords.length
       ) {
-        const enteredSurname = enteredWords[enteredWords.length - 1];
-        const candidateSurname = candidateWords[candidateWords.length - 1];
+        let totalDistance = 0;
 
-        return enteredSurname.length >= 5 &&
-          candidateSurname.length >= 5 &&
-          editDistance(enteredSurname, candidateSurname) === 1;
+        for (let index = 0; index < enteredWords.length; index++) {
+          const enteredWord = enteredWords[index];
+          const candidateWord = candidateWords[index];
+
+          if (enteredWord === candidateWord) continue;
+
+          // Do not fuzzy-match initials or very short name components.
+          if (enteredWord.length < 4 || candidateWord.length < 4) {
+            return false;
+          }
+
+          const distance = editDistance(enteredWord, candidateWord);
+          if (distance > 1) return false;
+
+          totalDistance += distance;
+          if (totalDistance > 2) return false;
+        }
+
+        return totalDistance > 0;
       }
 
       return false;
