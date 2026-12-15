@@ -2020,7 +2020,7 @@ body.has-custom-cursor.cursor-pressed .grand-cursor--ring {
   max-width: 720px;
   max-height: min(78vh, 760px);
   padding: 0;
-  overflow: hidden;
+  overflow: visible;
   border: 1px solid rgba(198,177,143,.55);
   border-radius: 14px;
   background: #fbf9f4;
@@ -2035,6 +2035,8 @@ body.has-custom-cursor.cursor-pressed .grand-cursor--ring {
   display: flex;
   flex-direction: column;
   max-height: min(78vh, 760px);
+  overflow: hidden;
+  border-radius: inherit;
 }
 .dashboard-dialog__header {
   display: flex;
