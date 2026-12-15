@@ -50,12 +50,16 @@
       </div></section>
       <section class="stats" aria-label="Library statistics">
         <article class="stat-card"><span>Total books</span><strong id="statTotal">0</strong></article>
-        <article class="stat-card"><span>Completed</span><strong id="statCompleted">0</strong></article>
-        <article class="stat-card"><span>Currently reading</span><strong id="statReading">0</strong></article>
-        <article class="stat-card"><span>Wishlist</span><strong id="statWishlist">0</strong></article>
+        <button class="stat-card stat-card--interactive" type="button" data-quick-filter="completed" aria-pressed="false"><span>Completed</span><strong id="statCompleted">0</strong></button>
+        <button class="stat-card stat-card--interactive" type="button" data-quick-filter="reading" aria-pressed="false"><span>Currently reading</span><strong id="statReading">0</strong></button>
+        <button class="stat-card stat-card--interactive" type="button" data-quick-filter="wishlist" aria-pressed="false"><span>Wishlist</span><strong id="statWishlist">0</strong></button>
       </section>
       <section class="library-panel">
         <div class="panel-heading"><div><p class="eyebrow">THE COLLECTION</p><h2>Library catalogue</h2></div><span class="book-count" id="resultCount">0 books</span></div>        
+        <div class="active-filter-notice" id="activeFilterNotice" hidden>
+          <span>Quick filter: <strong id="activeFilterLabel"></strong></span>
+          <button type="button" id="clearQuickFilter">Clear ×</button>
+        </div>
         <div class="toolbar" id="toolbar">
 
           <select id="statusFilter" aria-label="Filter by reading status">
@@ -89,7 +93,7 @@
           </details>
         </div>
 
-        <div class="table-wrap"><table id="libraryTable"><thead><tr><th>Book</th><th>Genre</th><th>Reading status</th><th>Ownership</th><th>Priority</th><th></th></tr></thead><tbody id="bookRows"></tbody></table></div>
+        <div class="table-wrap"><table id="libraryTable"><thead><tr><th>Book</th><th>Genre</th><th>Reading status</th><th>Ownership</th><th>Priority</th><th>Publication year</th><th>Added</th><th>Wishlist</th><th></th></tr></thead><tbody id="bookRows"></tbody></table></div>
         <div class="empty-state" id="emptyState" hidden><div class="empty-icon">✧</div><h3>Your shelves are waiting</h3><p>Add the first book to begin building the collection.</p><button class="button button-primary" id="emptyAddBtn" type="button">Add your first book</button></div>
       </section>
       <footer><span>✦ THE GRAND LIBRARY</span><span>Every story has a place.</span></footer>
