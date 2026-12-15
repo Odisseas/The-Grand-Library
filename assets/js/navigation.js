@@ -6,7 +6,6 @@ export function createNavigationController({
   $,
   getSupabaseClient,
   getActiveUserId,
-  getReadingSessions,
   setReadingSessions,
   dashboard,
   render,
