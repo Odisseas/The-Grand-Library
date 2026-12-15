@@ -68,6 +68,7 @@ export function createSearchableMultiSelect({
         event.stopPropagation();
         selected = selected.filter(item => item !== value);
         render();
+        (isOpen ? search : toggle).focus();
         onChange([...selected]);
       });
 
