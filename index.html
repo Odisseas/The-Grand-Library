@@ -83,6 +83,23 @@
             <input id="librarySearch" type="search" aria-label="Search the entire library" placeholder="Search books, authors, series, themes…" autocomplete="off">
           </label>
 
+          <div class="sort-control" role="group" aria-label="Library sorting">
+            <select id="sortBy" aria-label="Sort books by">
+              <option value="title">Sort: Title</option>
+              <option value="author">Sort: Author</option>
+              <option value="genre">Sort: Genre</option>
+              <option value="status">Sort: Reading status</option>
+              <option value="ownership">Sort: Ownership</option>
+              <option value="priority">Sort: Purchase priority</option>
+              <option value="publicationYear">Sort: Publication year</option>
+              <option value="added">Sort: Date added</option>
+            </select>
+            <button class="sort-direction-button" id="sortDirection" type="button" aria-label="Sort ascending">
+              <span id="sortDirectionIcon" aria-hidden="true">↑</span>
+              <span id="sortDirectionLabel">Ascending</span>
+            </button>
+          </div>
+
           <select id="statusFilter" aria-label="Filter by reading status">
             <option value="">All reading statuses</option>
           </select>
