@@ -40,6 +40,45 @@ export function getMetadataIdentitySuggestions(book, metadata) {
     return previous[right.length];
   };
 
+  // Damerau-Levenshtein variant: count one adjacent character swap
+  // (for example, "hrebert" -> "herbert") as a single typo.
+  const authorEditDistance = (left, right) => {
+    const rows = left.length + 1;
+    const columns = right.length + 1;
+    const matrix = Array.from({ length: rows }, () =>
+      Array(columns).fill(0)
+    );
+
+    for (let i = 0; i < rows; i++) matrix[i][0] = i;
+    for (let j = 0; j < columns; j++) matrix[0][j] = j;
+
+    for (let i = 1; i < rows; i++) {
+      for (let j = 1; j < columns; j++) {
+        const cost = left[i - 1] === right[j - 1] ? 0 : 1;
+
+        matrix[i][j] = Math.min(
+          matrix[i - 1][j] + 1,
+          matrix[i][j - 1] + 1,
+          matrix[i - 1][j - 1] + cost
+        );
+
+        if (
+          i > 1 &&
+          j > 1 &&
+          left[i - 1] === right[j - 2] &&
+          left[i - 2] === right[j - 1]
+        ) {
+          matrix[i][j] = Math.min(
+            matrix[i][j],
+            matrix[i - 2][j - 2] + 1
+          );
+        }
+      }
+    }
+
+    return matrix[left.length][right.length];
+  };
+
   const titleWithoutArticle = value =>
     value.replace(/^(the|a|an)\s+/, "");
 
@@ -124,7 +163,7 @@ export function getMetadataIdentitySuggestions(book, metadata) {
             return false;
           }
 
-          const distance = editDistance(enteredWord, candidateWord);
+          const distance = authorEditDistance(enteredWord, candidateWord);
           if (distance > 1) return false;
 
           totalDistance += distance;
