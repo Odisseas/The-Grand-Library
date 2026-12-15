@@ -195,7 +195,6 @@ $("detailsDialog").addEventListener("click", e => {
 });
 $("subgenreFilter").addEventListener("change", render);
 $("themeFilter").addEventListener("change", render);
-$("toolbar").addEventListener("click", event => filters.clearMultiFilter(event));
 $("detailPersonal").addEventListener("click", e => {
   if (e.target.closest("#saveProgressBtn")) {
     readingController.saveReadingProgress();
