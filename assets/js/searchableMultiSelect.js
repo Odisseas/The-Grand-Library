@@ -9,14 +9,14 @@ export function createSearchableMultiSelect({
   const root = document.createElement("div");
   root.className = "search-multi-select";
   root.innerHTML = `
-    <button class="search-multi-select__control" type="button"
-      aria-haspopup="listbox" aria-expanded="false">
+    <div class="search-multi-select__control" role="button" tabindex="0"
+      aria-haspopup="listbox" aria-expanded="false" aria-label="${placeholder}">
       <span class="search-multi-select__chips"></span>
       <span class="search-multi-select__placeholder"></span>
       <svg class="search-multi-select__icon" viewBox="0 0 20 20" aria-hidden="true">
         <path d="m5 7.5 5 5 5-5"></path>
       </svg>
-    </button>
+    </div>
     <div class="search-multi-select__menu" hidden>
       <div class="search-multi-select__search-wrap">
         <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"></circle><path d="m13 13 4 4"></path></svg>
@@ -143,6 +143,15 @@ export function createSearchableMultiSelect({
   }
 
   control.addEventListener("click", () => isOpen ? close() : open());
+  control.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      isOpen ? close() : open();
+    } else if (event.key === "ArrowDown") {
+      event.preventDefault();
+      open();
+    }
+  });
   search.addEventListener("input", renderOptions);
   search.addEventListener("keydown", event => {
     if (event.key === "Escape") {
