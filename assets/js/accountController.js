@@ -9,6 +9,8 @@ export function createAccountController({ $, getSupabaseClient, getInteraction, 
   let profile = null;
   let avatarUrl = null;
   let avatarRequestId = 0;
+  let isOwner = false;
+  let pendingEmail = "";
 
   function setMessage(id, message, isError = false) {
     const element = $(id);
@@ -26,21 +28,43 @@ export function createAccountController({ $, getSupabaseClient, getInteraction, 
     const image = $("accountAvatarImage");
     const fallback = $("accountAvatarFallback");
     const removeButton = $("removeAvatarBtn");
+    const navImage = $("navAvatarImage");
+    const navFallback = $("navAvatarFallback");
 
-    if (avatarUrl && avatarUrl.startsWith("blob:")) URL.revokeObjectURL(avatarUrl);
     avatarUrl = url || null;
+    const displayName = profile?.display_name || "Reader";
+    const initial = displayName.trim().charAt(0).toUpperCase() || "✦";
 
     if (url) {
       image.src = url;
       image.hidden = false;
       fallback.hidden = true;
+      navImage.src = url;
+      navImage.hidden = false;
+      navFallback.hidden = true;
       removeButton.hidden = false;
     } else {
       image.removeAttribute("src");
       image.hidden = true;
       fallback.hidden = false;
+      navImage.removeAttribute("src");
+      navImage.hidden = true;
+      navFallback.hidden = false;
       removeButton.hidden = true;
     }
+
+    fallback.textContent = initial;
+    navFallback.textContent = initial;
+    $("navDisplayName").textContent = displayName;
+  }
+
+  function renderEmailState() {
+    const panel = $("emailPendingPanel");
+    panel.hidden = !pendingEmail;
+    $("pendingEmailText").textContent = pendingEmail
+      ? "A confirmation is pending for " + pendingEmail + ". Your current address remains active until Supabase completes the change."
+      : "";
+    $("showEmailFormBtn").textContent = pendingEmail ? "Change request" : "Change";
   }
 
   async function refreshAvatar(path) {
@@ -66,28 +90,43 @@ export function createAccountController({ $, getSupabaseClient, getInteraction, 
   async function load(user) {
     currentUser = user;
     $("accountCurrentEmail").textContent = user.email || "Not available";
+    pendingEmail = user.new_email || "";
+    renderEmailState();
+    $("emailForm").hidden = true;
     setMessage("profileMessage", "Loading your profile…");
 
-    const { data, error } = await getSupabaseClient()
-      .from("profiles")
-      .select("user_id, display_name, avatar_path, preferences")
-      .eq("user_id", user.id)
-      .single();
+    const client = getSupabaseClient();
+    const [profileResult, membershipResult] = await Promise.all([
+      client.from("profiles")
+        .select("user_id, display_name, avatar_path, preferences")
+        .eq("user_id", user.id)
+        .single(),
+      client.from("library_members")
+        .select("display_name")
+        .eq("user_id", user.id)
+        .single()
+    ]);
 
-    if (error) {
+    if (profileResult.error) {
       profile = null;
-      setMessage("profileMessage", "Your profile could not be loaded: " + error.message, true);
+      setMessage("profileMessage", "Your profile could not be loaded: " + profileResult.error.message, true);
       return;
     }
 
-    profile = data;
-    $("profileDisplayName").value = data.display_name || "";
-    const soundsEnabled = data.preferences?.interfaceSounds !== false;
+    profile = profileResult.data;
+    isOwner = membershipResult.data?.display_name === "You";
+    $("accountExportCard").hidden = !isOwner;
+    $("profileDisplayName").value = profile.display_name || "";
+    const soundsEnabled = profile.preferences?.interfaceSounds !== false;
+    const customCursorEnabled = profile.preferences?.customCursor !== false;
     $("interfaceSoundsToggle").checked = soundsEnabled;
+    $("customCursorToggle").checked = customCursorEnabled;
     getInteraction().setSoundsEnabled(soundsEnabled);
+    getInteraction().setCustomCursorEnabled(customCursorEnabled);
     setMessage("profileMessage", "");
     setMessage("preferencesMessage", "");
-    await refreshAvatar(data.avatar_path);
+    renderAvatar(null);
+    await refreshAvatar(profile.avatar_path);
   }
 
   async function saveProfile(event) {
@@ -116,6 +155,7 @@ export function createAccountController({ $, getSupabaseClient, getInteraction, 
 
     profile = data;
     $("profileDisplayName").value = data.display_name;
+    renderAvatar(avatarUrl);
     setMessage("profileMessage", "Profile saved.");
   }
 
@@ -234,17 +274,21 @@ export function createAccountController({ $, getSupabaseClient, getInteraction, 
       return;
     }
 
-    setBusy("updateEmailBtn", true, "Sending…", "Update email");
-    const { error } = await getSupabaseClient().auth.updateUser({ email });
-    setBusy("updateEmailBtn", false, "Sending…", "Update email");
+    setBusy("updateEmailBtn", true, "Sending…", "Send confirmation");
+    const { data, error } = await getSupabaseClient().auth.updateUser({ email });
+    setBusy("updateEmailBtn", false, "Sending…", "Send confirmation");
 
     if (error) {
       setMessage("emailMessage", error.message, true);
       return;
     }
 
+    currentUser = data.user || currentUser;
+    pendingEmail = data.user?.new_email || email;
     $("newEmail").value = "";
-    setMessage("emailMessage", "Confirmation instructions have been sent if required. Your current email remains active until Supabase confirms the change.");
+    $("emailForm").hidden = true;
+    renderEmailState();
+    setMessage("emailMessage", "Confirmation request sent. Follow the instructions in the email(s) from Supabase.");
   }
 
   async function updatePassword(event) {
@@ -283,7 +327,8 @@ export function createAccountController({ $, getSupabaseClient, getInteraction, 
 
     const previous = profile.preferences?.[key] !== false;
     const preferences = { ...(profile.preferences || {}), [key]: Boolean(value) };
-    getInteraction().setSoundsEnabled(Boolean(value));
+    if (key === "interfaceSounds") getInteraction().setSoundsEnabled(Boolean(value));
+    if (key === "customCursor") getInteraction().setCustomCursorEnabled(Boolean(value));
 
     const { data, error } = await getSupabaseClient().from("profiles")
       .update({ preferences })
@@ -292,8 +337,14 @@ export function createAccountController({ $, getSupabaseClient, getInteraction, 
       .single();
 
     if (error) {
-      getInteraction().setSoundsEnabled(previous);
-      $("interfaceSoundsToggle").checked = previous;
+      if (key === "interfaceSounds") {
+        getInteraction().setSoundsEnabled(previous);
+        $("interfaceSoundsToggle").checked = previous;
+      }
+      if (key === "customCursor") {
+        getInteraction().setCustomCursorEnabled(previous);
+        $("customCursorToggle").checked = previous;
+      }
       setMessage("preferencesMessage", error.message, true);
       return;
     }
@@ -308,6 +359,8 @@ export function createAccountController({ $, getSupabaseClient, getInteraction, 
     uploadAvatar,
     removeAvatar,
     updateEmail,
+    showEmailForm: () => { $("emailForm").hidden = false; $("newEmail").focus(); },
+    hideEmailForm: () => { $("emailForm").hidden = true; $("newEmail").value = ""; },
     updatePassword,
     updatePreference
   };
