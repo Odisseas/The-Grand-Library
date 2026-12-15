@@ -1,18 +1,17 @@
 console.info("[Grand Library] covers.js loaded");
 
-export function createRowCoverManager({
+export function createCoverManager({
   getBooks,
   getVisibleBooks,
-  getBookRows,
   metadataKey,
   readMetadataCache,
   lookupBookMetadata
 }) {
-  let rowCoverObserver = null;
-  const rowCoverQueue = [];
-  const rowCoverQueued = new Set();
-  let activeRowCoverLookups = 0;
-  const MAX_ROW_COVER_LOOKUPS = 2;
+  let coverObserver = null;
+  const coverQueue = [];
+  const coverQueued = new Set();
+  let activeLookups = 0;
+  const MAX_CONCURRENT_LOOKUPS = 2;
 
   function update(book, coverUrl) {
     if (!coverUrl) return;
@@ -25,33 +24,33 @@ export function createRowCoverManager({
       return;
     }
 
-    const slot = [...getBookRows().querySelectorAll(".book-cover-slot")]
-      .find(element => element.dataset.coverId === String(book.id));
+    const slots = [...document.querySelectorAll(".book-cover-slot")]
+      .filter(element => element.dataset.coverId === String(book.id));
 
-    if (!slot) return;
+    slots.forEach(slot => {
+      const image = document.createElement("img");
+      image.className = "book-cover-image";
+      image.alt = `Cover of ${book.title}`;
+      image.loading = "lazy";
+      image.decoding = "async";
 
-    const image = document.createElement("img");
-    image.className = "book-row-cover";
-    image.alt = `Cover of ${book.title}`;
-    image.loading = "lazy";
-    image.decoding = "async";
+      image.onerror = () => {
+        if (image.isConnected && slot.contains(image)) {
+          const placeholder = document.createElement("span");
+          placeholder.className = "book-cover-placeholder";
+          placeholder.setAttribute("aria-hidden", "true");
+          placeholder.textContent = "✧";
+          slot.replaceChildren(placeholder);
+        }
+      };
 
-    image.onerror = () => {
-      if (image.isConnected && slot.contains(image)) {
-        const placeholder = document.createElement("span");
-        placeholder.className = "book-row-cover-placeholder";
-        placeholder.setAttribute("aria-hidden", "true");
-        placeholder.textContent = "✧";
-        slot.replaceChildren(placeholder);
-      }
-    };
-
-    image.src = url.href;
-    slot.replaceChildren(image);
+      image.src = url.href;
+      slot.replaceChildren(image);
+    });
   }
 
   function queueLookup(slot) {
-    const book = getBooks().find(item => item.id === slot.dataset.coverId);
+    const book = getBooks().find(item => String(item.id) === slot.dataset.coverId);
     if (!book) return;
 
     const key = metadataKey(book);
@@ -62,57 +61,61 @@ export function createRowCoverManager({
       return;
     }
 
-    if (rowCoverQueued.has(key)) return;
+    if (coverQueued.has(key)) return;
 
-    rowCoverQueued.add(key);
-    rowCoverQueue.push(book);
+    coverQueued.add(key);
+    coverQueue.push(book);
     processQueue();
   }
 
   function processQueue() {
-    while (activeRowCoverLookups < MAX_ROW_COVER_LOOKUPS && rowCoverQueue.length) {
-      const book = rowCoverQueue.shift();
+    while (activeLookups < MAX_CONCURRENT_LOOKUPS && coverQueue.length) {
+      const book = coverQueue.shift();
       const key = metadataKey(book);
 
       if (!getVisibleBooks().some(item => item.id === book.id)) {
-        rowCoverQueued.delete(key);
+        coverQueued.delete(key);
         continue;
       }
 
-      activeRowCoverLookups++;
+      activeLookups++;
 
       lookupBookMetadata(book, false, metadata => {
         update(book, metadata?.cover);
       })
         .then(metadata => update(book, metadata?.cover))
-        .catch(error => console.warn("Row cover lookup failed:", error))
+        .catch(error => console.warn("Book cover lookup failed:", error))
         .finally(() => {
-          activeRowCoverLookups--;
+          activeLookups--;
+          coverQueued.delete(key);
           processQueue();
         });
     }
   }
 
-  function observe() {
-    if (rowCoverObserver) rowCoverObserver.disconnect();
+  function observe(container = document) {
+    if (coverObserver) {
+      coverObserver.disconnect();
+      coverObserver = null;
+    }
 
-    const slots = getBookRows().querySelectorAll(".book-cover-slot");
+    const slots = container.querySelectorAll(".book-cover-slot");
 
     if (!("IntersectionObserver" in window)) {
       slots.forEach(queueLookup);
       return;
     }
 
-    rowCoverObserver = new IntersectionObserver(entries => {
+    coverObserver = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
-        rowCoverObserver.unobserve(entry.target);
+        coverObserver.unobserve(entry.target);
         queueLookup(entry.target);
       });
     }, { root: null, rootMargin: "120px 0px", threshold: 0 });
 
     slots.forEach(slot => {
-      const book = getBooks().find(item => item.id === slot.dataset.coverId);
+      const book = getBooks().find(item => String(item.id) === slot.dataset.coverId);
       if (!book) return;
 
       const cached = readMetadataCache(book);
@@ -120,13 +123,16 @@ export function createRowCoverManager({
       if (cached) {
         update(book, cached.cover);
       } else {
-        rowCoverObserver.observe(slot);
+        coverObserver.observe(slot);
       }
     });
   }
 
   function disconnect() {
-    if (rowCoverObserver) rowCoverObserver.disconnect();
+    if (coverObserver) {
+      coverObserver.disconnect();
+      coverObserver = null;
+    }
   }
 
   return { observe, update, disconnect };
