@@ -10,7 +10,7 @@ import {
 import {
   deleteBookRecord
 } from "./data.js";
-import { createRowCoverManager } from "./covers.js";
+import { createCoverManager } from "./covers.js";
 import { createBookDetailsRenderer } from "./details.js";
 import { createReadingController } from "./readingController.js";
 import { createBookFormController } from "./bookForm.js";
@@ -38,10 +38,9 @@ const statusHues = {
 };
 
 
-const rowCovers = createRowCoverManager({
+const coverManager = createCoverManager({
   getBooks: () => books,
   getVisibleBooks: () => visibleBooks,
-  getBookRows: () => $("bookRows"),
   metadataKey,
   readMetadataCache,
   lookupBookMetadata
@@ -63,7 +62,7 @@ const libraryView = createLibraryView({
   getSettings: () => settings,
   setVisibleBooks: filtered => { visibleBooks = filtered; },
   filters,
-  rowCovers,
+  coverManager,
   statusHues
 });
 
@@ -87,7 +86,7 @@ const bookDetails = createBookDetailsController({
   getVisibleBooks: () => visibleBooks,
   getActiveDetailBookId: () => activeDetailBookId,
   setActiveDetailBookId: id => { activeDetailBookId = id; },
-  rowCovers,
+  coverManager,
   detailUI,
   readingController,
   lookupBookMetadata,

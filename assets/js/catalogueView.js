@@ -10,7 +10,7 @@ import {
 import { getEffectiveReadingStatus } from "./reading.js";
 import { isWishlistBook } from "./library.js";
 
-export function createCatalogueView({ $, rowCovers, statusHues, onDraw = () => {} }) {
+export function createCatalogueView({ $, coverManager, statusHues, onDraw = () => {} }) {
   let dataTable = null;
 
   function createBookRow(book, settings) {
@@ -56,7 +56,7 @@ export function createCatalogueView({ $, rowCovers, statusHues, onDraw = () => {
     row.innerHTML = `<td data-order="${escapeHtml(book.title || "")}" data-search="${escapeHtml(searchText)}">
         <div class="book-cell">
           <div class="book-cover-slot" data-cover-id="${escapeHtml(book.id)}">
-            <span class="book-row-cover-placeholder" aria-hidden="true">✧</span>
+            <span class="book-cover-placeholder" aria-hidden="true">✧</span>
           </div>
           <div class="book-info">
             <div class="book-title">${escapeHtml(book.title)}</div>
@@ -108,7 +108,7 @@ export function createCatalogueView({ $, rowCovers, statusHues, onDraw = () => {
         zeroRecords: "No books match your search or selected filters."
       },
       drawCallback: () => {
-        rowCovers.observe();
+        coverManager.observe($("bookRows"));
         onDraw();
       }
     });

@@ -90,14 +90,14 @@ tbody tr:hover{background:#f8f3e9}
   box-shadow: 0 3px 8px rgba(41, 43, 53, .13);
 }
 
-.book-row-cover {
+.book-cover-image {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.book-row-cover-placeholder {
+.book-cover-placeholder {
   display: grid;
   width: 100%;
   height: 100%;
