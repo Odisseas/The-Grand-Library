@@ -7,9 +7,7 @@ import {
 import {
   getEffectiveReadingStatus
 } from "./reading.js";
-import {
-  deleteBookRecord,
-} from "./data.js";
+import { deleteBookRecord } from "./data.js";
 import { createCoverManager } from "./covers.js";
 import { createBookDetailsRenderer } from "./details.js";
 import { createReadingController } from "./readingController.js";
@@ -84,7 +82,6 @@ const navigation = createNavigationController({
   $,
   getSupabaseClient: () => supabaseClient,
   getActiveUserId: () => activeUserId,
-  getReadingSessions: () => readingSessions,
   setReadingSessions: value => { readingSessions = value; },
   dashboard,
   render,
