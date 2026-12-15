@@ -56,3 +56,12 @@ For an existing live library, run `supabase/add_wishlist_override.sql` in the Su
 For an existing live library, run `supabase/add_catalogue_publication.sql` in the Supabase SQL Editor. The app saves the publication date returned by Google Books/Open Library separately from the manually entered `publicationYear` field. The table shows the manual year when present, otherwise it falls back to the year extracted from the catalogue date. This keeps edition-specific catalogue metadata separate from your own library record.
 
 Fresh installations get this column automatically from the updated `supabase/schema.sql`.
+
+
+## Reading-state integrity
+
+For an existing live library, run `supabase/reading_state_integrity.sql` in the Supabase SQL Editor before deploying the matching application changes. It adds explicit reading-session outcomes, installs a transactional save function for the Add/Edit dialog, and validates edition page-count changes in PostgreSQL.
+
+Existing closed sessions are retained with an `unknown` outcome because their historical completion/abandonment status cannot be inferred safely. New completed and abandoned sessions are recorded distinctly. The migration does not delete books, sessions, users, or settings.
+
+The Add/Edit dialog continues to edit reading status and pages read; it now saves through `save_book_record()` so book changes and session history stay consistent. The edition page-count action uses `update_book_page_count()`, which rejects a page count below recorded progress.
