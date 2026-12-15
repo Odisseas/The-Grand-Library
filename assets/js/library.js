@@ -11,12 +11,13 @@ const PRIORITY_SCORES = {
 };
 
 export function isWishlistBook(book) {
+  // An explicit manual override takes precedence over ownership and priority.
+  if (book.wishlist_override === true) return true;
+
   if (book.ownershipStatus !== "Not Owned") return false;
 
   const priorityScore = PRIORITY_SCORES[book.purchasePriority] ?? 0;
-  const manualScore = book.wishlist_override ? 5 : 0;
-
-  return Math.max(priorityScore, manualScore) >= WISHLIST_THRESHOLD;
+  return priorityScore >= WISHLIST_THRESHOLD;
 }
 
 export function filterBooks(books, {
