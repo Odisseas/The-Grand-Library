@@ -284,11 +284,22 @@ export function createAccountController({ $, getSupabaseClient, getInteraction, 
     }
 
     currentUser = data.user || currentUser;
-    pendingEmail = data.user?.new_email || email;
     $("newEmail").value = "";
     $("emailForm").hidden = true;
+
+    const confirmedImmediately = (data.user?.email || "").toLowerCase() === email.toLowerCase()
+      && !data.user?.new_email;
+
+    if (confirmedImmediately) {
+      pendingEmail = "";
+      $("accountCurrentEmail").textContent = data.user.email;
+      setMessage("emailMessage", "Your email address has been updated.");
+    } else {
+      pendingEmail = data.user?.new_email || email;
+      setMessage("emailMessage", "Confirmation request sent. Follow the instructions in the email(s) from Supabase.");
+    }
+
     renderEmailState();
-    setMessage("emailMessage", "Confirmation request sent. Follow the instructions in the email(s) from Supabase.");
   }
 
   async function updatePassword(event) {
