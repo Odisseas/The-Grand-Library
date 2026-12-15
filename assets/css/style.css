@@ -909,3 +909,116 @@ details[open] > summary .collapse-toggle-icon__vertical {
     transition: none;
   }
 }
+
+
+/* DataTables integration — keep the catalogue's existing visual language */
+.dt-container {
+  padding: 0 25px 18px;
+  color: var(--ink);
+  font-family: "DM Sans", sans-serif;
+  font-size: 12px;
+}
+
+.dt-container .dt-layout-row {
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+
+.dt-container .dt-layout-row:last-child {
+  margin: 12px 0 0;
+}
+
+.dt-container .dt-search input,
+.dt-container .dt-length select {
+  margin-left: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fffdf9;
+  color: var(--ink);
+  font: inherit;
+}
+
+.dt-container .dt-search input:focus,
+.dt-container .dt-length select:focus {
+  border-color: var(--gold);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(177,138,67,.12);
+}
+
+.dt-container .dt-info {
+  padding-top: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.dt-container .dt-paging .dt-paging-button {
+  min-width: 32px;
+  margin-left: 3px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fffdf9;
+  color: var(--ink) !important;
+  font-size: 11px;
+}
+
+.dt-container .dt-paging .dt-paging-button.current,
+.dt-container .dt-paging .dt-paging-button.current:hover {
+  border-color: var(--gold);
+  background: var(--wine);
+  color: #fff !important;
+}
+
+.dt-container .dt-paging .dt-paging-button:hover {
+  border-color: var(--gold);
+  background: #eee7da;
+  color: var(--wine) !important;
+}
+
+.dt-container .dt-paging .dt-paging-button.disabled {
+  opacity: .45;
+}
+
+.dt-container table.dataTable {
+  width: 100% !important;
+  margin: 0 !important;
+  border-collapse: collapse !important;
+}
+
+.dt-container table.dataTable thead th {
+  border-bottom: 1px solid var(--line);
+  background: #eee7da;
+}
+
+.dt-container table.dataTable tbody td {
+  border-top: 1px solid #eee8dd;
+}
+
+.dt-container table.dataTable tbody tr:hover > * {
+  box-shadow: inset 0 0 0 9999px #f1e8d8;
+}
+
+@media (max-width: 760px) {
+  .dt-container {
+    padding: 0 14px 14px;
+  }
+
+  .dt-container .dt-layout-row {
+    flex-wrap: wrap;
+  }
+
+  .dt-container .dt-search,
+  .dt-container .dt-length {
+    width: 100%;
+  }
+
+  .dt-container .dt-search input {
+    width: min(100%, 260px);
+  }
+
+  .dt-container .dt-paging {
+    overflow-x: auto;
+  }
+}
