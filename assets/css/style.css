@@ -627,6 +627,10 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
   overflow: hidden;
 }
 
+.search-multi-select__control.has-selection .search-multi-select__placeholder {
+  flex: 0 0 0;
+}
+
 .search-multi-select__placeholder {
   flex: 1 1 auto;
   min-width: 0;
@@ -725,6 +729,11 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
   border: 1px solid var(--line);
   border-radius: 6px;
   background: #fffdf9;
+}
+
+.search-multi-select__search-wrap:focus-within {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(177, 138, 67, .12);
 }
 
 .search-multi-select__search-wrap svg {
