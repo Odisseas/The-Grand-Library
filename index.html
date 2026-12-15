@@ -76,7 +76,9 @@
               <span>Bookshelf</span>
             </button>
           </div>
-        </div>        
+          <button class="clear-filters-button" id="clearAllFilters" type="button"
+            aria-hidden="true" tabindex="-1">Clear filters ×</button>
+        </div>
         <div class="toolbar" id="toolbar">
           <label class="search-wrap" for="librarySearch">
             <span aria-hidden="true">⌕</span>
@@ -108,28 +110,12 @@
             <option value="">All genres</option>
           </select>
         
-          <details class="filter-dropdown" id="subgenreFilter">
-            <summary>All subgenres</summary>
-            <div class="filter-dropdown__menu">
-              <div class="filter-dropdown__actions">
-                <span>Select any</span>
-                <button type="button" data-clear-filter="subgenre">Clear</button>
-              </div>
-              <div class="filter-dropdown__list" id="subgenreFilterOptions" role="group" aria-label="Subgenre options"></div>
-            </div>
-          </details>
-        
-          <details class="filter-dropdown" id="themeFilter">
-            <summary>All themes</summary>
-            <div class="filter-dropdown__menu">
-              <div class="filter-dropdown__actions">
-                <span>Select any</span>
-                <button type="button" data-clear-filter="theme">Clear</button>
-              </div>
-              <div class="filter-dropdown__list" id="themeFilterOptions" role="group" aria-label="Theme options"></div>
-            </div>
-          </details>
-          <button class="clear-filters-button" id="clearAllFilters" type="button" hidden>Clear filters ×</button>
+          <div class="filter-multi-field" id="subgenreFilter">
+            <div id="subgenreFilterOptions" aria-label="Filter by subgenre"></div>
+          </div>
+          <div class="filter-multi-field" id="themeFilter">
+            <div id="themeFilterOptions" aria-label="Filter by theme"></div>
+          </div>
         </div>
 
         <div id="libraryContent">
@@ -151,7 +137,7 @@
       <label class="field field-wide">Book title *<input id="title" required maxlength="300" placeholder="The name of the book"></label>
       <label class="field">Author<input id="author" maxlength="300" placeholder="Author name"></label><label class="field">Series / Universe<input id="series" maxlength="300" placeholder="Series or universe"></label>
       <label class="field">Book number<input id="bookNumber" maxlength="50" placeholder="e.g. 1, 2.5"></label><label class="field">Genre<select id="genre"></select></label>
-      <label class="field">Subgenres<select id="subgenres" multiple size="5"></select><small>Use Ctrl (Windows) to select multiple options.</small></label><label class="field">Themes<select id="themes" multiple size="7"></select><small>Use Ctrl (Windows) to select multiple options.</small></label>
+      <label class="field">Subgenres<div id="subgenresPicker"></div></label><label class="field">Themes<div id="themesPicker"></div></label>
       <label class="field">Publication year<input id="publicationYear" inputmode="numeric" maxlength="10"></label>
       <label class="field">Total pages
         <input id="pages" type="number" min="1" step="1" inputmode="numeric" placeholder="Edition page count">
