@@ -223,7 +223,7 @@ function setActivePage(page, persist = true) {
 }
 
 function restoreActivePage(userId) {
-  let page = "dashboard";
+  let page = "library";
   try {
     const saved = localStorage.getItem(APP_PAGE_STORAGE_PREFIX + userId);
     if (["dashboard", "library"].includes(saved)) page = saved;
@@ -281,8 +281,11 @@ $("dashboardContent").addEventListener("click", event => {
   }
 });
 
-document.querySelectorAll("[data-app-page-link]").forEach(button => {
-  button.addEventListener("click", () => setActivePage(button.dataset.appPageLink));
+document.querySelectorAll("[data-app-page-link]").forEach(link => {
+  link.addEventListener("click", event => {
+    event.preventDefault();
+    setActivePage(link.dataset.appPageLink);
+  });
 });
 document.querySelectorAll("[data-library-view]").forEach(trigger => {
   trigger.addEventListener("click", () => {
