@@ -15,7 +15,7 @@ export function createNavigationController({
   const APP_PAGE_STORAGE_PREFIX = "grandLibrary:activePage:v1:";
 
   function setActivePage(page, persist = true) {
-    if (!["dashboard", "library"].includes(page)) return;
+    if (!["dashboard", "library", "account"].includes(page)) return;
 
     const currentPage = [...document.querySelectorAll("[data-app-page]")]
       .find(section => !section.hidden)?.dataset.appPage;
@@ -52,7 +52,7 @@ export function createNavigationController({
 
     try {
       const saved = localStorage.getItem(APP_PAGE_STORAGE_PREFIX + userId);
-      if (["dashboard", "library"].includes(saved)) page = saved;
+      if (["dashboard", "library", "account"].includes(saved)) page = saved;
     } catch (error) {
       console.warn("[Grand Library] Could not restore active page.", error);
     }
