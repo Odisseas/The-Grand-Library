@@ -954,6 +954,11 @@ footer{display:flex;justify-content:space-between;color:#918879;font-size:9px;le
   border-color: rgba(46, 160, 110, 0.2);
 }
 
+.reading-history__item.is-abandoned {
+  background: rgba(120, 131, 140, 0.045);
+  border-color: rgba(120, 131, 140, 0.22);
+}
+
 .reading-history__label {
   min-width: 90px;
   font-size: 0.78rem;
