@@ -97,7 +97,7 @@ export function createLibraryView({
     $("emptyState").hidden = filtered.length !== 0 || books.length !== 0;
 
     setVisibleBooks(filtered);
-    viewCoordinator.render(filtered, settings);
+    viewCoordinator.render(filtered, settings, books.length === 0);
     updateClearFiltersVisibility();
   }
 
