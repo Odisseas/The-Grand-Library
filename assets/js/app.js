@@ -79,7 +79,6 @@ const dashboard = createDashboardRenderer({
 });
 
 const navigation = createNavigationController({
-  $,
   getSupabaseClient: () => supabaseClient,
   getActiveUserId: () => activeUserId,
   setReadingSessions: value => { readingSessions = value; },
