@@ -2660,3 +2660,32 @@ body.has-custom-cursor.cursor-pressed .grand-cursor--ring {
     flex-basis: 86px;
   }
 }
+
+
+.account-signout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 19px;
+  margin-top: 19px;
+  border-top: 1px solid var(--line);
+}
+.account-signout > div {
+  display: grid;
+  gap: 5px;
+}
+.account-signout strong {
+  color: var(--ink);
+  font-size: 12px;
+}
+.account-signout small {
+  color: #898174;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.account-signout .button {
+  flex: 0 0 auto;
+  color: var(--wine);
+  border-color: #d9c7c5;
+}
