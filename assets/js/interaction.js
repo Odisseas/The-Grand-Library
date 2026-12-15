@@ -41,6 +41,7 @@ export function createInteractionManager({ getSupabaseClient }) {
         element.pause();
         element.currentTime = 0;
       });
+      audio.clear();
     }
 
     updateCursorAvailability();
@@ -108,11 +109,12 @@ export function createInteractionManager({ getSupabaseClient }) {
   }
 
   function handleDocumentClick(event) {
-    const target = event.target.closest("button, a, [role='button'], [data-row-id], .dashboard-book");
+    const origin = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const target = origin?.closest("button, a, [role='button'], [data-row-id], .dashboard-book");
     if (!target || target.disabled) return;
 
     if (target.closest("[data-app-page-link]")) return;
-    if (target.closest("#addBookBtn, #emptyAddBtn, #detailEditBtn, [data-edit]")) return;
+    if (target.closest("#addBookBtn, #emptyAddBtn, #detailEditBtn, [data-edit], .dashboard-book")) return;
     if (target.closest("[data-row-id]") && !target.closest("[data-delete]")) return;
     if (target.closest("#detailCloseBtn, #closeDialog, #cancelDialog")) return;
 
