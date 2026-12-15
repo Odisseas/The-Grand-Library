@@ -33,8 +33,10 @@ export function createBookshelfView({ $, coverManager, statusHues }) {
     ].filter(Boolean).join("");
 
     return `<article class="bookshelf-card" data-row-id="${escapeHtml(book.id)}" tabindex="0" aria-label="View details for ${escapeHtml(book.title)}">
-      <div class="bookshelf-card__cover book-cover-slot" data-cover-slot data-cover-id="${escapeHtml(book.id)}">
-        <span class="book-cover-placeholder" aria-hidden="true">✧</span>
+      <div class="bookshelf-card__cover-frame">
+        <div class="bookshelf-card__cover book-cover-slot" data-cover-slot data-cover-id="${escapeHtml(book.id)}">
+          <span class="book-cover-placeholder" aria-hidden="true">✧</span>
+        </div>
         ${coverBadges ? `<div class="bookshelf-card__cover-badges">${coverBadges}</div>` : ""}
       </div>
       <div class="bookshelf-card__body">
