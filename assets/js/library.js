@@ -20,7 +20,6 @@ export function isWishlistBook(book) {
 }
 
 export function filterBooks(books, {
-  query = "",
   status = "",
   genre = "",
   selectedSubgenres = [],
@@ -31,20 +30,11 @@ export function filterBooks(books, {
     selectedValues.some(value => (bookValues || []).includes(value));
 
   return books.filter(book => {
-    const hay = [
-      book.title,
-      book.author,
-      book.series,
-      ...(book.themes || []),
-      ...(book.subgenres || [])
-    ].join(" ").toLowerCase();
-
     return (
-      (!query || hay.includes(query)) &&
       (!status || getEffectiveReadingStatus(book) === status) &&
       (!genre || book.genre === genre) &&
       matchesAny(book.subgenres, selectedSubgenres) &&
       matchesAny(book.themes, selectedThemes)
     );
-  }).sort((a, b) => a.title.localeCompare(b.title));
+  });
 }
