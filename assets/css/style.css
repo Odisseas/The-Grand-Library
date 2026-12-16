@@ -4234,10 +4234,9 @@ body.has-custom-cursor.cursor-hover .grand-cursor--orbit {
   color: var(--ink);
   text-align: left;
   cursor: pointer;
-  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+  transition: background .18s ease, border-color .18s ease;
 }
 .dashboard-series__book:hover {
-  transform: translateY(-1px);
   border-color: var(--line);
   background: var(--surface-hover);
 }
@@ -4648,10 +4647,9 @@ body.has-custom-cursor.cursor-hover .grand-cursor--orbit {
   color: var(--ink);
   text-align: left;
   cursor: pointer;
-  transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
+  transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
 }
 .forgotten-treasures__book:hover {
-  transform: translateY(-2px);
   border-color: var(--gold);
   background: var(--surface-hover);
   box-shadow: 0 8px 20px color-mix(in oklch, var(--ink) 8%, transparent);
@@ -4715,7 +4713,7 @@ body.has-custom-cursor.cursor-hover .grand-cursor--orbit {
   transition: transform .18s ease;
 }
 .forgotten-treasures__book:hover .forgotten-treasures__action span {
-  transform: translate(2px, -2px);
+  color: var(--gold-hover);
 }
 .forgotten-treasures__empty {
   grid-column: 1 / -1;
