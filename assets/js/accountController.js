@@ -5,7 +5,7 @@ const MAX_AVATAR_BYTES = 3 * 1024 * 1024;
 const MAX_SOURCE_BYTES = 12 * 1024 * 1024;
 const AVAILABLE_THEMES = new Set(["archivist", "midnight", "forest", "rosewood", "coastal", "astral"]);
 const AVAILABLE_TYPOGRAPHIES = new Set(["auto", "literary", "classical", "editorial", "modern"]);
-const AVAILABLE_CURSORS = new Set(["original", "precision"]);
+const AVAILABLE_CURSORS = new Set(["original", "precision", "reticle"]);
 
 export function createAccountController({ $, getSupabaseClient, getInteraction, toast }) {
   let currentUser = null;
