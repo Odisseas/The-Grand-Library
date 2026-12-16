@@ -188,6 +188,16 @@ export function createBookDetailsRenderer({ $, getSettings, statusHues }) {
         `}
       </div>
   
+      <section class="book-progress-history" aria-labelledby="bookProgressHistoryTitle">
+        <div class="book-progress-history__heading">
+          <span class="detail-chip-group__label" id="bookProgressHistoryTitle">PROGRESS TIMELINE</span>
+          <span>By reading session</span>
+        </div>
+        <div id="bookProgressHistory">
+          <p class="book-progress-history__empty">Loading page history…</p>
+        </div>
+      </section>
+
       <section class="reading-history" id="readingHistory">
         <details class="reading-history__collapse">
           <summary class="reading-history__summary">
