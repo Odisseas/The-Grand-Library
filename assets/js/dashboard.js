@@ -4,6 +4,7 @@ import { escapeHtml } from "./utils.js";
 import { getEffectiveReadingStatus, formatReadingDate } from "./reading.js";
 import { renderDashboardInsights } from "./dashboardInsights.js";
 import { createReadingActivityChart, destroyReadingChart, getReadingActivitySummary } from "./readingCharts.js";
+import { groupBooksIntoSeries } from "./seriesTracker.js";
 
 export function createDashboardRenderer({ $, getBooks, getSessions, getProgressLogs, onOpenBook }) {
   const currentYear = new Date().getFullYear();
@@ -59,6 +60,73 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
             ? '<div class="reading-activity-card__chart"><canvas id="readingActivityChart" role="img" aria-label="Pages read over the selected period"></canvas></div>'
             : `<p class="reading-activity-card__empty">${progressLogs.length ? "No pages were recorded in this period." : "Your reading activity will appear here as you update page progress."}</p>`}
         <p class="reading-activity-card__footnote">Tracking starts with future progress updates. Initial page positions and earlier reading activity are not reconstructed.</p>
+      </section>
+    `;
+
+    const seriesData = groupBooksIntoSeries(books, getEffectiveReadingStatus);
+    const seriesMarkup = `
+      <section class="dashboard-series" aria-labelledby="dashboardSeriesTitle">
+        <header class="dashboard-series__heading">
+          <div>
+            <p class="eyebrow">THE COLLECTION</p>
+            <h2 id="dashboardSeriesTitle">Series tracker</h2>
+            <p>Follow the volumes you've catalogued and see how far through them you've read.</p>
+          </div>
+          <div class="dashboard-series__summary">
+            <strong>${seriesData.groups.length.toLocaleString()}</strong>
+            <span>series · ${seriesData.cataloguedVolumeCount.toLocaleString()} volumes</span>
+          </div>
+        </header>
+        <div class="dashboard-series__list">
+          ${seriesData.groups.length
+            ? seriesData.groups.map(group => {
+                const percent = Math.round(group.completedCount / group.books.length * 100);
+                return `
+                  <details class="dashboard-series__item">
+                    <summary class="dashboard-series__summary-row">
+                      <span class="dashboard-series__identity">
+                        <strong>${escapeHtml(group.name)}</strong>
+                        <small>${group.books.length} catalogued volumes</small>
+                      </span>
+                      <span class="dashboard-series__progress">
+                        <span>${group.completedCount} of ${group.books.length} completed</span>
+                        <span class="dashboard-series__track" aria-label="${percent}% of catalogued volumes completed">
+                          <span style="width:${percent}%"></span>
+                        </span>
+                      </span>
+                      <svg class="collapse-toggle-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                        <path class="collapse-toggle-icon__line" d="M4 10h12"/>
+                        <path class="collapse-toggle-icon__vertical" d="M10 4v12"/>
+                      </svg>
+                    </summary>
+                    <div class="dashboard-series__volumes">
+                      ${group.books.map(book => {
+                        const status = book.readingStatus === "On Hold" ? "On hold" : book.effectiveStatus || "Unknown";
+                        const statusClass = book.effectiveStatus === "Completed" ? "is-completed"
+                          : ["Currently Reading", "Re-reading"].includes(book.effectiveStatus) ? "is-reading"
+                          : book.readingStatus === "On Hold" ? "is-hold" : "is-unread";
+                        const volume = book.bookNumber ? `No. ${escapeHtml(book.bookNumber)}` : "Unnumbered";
+                        return `
+                          <button class="dashboard-series__book ${statusClass}" type="button"
+                            data-series-book="${escapeHtml(book.id)}"
+                            aria-label="Open ${escapeHtml(book.title)}, ${volume}, ${escapeHtml(status)}">
+                            <span class="dashboard-series__volume-number">${volume}</span>
+                            <span class="dashboard-series__book-info">
+                              <strong>${escapeHtml(book.title)}</strong>
+                              <small>${escapeHtml(status)}</small>
+                            </span>
+                          </button>
+                        `;
+                      }).join("")}
+                    </div>
+                  </details>
+                `;
+              }).join("")
+            : '<p class="dashboard-series__empty">Series will appear here once at least two books from the same series are in the Library.</p>'}
+        </div>
+        ${seriesData.singleVolumeSeriesCount
+          ? `<p class="dashboard-series__footnote">${seriesData.singleVolumeSeriesCount} other ${seriesData.singleVolumeSeriesCount === 1 ? "series has" : "series have"} one catalogued volume and will appear here when another is added.</p>`
+          : ""}
       </section>
     `;
 
@@ -234,6 +302,8 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
         </section>
       </div>
 
+      ${seriesMarkup}
+
       ${activityMarkup}
 
       ${insightsMarkup}
@@ -300,6 +370,13 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
     };
 
     content.onclick = event => {
+      const seriesBookTrigger = event.target.closest("[data-series-book]");
+      if (seriesBookTrigger) {
+        const book = booksById.get(seriesBookTrigger.dataset.seriesBook);
+        if (book) onOpenBook(book);
+        return;
+      }
+
       const metricTrigger = event.target.closest("[data-dashboard-metric]");
       if (metricTrigger) {
         openMetric(metricTrigger.dataset.dashboardMetric);
