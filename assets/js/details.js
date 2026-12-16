@@ -186,33 +186,38 @@ export function createBookDetailsRenderer({ $, getSettings, statusHues }) {
             </p>
           ` : ""}
         `}
-      </div>
-  
-      <section class="book-progress-history" aria-labelledby="bookProgressHistoryTitle">
-        <details class="book-progress-history__collapse">
-          <summary class="book-progress-history__summary">
-            <span class="book-progress-history__title" id="bookProgressHistoryTitle">Progress timeline</span>
-            <span class="book-progress-history__meta" id="bookProgressHistoryMeta">Loading…</span>
-            <span class="book-progress-history__chevron" aria-hidden="true">⌄</span>
-          </summary>
-          <div class="book-progress-history__content" id="bookProgressHistory">
-            <p class="book-progress-history__empty">Loading page history…</p>
-          </div>
-        </details>
-      </section>
+        <div class="reading-progress__history">
+          <details class="reading-history__collapse book-progress-timeline" id="bookProgressTimeline">
+            <summary class="reading-history__summary">
+              <span class="reading-history__title" id="bookProgressHistoryTitle">Progress timeline</span>
+              <span class="reading-history__count" id="bookProgressHistoryMeta">Loading…</span>
+              <svg class="collapse-toggle-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                <path class="collapse-toggle-icon__line" d="M4 10h12"/>
+                <path class="collapse-toggle-icon__vertical" d="M10 4v12"/>
+              </svg>
+            </summary>
+            <div class="reading-history__content" id="bookProgressHistory">
+              <p class="book-progress-history__empty">Loading page history…</p>
+            </div>
+          </details>
 
-      <section class="reading-history" id="readingHistory">
-        <details class="reading-history__collapse">
-          <summary class="reading-history__summary">
-            <span class="reading-history__title">Reading history</span>
-            <span class="reading-history__count">Loading…</span>
-            <span class="reading-history__chevron">⌄</span>
-          </summary>
-          <div class="reading-history__content">
-            <p class="reading-history__empty">Loading reading sessions…</p>
+          <div id="readingHistory" class="reading-progress__history-entry">
+            <details class="reading-history__collapse">
+              <summary class="reading-history__summary">
+                <span class="reading-history__title">Reading history</span>
+                <span class="reading-history__count">Loading…</span>
+                <svg class="collapse-toggle-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                  <path class="collapse-toggle-icon__line" d="M4 10h12"/>
+                  <path class="collapse-toggle-icon__vertical" d="M10 4v12"/>
+                </svg>
+              </summary>
+              <div class="reading-history__content">
+                <p class="reading-history__empty">Loading reading sessions…</p>
+              </div>
+            </details>
           </div>
-        </details>
-      </section>
+        </div>
+      </div>
   
       ${book.notes ? `
         <div class="detail-notes">
