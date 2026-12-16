@@ -5,6 +5,7 @@ import { getEffectiveReadingStatus, formatReadingDate } from "./reading.js";
 import { renderDashboardInsights } from "./dashboardInsights.js";
 import { createReadingActivityChart, destroyReadingChart, getReadingActivitySummary } from "./readingCharts.js";
 import { groupBooksIntoSeries } from "./seriesTracker.js";
+import { getForgottenTreasures } from "./forgottenTreasures.js";
 
 function localDayKey(date) {
   const year = date.getFullYear();
@@ -188,6 +189,43 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
             ? '<div class="reading-activity-card__chart"><canvas id="readingActivityChart" role="img" aria-label="Pages read over the selected period"></canvas></div>'
             : `<p class="reading-activity-card__empty">${progressLogs.length ? "No pages were recorded in this period." : "Your reading activity will appear here as you update page progress."}</p>`}
         <p class="reading-activity-card__footnote">Tracking starts with future progress updates. Initial page positions and earlier reading activity are not reconstructed.</p>
+      </section>
+    `;
+
+    const forgottenTreasures = getForgottenTreasures(books, getEffectiveReadingStatus);
+    const forgottenTreasuresMarkup = `
+      <section class="forgotten-treasures" aria-labelledby="forgottenTreasuresTitle">
+        <header class="forgotten-treasures__heading">
+          <div>
+            <p class="eyebrow">THE SHELF OF POSSIBILITIES</p>
+            <h2 id="forgottenTreasuresTitle">Forgotten treasures</h2>
+            <p>Good stories have a way of waiting patiently. Here are some of the oldest unread books in your collection.</p>
+          </div>
+          <div class="forgotten-treasures__count">
+            <strong>${forgottenTreasures.total.toLocaleString()}</strong>
+            <span>waiting to be read</span>
+          </div>
+        </header>
+        <div class="forgotten-treasures__grid">
+          ${forgottenTreasures.books.length
+            ? forgottenTreasures.books.map((book, index) => {
+                const added = book.created_at ? formatReadingDate(book.created_at) : "Added date unavailable";
+                const detail = [book.series, book.genre].filter(Boolean).join(" · ");
+                return `
+                  <button class="forgotten-treasures__book" type="button" data-treasure-book="${escapeHtml(book.id)}">
+                    <span class="forgotten-treasures__book-top">
+                      <span class="forgotten-treasures__number">0${index + 1}</span>
+                      <span class="forgotten-treasures__added">In the library since ${escapeHtml(added)}</span>
+                    </span>
+                    <span class="forgotten-treasures__title">${escapeHtml(book.title)}</span>
+                    <span class="forgotten-treasures__author">${escapeHtml(book.author || "Unknown author")}</span>
+                    ${detail ? `<span class="forgotten-treasures__detail">${escapeHtml(detail)}</span>` : ""}
+                    <span class="forgotten-treasures__action">Rediscover this book <span aria-hidden="true">↗</span></span>
+                  </button>
+                `;
+              }).join("")
+            : '<p class="forgotten-treasures__empty">No unread books are currently marked as Not Started. Update a book’s reading status to bring it onto this shelf.</p>'}
+        </div>
       </section>
     `;
 
@@ -443,6 +481,8 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
         </section>
       </div>
 
+      ${forgottenTreasuresMarkup}
+
       ${seriesMarkup}
 
       ${activityMarkup}
@@ -513,6 +553,13 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
     };
 
     content.onclick = event => {
+      const treasureBookTrigger = event.target.closest("[data-treasure-book]");
+      if (treasureBookTrigger) {
+        const book = booksById.get(treasureBookTrigger.dataset.treasureBook);
+        if (book) onOpenBook(book);
+        return;
+      }
+
       const seriesBookTrigger = event.target.closest("[data-series-book]");
       if (seriesBookTrigger) {
         const book = booksById.get(seriesBookTrigger.dataset.seriesBook);

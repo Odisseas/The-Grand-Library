@@ -4580,3 +4580,171 @@ body.has-custom-cursor.cursor-hover .grand-cursor--orbit {
   border-color: var(--gold);
   box-shadow: 0 0 0 2px var(--focus-ring);
 }
+
+
+/* Forgotten Treasures — a quiet invitation back to the unread shelf. */
+.forgotten-treasures {
+  margin-top: 30px;
+  padding: 27px 0 4px;
+  border-top: 1px solid var(--line);
+}
+.forgotten-treasures__heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 19px;
+}
+.forgotten-treasures__heading .eyebrow {
+  margin: 0 0 7px;
+  color: var(--gold);
+}
+.forgotten-treasures__heading h2 {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font: 600 29px var(--font-display);
+  letter-spacing: -.025em;
+}
+.forgotten-treasures__heading p:last-child {
+  max-width: 650px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.forgotten-treasures__count {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  padding-bottom: 2px;
+}
+.forgotten-treasures__count strong {
+  color: var(--ink);
+  font: 600 30px var(--font-display);
+  line-height: 1;
+}
+.forgotten-treasures__count span {
+  margin-top: 5px;
+  color: var(--text-quiet);
+  font-size: 11px;
+}
+.forgotten-treasures__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.forgotten-treasures__book {
+  display: flex;
+  min-width: 0;
+  min-height: 178px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px 17px 14px;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--gold);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.forgotten-treasures__book:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold);
+  background: var(--surface-hover);
+  box-shadow: 0 8px 20px color-mix(in oklch, var(--ink) 8%, transparent);
+}
+.forgotten-treasures__book:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.forgotten-treasures__book-top {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.forgotten-treasures__number {
+  color: var(--gold);
+  font: 600 13px var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.forgotten-treasures__added {
+  overflow: hidden;
+  color: var(--text-quiet);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.forgotten-treasures__title {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink);
+  font: 600 18px/1.3 var(--font-display);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.forgotten-treasures__author {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.forgotten-treasures__detail {
+  margin-top: 8px;
+  color: var(--text-quiet);
+  font-size: 10px;
+}
+.forgotten-treasures__action {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 14px;
+  color: var(--reading-title);
+  font-size: 11px;
+  font-weight: 600;
+}
+.forgotten-treasures__action span {
+  font-size: 15px;
+  transition: transform .18s ease;
+}
+.forgotten-treasures__book:hover .forgotten-treasures__action span {
+  transform: translate(2px, -2px);
+}
+.forgotten-treasures__empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 20px 10px;
+  color: var(--text-quiet);
+  font-size: 12px;
+  line-height: 1.6;
+}
+@media (max-width: 850px) {
+  .forgotten-treasures__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .forgotten-treasures__book:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (max-width: 620px) {
+  .forgotten-treasures { margin-top: 24px; padding-top: 22px; }
+  .forgotten-treasures__heading { align-items: flex-start; gap: 12px; }
+  .forgotten-treasures__heading h2 { font-size: 25px; }
+  .forgotten-treasures__count strong { font-size: 25px; }
+  .forgotten-treasures__grid { grid-template-columns: 1fr; }
+  .forgotten-treasures__book:last-child:nth-child(odd) { grid-column: auto; }
+  .forgotten-treasures__book { min-height: 155px; }
+}
+@media (max-width: 420px) {
+  .forgotten-treasures__heading { flex-direction: column; }
+  .forgotten-treasures__count { align-items: flex-start; flex-direction: row; gap: 8px; }
+  .forgotten-treasures__count span { align-self: flex-end; margin-bottom: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .forgotten-treasures__book,
+  .forgotten-treasures__action span { transition: none; }
+  .forgotten-treasures__book:hover { transform: none; }
+}
