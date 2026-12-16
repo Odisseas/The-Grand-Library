@@ -4563,3 +4563,20 @@ body.has-custom-cursor.cursor-hover .grand-cursor--orbit {
   .reading-streaks__metrics article > span { font-size: 10px; }
   .reading-streaks__metrics small { font-size: 10px; }
 }
+
+
+/* Briefly spotlight a form field opened from a catalogue correction action. */
+.field.is-focus-target {
+  position: relative;
+  padding: 11px;
+  margin: -11px;
+  border: 1px solid var(--gold);
+  border-radius: 9px;
+  background: var(--surface-hover);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+  transition: background .18s ease, box-shadow .18s ease;
+}
+.field.is-focus-target input {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}

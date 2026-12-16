@@ -175,6 +175,14 @@ export function createBookDetailsController({
       if (metadata) {
         await persistCatalogueCategories(book, metadata);
         await persistCataloguePublication(book, metadata);
+        const suggestedPageCount = Number(metadata.pageCount);
+        if (Number.isSafeInteger(suggestedPageCount) && suggestedPageCount > 0) {
+          await readingController.saveOnlinePageCount(suggestedPageCount, {
+            bookId: book.id,
+            onlyIfMissing: true,
+            silent: true
+          });
+        }
       }
 
       if (isCurrent()) {
@@ -223,6 +231,14 @@ export function createBookDetailsController({
       if (metadata) {
         await persistCatalogueCategories(book, metadata);
         await persistCataloguePublication(book, metadata);
+        const suggestedPageCount = Number(metadata.pageCount);
+        if (Number.isSafeInteger(suggestedPageCount) && suggestedPageCount > 0) {
+          await readingController.saveOnlinePageCount(suggestedPageCount, {
+            bookId: book.id,
+            onlyIfMissing: true,
+            silent: true
+          });
+        }
       }
 
       if (isCurrent()) {
