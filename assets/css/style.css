@@ -4356,3 +4356,5 @@ body.has-custom-cursor.cursor-hover .grand-cursor--orbit {
 .dashboard-series__book-track { display: block; width: 100%; height: 3px; overflow: hidden; border-radius: 99px; background: var(--reading-track); }
 .dashboard-series__book-track > span { display: block; height: 100%; border-radius: inherit; background: var(--reading-title); transition: width .25s ease; }
 @media (prefers-reduced-motion: reduce) { .dashboard-series__book-track > span { transition: none; } }
+
+.dashboard-series__track > span { background: var(--green); }
