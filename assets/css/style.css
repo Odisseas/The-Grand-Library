@@ -2022,19 +2022,31 @@ details[open] > summary .collapse-toggle-icon__vertical {
 }
 
 .grand-cursor--ring {
-  width: 35px;
-  height: 35px;
-  border: 1px solid rgba(208, 177, 119, .92);
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  border: 1px solid var(--cursor-outline);
   border-radius: 50%;
-  background: rgba(208, 177, 119, .025);
-  box-shadow: 0 0 0 7px rgba(208, 177, 119, .10), 0 0 24px rgba(208, 177, 119, .13);
+  background: var(--cursor-wash);
+  box-shadow: 0 0 0 7px var(--cursor-hover-wash), 0 0 24px var(--cursor-shadow);
+  color: var(--cursor-ink);
   transition:
     width .18s ease,
     height .18s ease,
     box-shadow .18s ease,
     border-color .18s ease,
-    opacity .14s ease;
+    opacity .14s ease,
+    background .18s ease;
 }
+.grand-cursor__glyph { display: grid; place-items: center; width: 30px; height: 30px; }
+.grand-cursor__glyph svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px var(--cursor-shadow)); }
+.grand-cursor--orbit { pointer-events: none; }
+.grand-cursor--ring[data-cursor-style="quill"] { width: 35px; height: 35px; border-radius: 46% 54% 48% 52%; transform-origin: center; }
+.grand-cursor--ring[data-cursor-style="quill"] .grand-cursor__glyph { width: 34px; height: 34px; transform: rotate(-18deg); }
+.grand-cursor--ring[data-cursor-style="magnifier"] .grand-cursor__glyph { width: 31px; height: 31px; }
+.grand-cursor--ring[data-cursor-style="compass"] { border-style: dashed; }
+.grand-cursor--ring[data-cursor-style="compass"] .grand-cursor__glyph { width: 31px; height: 31px; }
 
 body.has-custom-cursor {
   cursor: none !important;
@@ -2067,17 +2079,20 @@ body.has-custom-cursor.cursor-over-text .grand-cursor {
 }
 
 body.has-custom-cursor.cursor-hover .grand-cursor--ring {
-  width: 43px;
-  height: 43px;
-  border-color: rgba(235, 211, 165, .98);
-  box-shadow: 0 0 0 10px rgba(208, 177, 119, .12), 0 0 30px rgba(208, 177, 119, .20);
+  width: 45px;
+  height: 45px;
+  border-color: var(--cursor-ink);
+  box-shadow: 0 0 0 10px var(--cursor-hover-wash), 0 0 30px var(--cursor-shadow);
 }
+body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="quill"] .grand-cursor__glyph { transform: rotate(-8deg) scale(1.06); }
+body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="compass"] { border-style: solid; }
 
 body.has-custom-cursor.cursor-pressed .grand-cursor--ring {
-  width: 29px;
-  height: 29px;
-  box-shadow: 0 0 0 5px rgba(208, 177, 119, .10), 0 0 16px rgba(208, 177, 119, .15);
+  width: 32px;
+  height: 32px;
+  box-shadow: 0 0 0 5px var(--cursor-hover-wash), 0 0 16px var(--cursor-shadow);
 }
+body.has-custom-cursor.cursor-pressed .grand-cursor__glyph { transform: scale(.92); }
 
 @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
   body.has-custom-cursor,
@@ -4745,4 +4760,11 @@ body.has-custom-cursor.cursor-hover .grand-cursor--orbit {
   .forgotten-treasures__book,
   .forgotten-treasures__action span { transition: none; }
   .forgotten-treasures__book:hover { transform: none; }
+}
+
+
+/* Literary cursor collection — each shape inherits the active theme's cursor palette. */
+.grand-cursor__glyph svg { transition: transform .18s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .grand-cursor, .grand-cursor--ring, .grand-cursor__glyph svg { transition: none !important; }
 }
