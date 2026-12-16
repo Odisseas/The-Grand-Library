@@ -7,6 +7,7 @@ export function createNavigationController({
   getActiveUserId,
   setReadingSessions,
   setReadingProgressLogs,
+  setReadingMembers,
   dashboard,
   render,
   toast,
@@ -67,9 +68,10 @@ export function createNavigationController({
     const requestId = ++dashboardRequestId;
 
     try {
-      const [sessionsResult, progressResult] = await Promise.all([
+      const [sessionsResult, progressResult, readersResult] = await Promise.all([
         fetchAllReadingSessions(getSupabaseClient()),
-        fetchAllReadingProgressLogs(getSupabaseClient())
+        fetchAllReadingProgressLogs(getSupabaseClient()),
+        getSupabaseClient().from("profiles").select("user_id, display_name")
       ]);
 
       if (requestId !== dashboardRequestId) return;
@@ -88,6 +90,13 @@ export function createNavigationController({
         setReadingProgressLogs(progressResult.data || []);
       }
 
+      if (readersResult.error) {
+        console.warn("[DASHBOARD READERS] Profile names could not be loaded.", readersResult.error);
+        setReadingMembers([]);
+      } else {
+        setReadingMembers(readersResult.data || []);
+      }
+
       if (sessionsResult.error || progressResult.error) {
         toast("Some dashboard history could not be loaded. Check the Supabase reading-progress migration.");
       }
@@ -98,6 +107,7 @@ export function createNavigationController({
       console.error("[DASHBOARD HISTORY ERROR]", error);
       setReadingSessions([]);
       setReadingProgressLogs(null);
+      setReadingMembers([]);
       dashboard.render();
       toast("Reading history could not be loaded. Other dashboard information is still available.");
     }

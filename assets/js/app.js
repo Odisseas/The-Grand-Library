@@ -31,6 +31,7 @@ let visibleBooks = [];
 let activeDetailBookId = null;
 let readingSessions = [];
 let readingProgressLogs = null;
+let readingMembers = [];
 let activeUserId = null;
 const $ = id => document.getElementById(id);
 const interaction = createInteractionManager({ getSupabaseClient: () => supabaseClient });
@@ -86,6 +87,8 @@ const dashboard = createDashboardRenderer({
   getBooks: () => books,
   getSessions: () => readingSessions,
   getProgressLogs: () => readingProgressLogs,
+  getReaders: () => readingMembers,
+  getActiveUserId: () => activeUserId,
   onOpenBook: openBookDetails
 });
 
@@ -94,6 +97,7 @@ const navigation = createNavigationController({
   getActiveUserId: () => activeUserId,
   setReadingSessions: value => { readingSessions = value; },
   setReadingProgressLogs: value => { readingProgressLogs = value; },
+  setReadingMembers: value => { readingMembers = value; },
   dashboard,
   render,
   toast,
