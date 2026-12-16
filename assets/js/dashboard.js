@@ -257,6 +257,10 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
     activityChart = progressLogs !== null && activitySummary.hasActivity
       ? createReadingActivityChart($("readingActivityChart"), progressLogs, selectedActivityRange)
       : null;
+    if (progressLogs !== null && activitySummary.hasActivity && !activityChart) {
+      const chartHost = $("readingActivityChart")?.parentElement;
+      if (chartHost) chartHost.innerHTML = "<p class=\"reading-activity-card__empty\">The chart could not be loaded. Check your connection and refresh.</p>";
+    }
 
     function openMetric(key) {
       const metric = metricRows[key];
