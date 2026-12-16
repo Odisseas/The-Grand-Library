@@ -103,4 +103,4 @@ The migration also creates a private `grand-library-avatars` Storage bucket. Ava
 
 ## Reading progress analytics
 
-After deploying the reading-progress feature, run `supabase/reading_progress_tracking.sql` once in the existing Supabase project's SQL Editor. It creates a private, member-readable progress log and database triggers that record positive page-progress changes from that point forward. It does not backfill or invent historical activity. The app loads Chart.js from jsDelivr for the dashboard activity chart and per-book progress timelines.
+Before using the reading-progress feature, run `supabase/reading_progress_tracking.sql` once in the existing Supabase project's SQL Editor. It creates a private, member-readable progress log and database triggers that record positive page-progress changes from that point forward. It does not backfill or invent historical activity. The app loads Chart.js from jsDelivr for the dashboard activity chart and per-book progress timelines.
