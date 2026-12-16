@@ -4358,3 +4358,69 @@ body.has-custom-cursor.cursor-hover .grand-cursor--orbit {
 @media (prefers-reduced-motion: reduce) { .dashboard-series__book-track > span { transition: none; } }
 
 .dashboard-series__track > span { background: var(--green); }
+
+/* Typography readability pass: raise supporting copy without disturbing the display hierarchy. */
+.chip { font-size: 12px; }
+.book-author { font-size: 13px; }
+.field small { font-size: 11px; }
+.details-source { font-size: 11px; }
+.detail-meta-item span,
+.detail-notes > span { font-size: 10px; }
+.detail-meta-item strong { font-size: 14px; }
+.detail-notes p { font-size: 13px; }
+.classification-suggestions__title { font-size: 13px; }
+.classification-suggestions__hint,
+.classification-suggestions__intro,
+.classification-empty { font-size: 12px; }
+.classification-option__confidence { font-size: 11px; }
+.reading-progress__heading .detail-chip-group__label { font-size: 10px; }
+.reading-progress__history .reading-history__title { font-size: 12px; }
+.reading-progress__history .reading-history__count { font-size: 10px; }
+.book-progress-history__empty { font-size: 11px; }
+.dashboard-insights__heading > span { font-size: 11px; }
+.dashboard-metric > span { font-size: 13px; }
+.dashboard-metric small { font-size: 11px; }
+.dashboard-metric__hint { font-size: 11px !important; }
+.dashboard-dialog__header p:last-child { font-size: 13px; }
+.dashboard-dialog__entry-main small,
+.dashboard-dialog__entry-meta small { font-size: 11px; }
+.dashboard-dialog__entry-meta strong { font-size: 12px; }
+.dashboard-dialog__note,
+.dashboard-dialog__footer > span { font-size: 11px; }
+.dashboard-card__heading span { font-size: 12px; }
+.dashboard-book__author { font-size: 12px; }
+.dashboard-book__status { font-size: 11px; }
+.dashboard-book__meta { font-size: 11px; }
+.dashboard-history-item__date { font-size: 11px; }
+.dashboard-history-item__detail { font-size: 12px; }
+.dashboard-history-item__outcome { font-size: 11px; }
+.dashboard-empty { font-size: 13px; }
+.dashboard-year-summary span { font-size: 13px; }
+.dashboard-analytics__footnote { font-size: 12px; }
+.dashboard-series__heading p:last-child { font-size: 12px; }
+.dashboard-series__summary span,
+.dashboard-series__identity small,
+.dashboard-series__progress,
+.dashboard-series__volume-number,
+.dashboard-series__book-info small,
+.dashboard-series__footnote { font-size: 11px; }
+.dashboard-series__book-info strong { font-size: 12px; }
+.dashboard-series__empty { font-size: 12px; }
+.reading-activity-range { font-size: 11px; }
+.reading-activity-range select { font-size: 12px; }
+.reading-activity-card__empty { font-size: 12px; }
+@media (max-width: 700px) {
+  .dashboard-insights__heading > span,
+  .dashboard-metric > span { font-size: 12px; }
+  .dashboard-metric small,
+  .dashboard-metric__hint { font-size: 11px !important; }
+  .dashboard-series__summary span,
+  .dashboard-series__identity small,
+  .dashboard-series__progress,
+  .dashboard-series__volume-number,
+  .dashboard-series__book-info small,
+  .dashboard-series__footnote { font-size: 11px; }
+}
+@media (max-width: 420px) {
+  .dashboard-series__summary span { font-size: 11px; }
+}
