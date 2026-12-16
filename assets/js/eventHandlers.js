@@ -60,6 +60,7 @@ export function wireAppEventHandlers({
   $("interfaceSoundsToggle").addEventListener("change", event => account.updatePreference("interfaceSounds", event.target.checked));
   $("customCursorToggle").addEventListener("change", event => account.updatePreference("customCursor", event.target.checked));
   $("themePreferenceSelect").addEventListener("change", event => account.updatePreference("theme", event.target.value));
+  $("typographyPreferenceSelect").addEventListener("change", event => account.updatePreference("typography", event.target.value));
   $("showEmailFormBtn").addEventListener("click", () => account.showEmailForm());
   $("cancelEmailChangeBtn").addEventListener("click", () => account.hideEmailForm());
 
