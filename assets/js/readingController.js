@@ -97,19 +97,22 @@ export function createReadingController({
     }
   }
   
-  async function saveOnlinePageCount(pageCount) {
-    const book = getBooks().find(b => b.id === getActiveDetailBookId());
+  async function saveOnlinePageCount(pageCount, { bookId = getActiveDetailBookId(), onlyIfMissing = false, silent = false } = {}) {
+    const book = getBooks().find(b => b.id === bookId);
     if (!book) return;
+    if (onlyIfMissing && Number(book.pages) > 0) return;
   
     if (!Number.isSafeInteger(pageCount) || pageCount < 1) {
-      toast("Invalid page count.");
+      if (silent) console.warn("[READING PAGE COUNT] Ignoring invalid catalogue page count:", pageCount);
+      else toast("Invalid page count.");
       return;
     }
   
     const pagesRead = Number(book.pages_read) || 0;
   
     if (pagesRead > pageCount) {
-      toast("This page count is lower than your existing reading progress. Update your progress first.");
+      if (silent) console.warn("[READING PAGE COUNT] Catalogue page count is lower than saved reading progress; leaving the edition unchanged.");
+      else toast("This page count is lower than your existing reading progress. Update your progress first.");
       return;
     }
   
@@ -122,7 +125,8 @@ export function createReadingController({
     const { data, error } = await updateBookPageCount(getSupabaseClient(), book.id, pageCount);
   
     if (error) {
-      toast(error.message);
+      if (silent) console.warn("[READING PAGE COUNT] Could not save catalogue page count:", error);
+      else toast(error.message);
   
       if (button) {
         button.disabled = false;
@@ -144,7 +148,7 @@ export function createReadingController({
       button.textContent = "Page count saved";
     }
   
-    toast("Edition page count updated.");
+    if (!silent) toast("Edition page count updated.");
   }
   
   async function completeReading() {
