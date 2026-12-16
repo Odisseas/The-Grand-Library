@@ -3310,6 +3310,16 @@ body.has-custom-cursor .search-multi-select__clear {
 .visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 
 
+/* Astral Scriptorium: finish the remaining dashboard container surfaces. */
+[data-theme="astral"] .dashboard-intro__year {
+  border-color: var(--line);
+  background: linear-gradient(145deg, var(--surface-input), var(--surface-raised));
+}
+[data-theme="astral"] .dashboard-analytics {
+  border-color: var(--line);
+  background: linear-gradient(145deg, var(--surface-input), var(--card));
+}
+
 /* Astral Scriptorium: keep dashboard insight surfaces within the night palette. */
 [data-theme="astral"] .dashboard-progress { background: #3d4b62; }
 [data-theme="astral"] .dashboard-progress > span {
