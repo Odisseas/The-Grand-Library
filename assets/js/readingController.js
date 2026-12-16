@@ -19,6 +19,7 @@ export function createReadingController({
   updateBook,
   renderPersonalDetails,
   renderLibrary,
+  refreshDashboard,
   toast
 }) {
   let readingHistoryRequest = 0;
@@ -162,6 +163,7 @@ export function createReadingController({
     }
   
     renderLibrary();
+    if (document.body.dataset.activePage === "dashboard") refreshDashboard();
     toast("Book completed! Reading session saved.");
   }
   
@@ -213,6 +215,7 @@ export function createReadingController({
     }
   
     renderLibrary();
+    if (document.body.dataset.activePage === "dashboard") refreshDashboard();
   
     toast(data.readingStatus === "Completed"
       ? "Book completed! Reading session saved."
