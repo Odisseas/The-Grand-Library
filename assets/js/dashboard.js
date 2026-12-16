@@ -57,8 +57,8 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
           ? '<p class="reading-activity-card__empty">Reading activity is unavailable. Apply the Supabase progress-tracking migration to enable it.</p>'
           : activitySummary.hasActivity
             ? '<div class="reading-activity-card__chart"><canvas id="readingActivityChart" role="img" aria-label="Pages read over the selected period"></canvas></div>'
-            : '<p class="reading-activity-card__empty">Your reading activity will appear here as you update page progress.</p>'}
-        <p class="reading-activity-card__footnote">Tracking starts when the progress-history feature is installed. Earlier reading activity is not reconstructed.</p>
+            : `<p class="reading-activity-card__empty">${progressLogs.length ? "No pages were recorded in this period." : "Your reading activity will appear here as you update page progress."}</p>`}
+        <p class="reading-activity-card__footnote">Tracking starts with future progress updates. Initial page positions and earlier reading activity are not reconstructed.</p>
       </section>
     `;
 
