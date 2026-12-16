@@ -152,6 +152,25 @@
                 </select>
               </div>
             </div>
+            <div class="theme-preference typography-preference">
+              <div class="theme-preference__copy">
+                <strong>Typography</strong>
+                <small>Automatically follows your active theme, or choose a type style of your own. This setting is private to your account.</small>
+              </div>
+              <div class="theme-preference__controls">
+                <div class="typography-preview" id="typographyPreview" aria-hidden="true">
+                  <strong>Chapter One</strong><span>Every story has a place.</span>
+                </div>
+                <label class="visually-hidden" for="typographyPreferenceSelect">Typography style</label>
+                <select id="typographyPreferenceSelect" aria-label="Typography style">
+                  <option value="auto">Follow theme</option>
+                  <option value="literary">Literary</option>
+                  <option value="classical">Classical</option>
+                  <option value="editorial">Editorial</option>
+                  <option value="modern">Modern</option>
+                </select>
+              </div>
+            </div>
             <p class="account-message" id="preferencesMessage" role="status" aria-live="polite"></p>
           </section>
         </div>

@@ -217,6 +217,7 @@ const appController = createAppController({
   onUnauthenticated: () => {
     interaction.setEnabled(false);
     document.documentElement.dataset.theme = "archivist";
+    delete document.documentElement.dataset.typography;
   }
 });
 
