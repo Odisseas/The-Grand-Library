@@ -224,9 +224,14 @@ export function wireAppEventHandlers({
   });
 
   $("detailMetadata").addEventListener("click", event => {
-    const button = event.target.closest("#useOnlinePageCountBtn");
-    if (button) {
-      readingController.saveOnlinePageCount(Number(button.dataset.pageCount));
-    }
+    const button = event.target.closest("#editOnlinePageCountBtn");
+    if (!button) return;
+
+    const book = getBooks().find(item => item.id === getActiveDetailBookId());
+    if (!book) return;
+
+    interaction.suppressNextDialogClose();
+    bookDetails.closeDetails();
+    openBookForm(book, "pages");
   });
 }
