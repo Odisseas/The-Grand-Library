@@ -1534,7 +1534,7 @@ details[open] > summary .collapse-toggle-icon__vertical {
 
 .bookshelf-card:hover {
   border-color: color-mix(in srgb, var(--gold) 32%, transparent);
-  background: #f7f2e9;
+  background: var(--surface-hover);
 }
 
 .bookshelf-card:focus-visible {
@@ -1786,7 +1786,7 @@ details[open] > summary .collapse-toggle-icon__vertical {
 
 .sort-direction-button:hover {
   border-color: var(--gold);
-  background: #f7f1e7;
+  background: var(--surface-hover);
   color: var(--wine);
 }
 
