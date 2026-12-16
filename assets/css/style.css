@@ -2072,7 +2072,7 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
     rgba(208, 177, 119, .045);
 }
 body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="reticle"] {
-  background-size: 10px 1px, 1px 10px, 10px 1px, 1px 10px, 10px 1px, 1px 10px, 10px 1px, 1px 10px, auto;
+  background-size: 10px 1px, 1px 10px, 10px 1px, 1px 10px, 10px 1px, 1px 10px, 10px 1px, 1px 10px;
 }
 
 body.has-custom-cursor {
