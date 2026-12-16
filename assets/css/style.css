@@ -32,6 +32,15 @@
   --chrome-muted: #c3b9a7;
   --button-text: #211f1c;
   --focus-ring: rgba(177,138,67,.12);
+  --reading-panel-border: color-mix(in oklch, #886bf2 18%, transparent);
+  --reading-panel-bg: color-mix(in oklch, #886bf2 5%, var(--card));
+  --reading-title: #5944a6;
+  --reading-track: color-mix(in oklch, #886bf2 12%, #e8e4ed);
+  --reading-input-border: #ded8eb;
+  --notes-bg: #f4efe6;
+  --menu-bg: #fbf9f4;
+  --menu-border: #d8cbb5;
+  --menu-divider: #e8dfd1;
   --shadow: 0 18px 50px rgba(41,43,53,.09);
   --cursor-ink: #526c70;
   --cursor-outline: rgba(82,108,112,.68);
@@ -70,6 +79,15 @@
   --text-muted: #b8af9f; --text-soft: #c0b8aa; --text-quiet: #a69e90;
   --chrome: #11141c; --chrome-text: #eee7d9; --chrome-muted: #aaa292;
   --button-text: #211f1c; --focus-ring: rgba(200,168,109,.2);
+  --reading-panel-border: rgba(200,168,109,.24);
+  --reading-panel-bg: #292f3b;
+  --reading-title: #d8bc82;
+  --reading-track: #424958;
+  --reading-input-border: #4a5260;
+  --notes-bg: #303746;
+  --menu-bg: #222733;
+  --menu-border: #424958;
+  --menu-divider: #424958;
   --shadow: 0 18px 50px rgba(0,0,0,.32);
   --cursor-ink: #e1c98d; --cursor-outline: rgba(225,201,141,.75);
   --cursor-wash: rgba(225,201,141,.07); --cursor-hover-wash: rgba(225,201,141,.12); --cursor-pressed-wash: rgba(225,201,141,.18); --cursor-halo: rgba(238,231,217,.7);
@@ -370,7 +388,7 @@ footer{display:flex;justify-content:space-between;color:var(--text-quiet);font-s
   color: #f3efe6;
 }
 
-.detail-notes{margin-top:17px;padding:13px 15px;background:#f4efe6;border-left:3px solid var(--gold);border-radius:0 5px 5px 0}
+.detail-notes{margin-top:17px;padding:13px 15px;background:var(--notes-bg);border-left:3px solid var(--gold);border-radius:0 5px 5px 0}
 .detail-notes p{font-size:12px;line-height:1.65;color:var(--text-body);margin:7px 0 0;white-space:normal}
 .details-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:17px}
 .detail-navigation, .detail-footer-actions {display:flex;gap:7px}
@@ -442,9 +460,9 @@ footer{display:flex;justify-content:space-between;color:var(--text-quiet);font-s
 .reading-progress {
   margin-top: 20px;
   padding: 17px 18px;
-  border: 1px solid color-mix(in oklch, #886bf2 18%, transparent);
+  border: 1px solid var(--reading-panel-border);
   border-radius: 12px;
-  background: color-mix(in oklch, #886bf2 5%, var(--surface, #fff));
+  background: var(--reading-panel-bg);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -475,7 +493,7 @@ footer{display:flex;justify-content:space-between;color:var(--text-quiet);font-s
   line-height: 1;
   font-weight: 750;
   letter-spacing: -1px;
-  color: #5944a6;
+  color: var(--reading-title);
 }
 
 .reading-progress__count {
@@ -494,7 +512,7 @@ footer{display:flex;justify-content:space-between;color:var(--text-quiet);font-s
   height: 11px;
   overflow: hidden;
   border-radius: 20px;
-  background: color-mix(in oklch, #886bf2 12%, #e8e4ed);
+  background: var(--reading-track);
   box-shadow: inset 0 1px 2px rgb(0 0 0 / 5%);
 }
 
@@ -583,9 +601,9 @@ footer{display:flex;justify-content:space-between;color:var(--text-quiet);font-s
   width: 90px;
   min-width: 0;
   padding: 7px 9px;
-  border: 1px solid #ded8eb;
+  border: 1px solid var(--reading-input-border);
   border-radius: 7px;
-  background: var(--surface, #fff);
+  background: var(--surface-input);
   color: var(--text-body);
   font: inherit;
   font-size: 12px;
@@ -2154,7 +2172,7 @@ body.has-custom-cursor.cursor-pressed .grand-cursor--ring {
   overflow: visible;
   border: 1px solid rgba(198,177,143,.55);
   border-radius: 14px;
-  background: #fbf9f4;
+  background: var(--menu-bg);
   color: var(--ink);
   box-shadow: 0 24px 80px rgba(15,18,24,.32);
 }
@@ -2894,7 +2912,7 @@ body.has-custom-cursor.cursor-pressed .grand-cursor--ring {
   display: grid;
   width: 218px;
   padding: 7px;
-  border: 1px solid #d8cbb5;
+  border: 1px solid var(--menu-border);
   border-radius: 10px;
   background: #fbf9f4;
   box-shadow: 0 15px 38px rgba(18,18,24,.24);
@@ -2927,7 +2945,7 @@ body.has-custom-cursor.cursor-pressed .grand-cursor--ring {
 }
 .user-menu__item--signout {
   margin-top: 5px;
-  border-top: 1px solid #e8dfd1;
+  border-top: 1px solid var(--menu-divider);
   border-radius: 0 0 6px 6px;
   color: var(--wine);
 }
