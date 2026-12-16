@@ -61,24 +61,39 @@ export function createReadingController({
     destroyReadingChart(bookProgressChart);
     bookProgressChart = null;
     const chartHost = $("bookProgressHistory");
+    const timelineMeta = $("bookProgressHistoryMeta");
+    const timelineCollapse = document.querySelector(".book-progress-history__collapse");
     if (!chartHost) return;
 
     if (progressResult.error) {
       console.error("[BOOK PROGRESS HISTORY ERROR]", progressResult.error);
+      if (timelineMeta) timelineMeta.textContent = "Unavailable";
       chartHost.innerHTML = '<p class="book-progress-history__empty">Page progress history could not be loaded.</p>';
       return;
     }
 
     const progressLogs = progressResult.data || [];
     if (!progressLogs.length) {
+      if (timelineMeta) timelineMeta.textContent = "No updates yet";
       chartHost.innerHTML = '<p class="book-progress-history__empty">Your progress timeline will appear after the next page update.</p>';
       return;
     }
 
+    const latestUpdate = new Date(progressLogs[progressLogs.length - 1].created_at);
+    const latestLabel = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" }).format(latestUpdate);
+    if (timelineMeta) timelineMeta.textContent = `${progressLogs.length} updates · latest ${latestLabel}`;
+
     chartHost.innerHTML = '<div class="book-progress-history__chart"><canvas id="bookProgressChart" role="img" aria-label="Page progress over reading sessions"></canvas></div>';
     bookProgressChart = createBookProgressChart($("bookProgressChart"), progressLogs);
     if (!bookProgressChart) {
-      chartHost.innerHTML = "<p class=\"book-progress-history__empty\">The chart could not be loaded. Check your connection and refresh.</p>";
+      chartHost.innerHTML = '<p class="book-progress-history__empty">The chart could not be loaded. Check your connection and refresh.</p>';
+    } else if (timelineCollapse) {
+      // Chart.js initially measures a collapsed panel at zero width; resize when it opens.
+      timelineCollapse.addEventListener("toggle", () => {
+        if (timelineCollapse.open && bookProgressChart) {
+          requestAnimationFrame(() => bookProgressChart?.resize());
+        }
+      });
     }
   }
   
