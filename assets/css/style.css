@@ -2077,6 +2077,15 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
   background-size: 1px 8px, 1px 8px, 8px 1px, 8px 1px, auto;
 }
 
+/* Reticle keeps its open geometry instead of inheriting the circular hover halo. */
+body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="reticle"] {
+  width: 35px;
+  height: 35px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
 /* Reticle opens its four corners outward on focus, keeping the centre unobstructed. */
 body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="reticle"] .grand-cursor__corner {
   opacity: 1;
