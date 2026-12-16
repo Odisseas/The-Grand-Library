@@ -190,17 +190,6 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
         </div>
       </section>
 
-      <div class="dashboard-lower-grid">
-        <section class="dashboard-card">
-          <div class="dashboard-card__heading"><h2>Currently reading</h2><span>${currentlyReading.length} ${currentlyReading.length === 1 ? "book" : "books"}</span></div>
-          <div class="dashboard-reading-list">${readingMarkup}</div>
-        </section>
-        <section class="dashboard-card">
-          <div class="dashboard-card__heading"><h2>Recent reading history</h2><span>${sessions.length} recorded sessions</span></div>
-          <div class="dashboard-history-list">${historyMarkup}</div>
-        </section>
-      </div>
-
       <section class="dashboard-insights" aria-labelledby="dashboardInsightsTitle">
         <div class="dashboard-insights__heading">
           <div><p class="eyebrow">THE BIGGER PICTURE</p><h2 id="dashboardInsightsTitle">Reading at a glance</h2></div>
@@ -233,6 +222,17 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
           </button>
         </div>
       </section>
+
+      <div class="dashboard-lower-grid">
+        <section class="dashboard-card">
+          <div class="dashboard-card__heading"><h2>Currently reading</h2><span>${currentlyReading.length} ${currentlyReading.length === 1 ? "book" : "books"}</span></div>
+          <div class="dashboard-reading-list">${readingMarkup}</div>
+        </section>
+        <section class="dashboard-card">
+          <div class="dashboard-card__heading"><h2>Recent reading history</h2><span>${sessions.length} recorded sessions</span></div>
+          <div class="dashboard-history-list">${historyMarkup}</div>
+        </section>
+      </div>
 
       ${activityMarkup}
 
