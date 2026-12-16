@@ -174,9 +174,9 @@ function toast(message) {
   toast.timer = setTimeout(() => el.classList.remove("show"), 2600);
 }
 
-function openBookForm(book) {
+function openBookForm(book, focusField = null) {
   interaction.playSound("open");
-  bookForm.openDialog(book);
+  bookForm.openDialog(book, focusField);
   interaction.syncCursorLayer();
   syncToastLayer();
 }
