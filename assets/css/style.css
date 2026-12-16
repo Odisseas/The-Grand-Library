@@ -2014,24 +2014,20 @@ details[open] > summary .collapse-toggle-icon__vertical {
 }
 
 .grand-cursor--dot {
-  display: none;
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #e4c990;
-  box-shadow: 0 0 5px rgba(228, 201, 144, .45);
+  background: var(--cursor-ink);
+  box-shadow: 0 0 5px var(--cursor-shadow);
 }
 
 .grand-cursor--ring {
-  display: grid;
-  place-items: center;
-  width: 39px;
-  height: 39px;
+  width: 35px;
+  height: 35px;
   border: 1px solid var(--cursor-outline);
   border-radius: 50%;
   background: var(--cursor-wash);
   box-shadow: 0 0 0 7px var(--cursor-hover-wash), 0 0 24px var(--cursor-shadow);
-  color: var(--cursor-ink);
   transition:
     width .18s ease,
     height .18s ease,
@@ -2040,14 +2036,16 @@ details[open] > summary .collapse-toggle-icon__vertical {
     opacity .14s ease,
     background .18s ease;
 }
-.grand-cursor__glyph { display: grid; place-items: center; width: 30px; height: 30px; }
-.grand-cursor__glyph svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px var(--cursor-shadow)); }
-.grand-cursor--orbit { pointer-events: none; }
-.grand-cursor--ring[data-cursor-style="quill"] { width: 35px; height: 35px; border-radius: 46% 54% 48% 52%; transform-origin: center; }
-.grand-cursor--ring[data-cursor-style="quill"] .grand-cursor__glyph { width: 34px; height: 34px; transform: rotate(-18deg); }
-.grand-cursor--ring[data-cursor-style="magnifier"] .grand-cursor__glyph { width: 31px; height: 31px; }
-.grand-cursor--ring[data-cursor-style="compass"] { border-style: dashed; }
-.grand-cursor--ring[data-cursor-style="compass"] .grand-cursor__glyph { width: 31px; height: 31px; }
+
+/* Precision keeps the original centre point and adds only four quiet dial marks. */
+.grand-cursor--ring[data-cursor-style="precision"] {
+  background:
+    linear-gradient(var(--cursor-ink), var(--cursor-ink)) center top / 1px 5px no-repeat,
+    linear-gradient(var(--cursor-ink), var(--cursor-ink)) center bottom / 1px 5px no-repeat,
+    linear-gradient(var(--cursor-ink), var(--cursor-ink)) left center / 5px 1px no-repeat,
+    linear-gradient(var(--cursor-ink), var(--cursor-ink)) right center / 5px 1px no-repeat,
+    var(--cursor-wash);
+}
 
 body.has-custom-cursor {
   cursor: none !important;
@@ -2080,20 +2078,17 @@ body.has-custom-cursor.cursor-over-text .grand-cursor {
 }
 
 body.has-custom-cursor.cursor-hover .grand-cursor--ring {
-  width: 45px;
-  height: 45px;
+  width: 43px;
+  height: 43px;
   border-color: var(--cursor-ink);
   box-shadow: 0 0 0 10px var(--cursor-hover-wash), 0 0 30px var(--cursor-shadow);
 }
-body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="quill"] .grand-cursor__glyph { transform: rotate(-8deg) scale(1.06); }
-body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="compass"] { border-style: solid; }
 
 body.has-custom-cursor.cursor-pressed .grand-cursor--ring {
-  width: 32px;
-  height: 32px;
-  box-shadow: 0 0 0 5px var(--cursor-hover-wash), 0 0 16px var(--cursor-shadow);
+  width: 29px;
+  height: 29px;
+  box-shadow: 0 0 0 5px var(--cursor-pressed-wash), 0 0 16px var(--cursor-shadow);
 }
-body.has-custom-cursor.cursor-pressed .grand-cursor__glyph { transform: scale(.92); }
 
 @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
   body.has-custom-cursor,
@@ -4763,9 +4758,3 @@ body.has-custom-cursor.cursor-hover .grand-cursor--orbit {
   .forgotten-treasures__book:hover { transform: none; }
 }
 
-
-/* Literary cursor collection — each shape inherits the active theme's cursor palette. */
-.grand-cursor__glyph svg { transition: transform .18s ease; }
-@media (prefers-reduced-motion: reduce) {
-  .grand-cursor, .grand-cursor--ring, .grand-cursor__glyph svg { transition: none !important; }
-}
