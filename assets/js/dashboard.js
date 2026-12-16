@@ -3,14 +3,19 @@ console.info("[Grand Library] dashboard.js loaded");
 import { escapeHtml } from "./utils.js";
 import { getEffectiveReadingStatus, formatReadingDate } from "./reading.js";
 import { renderDashboardInsights } from "./dashboardInsights.js";
+import { createReadingActivityChart, destroyReadingChart, getReadingActivitySummary } from "./readingCharts.js";
 
-export function createDashboardRenderer({ $, getBooks, getSessions, onOpenBook }) {
+export function createDashboardRenderer({ $, getBooks, getSessions, getProgressLogs, onOpenBook }) {
   const currentYear = new Date().getFullYear();
   let selectedInsightYear = String(currentYear);
+  let selectedActivityRange = "12m";
+  let activityChart = null;
 
   function render() {
     const books = getBooks();
     const sessions = getSessions();
+    const progressLogs = getProgressLogs();
+    const activitySummary = getReadingActivitySummary(progressLogs || [], selectedActivityRange);
     const booksById = new Map(books.map(book => [book.id, book]));
 
     const currentlyReading = books.filter(book =>
@@ -27,6 +32,35 @@ export function createDashboardRenderer({ $, getBooks, getSessions, onOpenBook }
     );
     const abandonedSessions = sessions.filter(session => session.outcome === "abandoned");
     const insightsMarkup = renderDashboardInsights(books, sessions, selectedInsightYear);
+    const activityMarkup = `
+      <section class="reading-activity-card" aria-labelledby="readingActivityTitle">
+        <header class="reading-activity-card__heading">
+          <div>
+            <p class="eyebrow">THE PAGES TURNED</p>
+            <h2 id="readingActivityTitle">Reading activity</h2>
+            <p>Pages recorded as read across the shared Library.</p>
+          </div>
+          <label class="reading-activity-range">
+            <span>PERIOD</span>
+            <select id="readingActivityRange" aria-label="Choose reading activity period">
+              <option value="30d" ${selectedActivityRange === "30d" ? "selected" : ""}>Last 30 days</option>
+              <option value="12m" ${selectedActivityRange === "12m" ? "selected" : ""}>Last 12 months</option>
+              <option value="all" ${selectedActivityRange === "all" ? "selected" : ""}>All time</option>
+            </select>
+          </label>
+        </header>
+        <div class="reading-activity-card__summary">
+          <strong>${progressLogs === null ? "—" : activitySummary.total.toLocaleString()}</strong>
+          <span>pages read in this period</span>
+        </div>
+        ${progressLogs === null
+          ? '<p class="reading-activity-card__empty">Reading activity is unavailable. Apply the Supabase progress-tracking migration to enable it.</p>'
+          : activitySummary.hasActivity
+            ? '<div class="reading-activity-card__chart"><canvas id="readingActivityChart" role="img" aria-label="Pages read over the selected period"></canvas></div>'
+            : '<p class="reading-activity-card__empty">Your reading activity will appear here as you update page progress.</p>'}
+        <p class="reading-activity-card__footnote">Tracking starts when the progress-history feature is installed. Earlier reading activity is not reconstructed.</p>
+      </section>
+    `;
 
     const readingMarkup = currentlyReading.length
       ? currentlyReading.map(book => {
@@ -200,6 +234,8 @@ export function createDashboardRenderer({ $, getBooks, getSessions, onOpenBook }
         </div>
       </section>
 
+      ${activityMarkup}
+
       ${insightsMarkup}
 
       <dialog class="dashboard-dialog" id="dashboardMetricDialog" aria-labelledby="dashboardDialogTitle">
@@ -216,6 +252,11 @@ export function createDashboardRenderer({ $, getBooks, getSessions, onOpenBook }
 
     const content = $("dashboardContent");
     const dialog = $("dashboardMetricDialog");
+
+    destroyReadingChart(activityChart);
+    activityChart = progressLogs !== null && activitySummary.hasActivity
+      ? createReadingActivityChart($("readingActivityChart"), progressLogs, selectedActivityRange)
+      : null;
 
     function openMetric(key) {
       const metric = metricRows[key];
@@ -242,9 +283,16 @@ export function createDashboardRenderer({ $, getBooks, getSessions, onOpenBook }
 
     content.onchange = event => {
       const yearFilter = event.target.closest("#dashboardYearFilter");
-      if (!yearFilter) return;
-      selectedInsightYear = yearFilter.value;
-      render();
+      if (yearFilter) {
+        selectedInsightYear = yearFilter.value;
+        render();
+        return;
+      }
+      const activityFilter = event.target.closest("#readingActivityRange");
+      if (activityFilter) {
+        selectedActivityRange = activityFilter.value;
+        render();
+      }
     };
 
     content.onclick = event => {
