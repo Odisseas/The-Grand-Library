@@ -2037,43 +2037,54 @@ details[open] > summary .collapse-toggle-icon__vertical {
     background .18s ease;
 }
 
-/* Precision keeps the original centre point and adds four quiet dial marks. */
+/* Precision is a compact instrument dial: four cardinal ticks around the centre. */
 .grand-cursor--ring[data-cursor-style="precision"] {
   background:
-    linear-gradient(rgba(208, 177, 119, .9), rgba(208, 177, 119, .9)) center top / 1px 5px no-repeat,
-    linear-gradient(rgba(208, 177, 119, .9), rgba(208, 177, 119, .9)) center bottom / 1px 5px no-repeat,
-    linear-gradient(rgba(208, 177, 119, .9), rgba(208, 177, 119, .9)) left center / 5px 1px no-repeat,
-    linear-gradient(rgba(208, 177, 119, .9), rgba(208, 177, 119, .9)) right center / 5px 1px no-repeat,
-    rgba(208, 177, 119, .025);
+    linear-gradient(var(--cursor-ink), var(--cursor-ink)) center top / 1px 5px no-repeat,
+    linear-gradient(var(--cursor-ink), var(--cursor-ink)) center bottom / 1px 5px no-repeat,
+    linear-gradient(var(--cursor-ink), var(--cursor-ink)) left center / 5px 1px no-repeat,
+    linear-gradient(var(--cursor-ink), var(--cursor-ink)) right center / 5px 1px no-repeat,
+    transparent;
 }
 
-/* Reticle uses four small corner brackets, leaving the central point completely clear. */
+/* Reticle is built from four independent corner brackets, not a boxed-in ring. */
 .grand-cursor--ring[data-cursor-style="reticle"] {
-  background:
-    linear-gradient(rgba(208, 177, 119, .92), rgba(208, 177, 119, .92)) left 7px top 7px / 7px 1px no-repeat,
-    linear-gradient(rgba(208, 177, 119, .92), rgba(208, 177, 119, .92)) left 7px top 7px / 1px 7px no-repeat,
-    linear-gradient(rgba(208, 177, 119, .92), rgba(208, 177, 119, .92)) right 7px top 7px / 7px 1px no-repeat,
-    linear-gradient(rgba(208, 177, 119, .92), rgba(208, 177, 119, .92)) right 7px top 7px / 1px 7px no-repeat,
-    linear-gradient(rgba(208, 177, 119, .92), rgba(208, 177, 119, .92)) left 7px bottom 7px / 7px 1px no-repeat,
-    linear-gradient(rgba(208, 177, 119, .92), rgba(208, 177, 119, .92)) left 7px bottom 7px / 1px 7px no-repeat,
-    linear-gradient(rgba(208, 177, 119, .92), rgba(208, 177, 119, .92)) right 7px bottom 7px / 7px 1px no-repeat,
-    linear-gradient(rgba(208, 177, 119, .92), rgba(208, 177, 119, .92)) right 7px bottom 7px / 1px 7px no-repeat,
-    rgba(208, 177, 119, .025);
-  transition: background-size .18s ease, background-position .18s ease;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.grand-cursor__corner {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-color: var(--cursor-ink);
+  border-style: solid;
+  opacity: .9;
+  transition: transform .2s cubic-bezier(.2,.75,.25,1), opacity .18s ease;
+}
+.grand-cursor__corner--tl { top: 2px; left: 2px; border-width: 1px 0 0 1px; }
+.grand-cursor__corner--tr { top: 2px; right: 2px; border-width: 1px 1px 0 0; }
+.grand-cursor__corner--br { right: 2px; bottom: 2px; border-width: 0 1px 1px 0; }
+.grand-cursor__corner--bl { bottom: 2px; left: 2px; border-width: 0 0 1px 1px; }
+.grand-cursor--ring[data-cursor-style="reticle"] .grand-cursor--orbit { display: none; }
+
+/* Precision locks inward and lengthens its ticks; it does not use the original expansion. */
+body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="precision"] {
+  width: 31px;
+  height: 31px;
+  border-color: var(--cursor-ink);
+  box-shadow: 0 0 0 4px var(--cursor-wash), 0 0 17px var(--cursor-hover-wash);
+  background-size: 1px 8px, 1px 8px, 8px 1px, 8px 1px, auto;
 }
 
-/* Each style gets a restrained hover signature while sharing the original ring motion. */
-body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="precision"] {
-  background:
-    linear-gradient(rgba(235, 211, 165, .98), rgba(235, 211, 165, .98)) center top / 1px 7px no-repeat,
-    linear-gradient(rgba(235, 211, 165, .98), rgba(235, 211, 165, .98)) center bottom / 1px 7px no-repeat,
-    linear-gradient(rgba(235, 211, 165, .98), rgba(235, 211, 165, .98)) left center / 7px 1px no-repeat,
-    linear-gradient(rgba(235, 211, 165, .98), rgba(235, 211, 165, .98)) right center / 7px 1px no-repeat,
-    rgba(208, 177, 119, .045);
+/* Reticle opens its four corners outward on focus, keeping the centre unobstructed. */
+body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="reticle"] .grand-cursor__corner {
+  opacity: 1;
 }
-body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="reticle"] {
-  background-size: 10px 1px, 1px 10px, 10px 1px, 1px 10px, 10px 1px, 1px 10px, 10px 1px, 1px 10px;
-}
+body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="reticle"] .grand-cursor__corner--tl { transform: translate(-3px, -3px); }
+body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="reticle"] .grand-cursor__corner--tr { transform: translate(3px, -3px); }
+body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="reticle"] .grand-cursor__corner--br { transform: translate(3px, 3px); }
+body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="reticle"] .grand-cursor__corner--bl { transform: translate(-3px, 3px); }
 
 body.has-custom-cursor {
   cursor: none !important;
@@ -4135,9 +4146,8 @@ body.has-custom-cursor.cursor-hover .grand-cursor--orbit {
 body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="precision"] .grand-cursor--orbit {
   transform: rotate(42deg) scale(1.02);
 }
-body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="reticle"] .grand-cursor--orbit {
-  opacity: .72;
-  transform: rotate(-24deg) scale(1.04);
+body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="precision"] .grand-cursor--orbit {
+  transform: rotate(42deg) scale(.92);
 }
 
 
