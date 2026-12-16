@@ -104,16 +104,29 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
                         const status = book.readingStatus === "On Hold" ? "On hold" : book.effectiveStatus || "Unknown";
                         const statusClass = book.effectiveStatus === "Completed" ? "is-completed"
                           : ["Currently Reading", "Re-reading"].includes(book.effectiveStatus) ? "is-reading"
-                          : book.readingStatus === "On Hold" ? "is-hold" : "is-unread";
+                          : book.readingStatus === "On Hold" ? "is-hold"
+                          : book.effectiveStatus === "Dormant" ? "is-dormant"
+                          : book.effectiveStatus === "DNF" ? "is-dnf"
+                          : book.effectiveStatus === "Not Started" ? "is-unread" : "is-unknown";
+                        const totalPages = Number.parseInt(book.pages, 10);
+                        const pagesRead = Number.parseInt(book.pages_read, 10) || 0;
+                        const progressPercent = totalPages > 0
+                          ? Math.min(100, Math.round(pagesRead / totalPages * 100))
+                          : null;
+                        const showProgress = ["Currently Reading", "Re-reading"].includes(book.effectiveStatus) && progressPercent !== null;
                         const volume = book.bookNumber ? `No. ${escapeHtml(book.bookNumber)}` : "Unnumbered";
                         return `
                           <button class="dashboard-series__book ${statusClass}" type="button"
                             data-series-book="${escapeHtml(book.id)}"
-                            aria-label="Open ${escapeHtml(book.title)}, ${volume}, ${escapeHtml(status)}">
+                            aria-label="Open ${escapeHtml(book.title)}, ${volume}, ${escapeHtml(status)}${showProgress ? `, ${progressPercent}% complete` : ""}">
                             <span class="dashboard-series__volume-number">${volume}</span>
                             <span class="dashboard-series__book-info">
                               <strong>${escapeHtml(book.title)}</strong>
-                              <small>${escapeHtml(status)}</small>
+                              <span class="dashboard-series__book-meta">
+                                <small>${escapeHtml(status)}</small>
+                                ${showProgress ? `<small class="dashboard-series__percent">${progressPercent}%</small>` : ""}
+                              </span>
+                              ${showProgress ? `<span class="dashboard-series__book-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progressPercent}" aria-label="${progressPercent}% read"><span style="width:${progressPercent}%"></span></span>` : ""}
                             </span>
                           </button>
                         `;
