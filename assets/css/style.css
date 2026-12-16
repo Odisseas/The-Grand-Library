@@ -2037,7 +2037,7 @@ details[open] > summary .collapse-toggle-icon__vertical {
     background .18s ease;
 }
 
-/* Precision keeps the original centre point and adds only four quiet dial marks. */
+/* Precision keeps the original centre point and adds four quiet dial marks. */
 .grand-cursor--ring[data-cursor-style="precision"] {
   background:
     linear-gradient(rgba(208, 177, 119, .9), rgba(208, 177, 119, .9)) center top / 1px 5px no-repeat,
@@ -2045,6 +2045,34 @@ details[open] > summary .collapse-toggle-icon__vertical {
     linear-gradient(rgba(208, 177, 119, .9), rgba(208, 177, 119, .9)) left center / 5px 1px no-repeat,
     linear-gradient(rgba(208, 177, 119, .9), rgba(208, 177, 119, .9)) right center / 5px 1px no-repeat,
     rgba(208, 177, 119, .025);
+}
+
+/* Reticle uses four small corner brackets, leaving the central point completely clear. */
+.grand-cursor--ring[data-cursor-style="reticle"] {
+  background:
+    linear-gradient(rgba(208, 177, 119, .92), rgba(208, 177, 119, .92)) left 7px top 7px / 7px 1px no-repeat,
+    linear-gradient(rgba(208, 177, 119, .92), rgba(208, 177, 119, .92)) left 7px top 7px / 1px 7px no-repeat,
+    linear-gradient(rgba(208, 177, 119, .92), rgba(208, 177, 119, .92)) right 7px top 7px / 7px 1px no-repeat,
+    linear-gradient(rgba(208, 177, 119, .92), rgba(208, 177, 119, .92)) right 7px top 7px / 1px 7px no-repeat,
+    linear-gradient(rgba(208, 177, 119, .92), rgba(208, 177, 119, .92)) left 7px bottom 7px / 7px 1px no-repeat,
+    linear-gradient(rgba(208, 177, 119, .92), rgba(208, 177, 119, .92)) left 7px bottom 7px / 1px 7px no-repeat,
+    linear-gradient(rgba(208, 177, 119, .92), rgba(208, 177, 119, .92)) right 7px bottom 7px / 7px 1px no-repeat,
+    linear-gradient(rgba(208, 177, 119, .92), rgba(208, 177, 119, .92)) right 7px bottom 7px / 1px 7px no-repeat,
+    rgba(208, 177, 119, .025);
+  transition: background-size .18s ease, background-position .18s ease;
+}
+
+/* Each style gets a restrained hover signature while sharing the original ring motion. */
+body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="precision"] {
+  background:
+    linear-gradient(rgba(235, 211, 165, .98), rgba(235, 211, 165, .98)) center top / 1px 7px no-repeat,
+    linear-gradient(rgba(235, 211, 165, .98), rgba(235, 211, 165, .98)) center bottom / 1px 7px no-repeat,
+    linear-gradient(rgba(235, 211, 165, .98), rgba(235, 211, 165, .98)) left center / 7px 1px no-repeat,
+    linear-gradient(rgba(235, 211, 165, .98), rgba(235, 211, 165, .98)) right center / 7px 1px no-repeat,
+    rgba(208, 177, 119, .045);
+}
+body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="reticle"] {
+  background-size: 10px 1px, 1px 10px, 10px 1px, 1px 10px, 10px 1px, 1px 10px, 10px 1px, 1px 10px, auto;
 }
 
 body.has-custom-cursor {
@@ -4103,6 +4131,13 @@ body.has-custom-cursor .search-multi-select__clear {
 body.has-custom-cursor.cursor-hover .grand-cursor--orbit {
   opacity: .95;
   transform: rotate(22deg) scale(1);
+}
+body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="precision"] .grand-cursor--orbit {
+  transform: rotate(42deg) scale(1.02);
+}
+body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="reticle"] .grand-cursor--orbit {
+  opacity: .72;
+  transform: rotate(-24deg) scale(1.04);
 }
 
 
