@@ -11,7 +11,7 @@ export function createInteractionManager({ getSupabaseClient }) {
   let enabled = false;
   let soundsEnabled = true;
   let customCursorEnabled = true;
-  let cursorStyle = "magnifier";
+  let cursorStyle = "original";
   let suppressedDialogClose = 0;
 
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -30,20 +30,8 @@ export function createInteractionManager({ getSupabaseClient }) {
   cursorOrbit.setAttribute("aria-hidden", "true");
   cursorRing.append(cursorOrbit);
 
-  const cursorGlyph = document.createElement("span");
-  cursorGlyph.className = "grand-cursor__glyph";
-  cursorGlyph.setAttribute("aria-hidden", "true");
-  cursorRing.append(cursorGlyph);
-
-  const CURSOR_GLYPHS = {
-    quill: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M37 7C22 8 11 17 10 31c8 2 17-3 22-12 3-5 4-9 5-12Z"/><path d="M8 40 27 19M16 32l-1-9m8 2 1-8m2 17 8-2"/></svg>',
-    magnifier: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="20" r="11"/><path d="m28 28 11 11M15 20h10M20 15v10"/></svg>',
-    compass: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="m29 15-3 11-11 7 3-11 11-7Z"/><path d="M24 4v5m0 30v5M4 24h5m30 0h5"/></svg>'
-  };
-
   function renderCursorStyle() {
     cursorRing.dataset.cursorStyle = cursorStyle;
-    cursorGlyph.innerHTML = CURSOR_GLYPHS[cursorStyle] || CURSOR_GLYPHS.magnifier;
     document.body.dataset.cursorStyle = cursorStyle;
   }
 
@@ -156,7 +144,7 @@ export function createInteractionManager({ getSupabaseClient }) {
   }
 
   function setCursorStyle(value) {
-    cursorStyle = ["quill", "magnifier", "compass"].includes(value) ? value : "magnifier";
+    cursorStyle = ["original", "precision"].includes(value) ? value : "original";
     renderCursorStyle();
   }
 
