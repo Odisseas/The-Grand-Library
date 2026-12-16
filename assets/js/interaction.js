@@ -24,6 +24,11 @@ export function createInteractionManager({ getSupabaseClient }) {
   cursorRing.className = "grand-cursor grand-cursor--ring";
   cursorRing.setAttribute("aria-hidden", "true");
 
+  const cursorOrbit = document.createElement("span");
+  cursorOrbit.className = "grand-cursor--orbit";
+  cursorOrbit.setAttribute("aria-hidden", "true");
+  cursorRing.append(cursorOrbit);
+
   document.body.append(cursorDot, cursorRing);
 
   function syncCursorLayer() {
