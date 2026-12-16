@@ -3366,8 +3366,7 @@ body.has-custom-cursor .search-multi-select__clear {
 
 
 /* Reading activity charts */
-.reading-activity-card,
-.book-progress-history {
+.reading-activity-card {
   margin-top: 12px;
   padding: 0;
   border: 1px solid var(--line);
@@ -3375,53 +3374,45 @@ body.has-custom-cursor .search-multi-select__clear {
   background: var(--surface-raised);
   box-shadow: none;
 }
-.book-progress-history__collapse { width: 100%; }
-.book-progress-history__summary {
-  display: flex;
-  min-height: 48px;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 15px;
-  cursor: pointer;
-  list-style: none;
+
+/* The per-book timeline and session history live inside the reading-progress panel. */
+.reading-progress__history {
+  display: grid;
+  gap: 9px;
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--reading-panel-border);
 }
-.book-progress-history__summary::-webkit-details-marker { display: none; }
-.book-progress-history__title {
-  color: var(--ink);
+.reading-progress__history-entry,
+.book-progress-timeline {
+  width: 100%;
+  min-width: 0;
+}
+.reading-progress__history .reading-history__summary {
+  min-height: 30px;
+  gap: 9px;
+}
+.reading-progress__history .reading-history__title {
   font-size: 11px;
-  font-weight: 700;
 }
-.book-progress-history__meta {
-  margin-left: auto;
-  color: var(--text-quiet);
+.reading-progress__history .reading-history__count {
   font-size: 9px;
-  text-align: right;
 }
-.book-progress-history__chevron {
-  color: var(--text-muted);
-  font-size: 15px;
-  transition: transform .2s ease;
+.reading-progress__history .reading-history__content {
+  padding-top: 9px;
 }
-.book-progress-history__collapse[open] .book-progress-history__chevron {
-  transform: rotate(180deg);
+.book-progress-history__chart {
+  position: relative;
+  width: 100%;
+  height: 150px;
 }
-.book-progress-history__content {
-  padding: 0 14px 12px;
-  border-top: 1px solid var(--line);
-}
-.book-progress-history__chart { position: relative; width: 100%; height: 150px; }
 .book-progress-history__empty {
   margin: 0;
-  padding: 15px 8px 5px;
+  padding: 12px 4px 3px;
   color: var(--text-quiet);
   font-size: 10px;
   line-height: 1.5;
   text-align: center;
-}
-[data-theme="astral"] .reading-activity-card,
-[data-theme="astral"] .book-progress-history {
-  border-color: var(--line);
-  background: var(--surface-raised);
 }
 @media (max-width: 620px) {
   .reading-activity-card { padding: 17px 13px; }
@@ -3429,8 +3420,7 @@ body.has-custom-cursor .search-multi-select__clear {
   .reading-activity-range { width: 100%; }
   .reading-activity-range select { width: 100%; }
   .reading-activity-card__chart { height: 195px; }
-  .book-progress-history__summary { gap: 8px; padding: 10px 11px; }
-  .book-progress-history__meta { font-size: 8px; }
-  .book-progress-history__content { padding: 0 10px 9px; }
+  .reading-progress__history .reading-history__summary { gap: 7px; }
+  .reading-progress__history .reading-history__count { font-size: 8px; }
   .book-progress-history__chart { height: 135px; }
 }
