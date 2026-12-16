@@ -4,6 +4,7 @@ const AVATAR_BUCKET = "grand-library-avatars";
 const MAX_AVATAR_BYTES = 3 * 1024 * 1024;
 const MAX_SOURCE_BYTES = 12 * 1024 * 1024;
 const AVAILABLE_THEMES = new Set(["archivist", "midnight", "forest", "rosewood", "coastal", "astral"]);
+const AVAILABLE_TYPOGRAPHIES = new Set(["auto", "literary", "classical", "editorial", "modern"]);
 
 export function createAccountController({ $, getSupabaseClient, getInteraction, toast }) {
   let currentUser = null;
@@ -18,6 +19,12 @@ export function createAccountController({ $, getSupabaseClient, getInteraction, 
     document.documentElement.dataset.theme = selectedTheme;
     const preview = $("themePreview");
     if (preview) preview.dataset.themePreview = selectedTheme;
+  }
+
+  function applyTypography(preference) {
+    const selected = AVAILABLE_TYPOGRAPHIES.has(preference) ? preference : "auto";
+    if (selected === "auto") delete document.documentElement.dataset.typography;
+    else document.documentElement.dataset.typography = selected;
   }
 
   function setMessage(id, message, isError = false) {
@@ -128,10 +135,13 @@ export function createAccountController({ $, getSupabaseClient, getInteraction, 
     const soundsEnabled = profile.preferences?.interfaceSounds !== false;
     const customCursorEnabled = profile.preferences?.customCursor !== false;
     const theme = AVAILABLE_THEMES.has(profile.preferences?.theme) ? profile.preferences.theme : "archivist";
+    const typography = AVAILABLE_TYPOGRAPHIES.has(profile.preferences?.typography) ? profile.preferences.typography : "auto";
     $("interfaceSoundsToggle").checked = soundsEnabled;
     $("customCursorToggle").checked = customCursorEnabled;
     $("themePreferenceSelect").value = theme;
+    $("typographyPreferenceSelect").value = typography;
     applyTheme(theme);
+    applyTypography(typography);
     getInteraction().setSoundsEnabled(soundsEnabled);
     getInteraction().setCustomCursorEnabled(customCursorEnabled);
     setMessage("profileMessage", "");
@@ -349,15 +359,20 @@ export function createAccountController({ $, getSupabaseClient, getInteraction, 
 
     const previous = key === "theme"
       ? (AVAILABLE_THEMES.has(profile.preferences?.theme) ? profile.preferences.theme : "archivist")
-      : profile.preferences?.[key] !== false;
+      : key === "typography"
+        ? (AVAILABLE_TYPOGRAPHIES.has(profile.preferences?.typography) ? profile.preferences.typography : "auto")
+        : profile.preferences?.[key] !== false;
     const nextValue = key === "theme"
       ? (AVAILABLE_THEMES.has(value) ? value : "archivist")
-      : Boolean(value);
+      : key === "typography"
+        ? (AVAILABLE_TYPOGRAPHIES.has(value) ? value : "auto")
+        : Boolean(value);
     const preferences = { ...(profile.preferences || {}), [key]: nextValue };
 
     if (key === "interfaceSounds") getInteraction().setSoundsEnabled(nextValue);
     if (key === "customCursor") getInteraction().setCustomCursorEnabled(nextValue);
     if (key === "theme") applyTheme(nextValue);
+    if (key === "typography") applyTypography(nextValue);
 
     const { data, error } = await getSupabaseClient().from("profiles")
       .update({ preferences })
@@ -377,6 +392,10 @@ export function createAccountController({ $, getSupabaseClient, getInteraction, 
       if (key === "theme") {
         applyTheme(previous);
         $("themePreferenceSelect").value = previous;
+      }
+      if (key === "typography") {
+        applyTypography(previous);
+        $("typographyPreferenceSelect").value = previous;
       }
       setMessage("preferencesMessage", error.message, true);
       return;
