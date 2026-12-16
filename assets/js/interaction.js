@@ -30,6 +30,13 @@ export function createInteractionManager({ getSupabaseClient }) {
   cursorOrbit.setAttribute("aria-hidden", "true");
   cursorRing.append(cursorOrbit);
 
+  ["tl", "tr", "br", "bl"].forEach(position => {
+    const corner = document.createElement("span");
+    corner.className = `grand-cursor__corner grand-cursor__corner--${position}`;
+    corner.setAttribute("aria-hidden", "true");
+    cursorRing.append(corner);
+  });
+
   function renderCursorStyle() {
     cursorRing.dataset.cursorStyle = cursorStyle;
     document.body.dataset.cursorStyle = cursorStyle;
