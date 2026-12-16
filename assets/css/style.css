@@ -4337,3 +4337,24 @@ body.has-custom-cursor.cursor-hover .grand-cursor--orbit {
     margin: 0 0 3px;
   }
 }
+
+/* Series volume states reuse the Library's semantic reading palette. */
+.dashboard-series__book { border-left-width: 3px; }
+.dashboard-series__book.is-completed { border-left-color: var(--green); background: var(--reading-complete-bg); }
+.dashboard-series__book.is-completed:hover { border-color: var(--reading-complete-border); background: var(--reading-complete-bg); }
+.dashboard-series__book.is-reading { border-left-color: var(--reading-title); }
+.dashboard-series__book.is-hold,
+.dashboard-series__book.is-dormant { border-left-color: var(--text-quiet); }
+.dashboard-series__book.is-dnf { border-left-color: var(--wine); }
+.dashboard-series__book.is-unread,
+.dashboard-series__book.is-unknown { border-left-color: var(--line); }
+.dashboard-series__book-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.dashboard-series__book-info .dashboard-series__book-meta small { color: var(--text-quiet); }
+.dashboard-series__book.is-completed .dashboard-series__book-meta small:first-child { color: var(--green); }
+.dashboard-series__book.is-reading .dashboard-series__book-meta small:first-child,
+.dashboard-series__percent { color: var(--reading-title); }
+.dashboard-series__book-track { display: block; width: 100%; height: 3px; overflow: hidden; border-radius: 99px; background: var(--reading-track); }
+.dashboard-series__book-track > span { display: block; height: 100%; border-radius: inherit; background: var(--reading-title); transition: width .25s ease; }
+@media (prefers-reduced-motion: reduce) { .dashboard-series__book-track > span { transition: none; } }
+
+.dashboard-series__track > span { background: var(--green); }
