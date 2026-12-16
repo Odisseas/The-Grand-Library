@@ -76,6 +76,9 @@ export function createReadingController({
 
     chartHost.innerHTML = '<div class="book-progress-history__chart"><canvas id="bookProgressChart" role="img" aria-label="Page progress over reading sessions"></canvas></div>';
     bookProgressChart = createBookProgressChart($("bookProgressChart"), progressLogs);
+    if (!bookProgressChart) {
+      chartHost.innerHTML = "<p class=\"book-progress-history__empty\">The chart could not be loaded. Check your connection and refresh.</p>";
+    }
   }
   
   async function saveOnlinePageCount(pageCount) {
