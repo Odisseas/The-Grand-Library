@@ -29,6 +29,35 @@ export async function fetchAllReadingSessions(client) {
   return { data: sessions, error: null };
 }
 
+export async function fetchAllReadingProgressLogs(client) {
+  const pageSize = 1000;
+  const logs = [];
+  let from = 0;
+
+  while (true) {
+    const { data, error } = await client
+      .from("reading_progress_logs")
+      .select("id, book_id, reading_session_id, pages_before, pages_after, pages_delta, created_at, updated_by")
+      .order("created_at", { ascending: true })
+      .range(from, from + pageSize - 1);
+
+    if (error) return { data: null, error };
+    logs.push(...(data || []));
+    if (!data || data.length < pageSize) break;
+    from += pageSize;
+  }
+
+  return { data: logs, error: null };
+}
+
+export async function fetchBookReadingProgressLogs(client, bookId) {
+  return client
+    .from("reading_progress_logs")
+    .select("id, book_id, reading_session_id, pages_before, pages_after, pages_delta, created_at, updated_by")
+    .eq("book_id", bookId)
+    .order("created_at", { ascending: true });
+}
+
 export async function fetchReadingSessions(client, bookId) {
   return client
     .from("reading_sessions")
