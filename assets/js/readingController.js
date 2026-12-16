@@ -116,22 +116,12 @@ export function createReadingController({
       return;
     }
   
-    const button = $("useOnlinePageCountBtn");
-    if (button) {
-      button.disabled = true;
-      button.textContent = "Saving…";
-    }
-  
     const { data, error } = await updateBookPageCount(getSupabaseClient(), book.id, pageCount);
   
     if (error) {
       if (silent) console.warn("[READING PAGE COUNT] Could not save catalogue page count:", error);
       else toast(error.message);
   
-      if (button) {
-        button.disabled = false;
-        button.textContent = "Use this page count";
-      }
       return;
     }
   
@@ -144,9 +134,6 @@ export function createReadingController({
       renderPersonalDetails(data);
     }
   
-    if (button) {
-      button.textContent = "Page count saved";
-    }
   
     if (!silent) toast("Edition page count updated.");
   }
