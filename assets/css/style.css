@@ -3855,9 +3855,6 @@ body.has-custom-cursor .search-multi-select__clear {
 }
 
 /* Theme-safe dashboard interaction and responsive composition. */
-[data-theme="astral"] .dashboard-progress {
-  background: #3d4b62;
-}
 @media (max-width: 900px) {
   .dashboard-lower-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
