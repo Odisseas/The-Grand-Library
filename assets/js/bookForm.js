@@ -61,7 +61,26 @@ export function createBookFormController({
     themesPicker.setOptions(optionsFrom(settings.themes));
   }
 
-  function openDialog(book=null) { $("bookForm").reset(); $("bookId").value=book?.id||""; $("dialogTitle").textContent=book?"Edit book":"Add a book"; fields.forEach(id=>$(id).value=book?.[id]??""); $("wishlistOverride").checked = Boolean(book?.wishlist_override); setSelected("subgenres",book?.subgenres||[]);setSelected("themes",book?.themes||[]);$("bookDialog").showModal();$("title").focus(); }
+  function openDialog(book = null, focusField = null) {
+    $("bookForm").reset();
+    $("bookId").value = book?.id || "";
+    $("dialogTitle").textContent = book ? "Edit book" : "Add a book";
+    fields.forEach(id => { $(id).value = book?.[id] ?? ""; });
+    $("wishlistOverride").checked = Boolean(book?.wishlist_override);
+    setSelected("subgenres", book?.subgenres || []);
+    setSelected("themes", book?.themes || []);
+
+    $("bookDialog").showModal();
+
+    const target = focusField && fields.includes(focusField) ? $(focusField) : $("title");
+    const targetField = target.closest(".field");
+    if (focusField && targetField) {
+      targetField.classList.add("is-focus-target");
+      target.addEventListener("blur", () => targetField.classList.remove("is-focus-target"), { once: true });
+    }
+    target.focus();
+    if (target instanceof HTMLInputElement) target.select();
+  }
   function closeDialog(){ if($("bookDialog").open) $("bookDialog").close(); }
 
   async function saveBook(event) {
