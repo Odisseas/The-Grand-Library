@@ -1,11 +1,12 @@
 console.info("[Grand Library] navigation.js loaded");
 
-import { fetchAllReadingSessions } from "./data.js";
+import { fetchAllReadingSessions, fetchAllReadingProgressLogs } from "./data.js";
 
 export function createNavigationController({
   getSupabaseClient,
   getActiveUserId,
   setReadingSessions,
+  setReadingProgressLogs,
   dashboard,
   render,
   toast,
@@ -66,16 +67,29 @@ export function createNavigationController({
     const requestId = ++dashboardRequestId;
 
     try {
-      const { data, error } = await fetchAllReadingSessions(getSupabaseClient());
+      const [sessionsResult, progressResult] = await Promise.all([
+        fetchAllReadingSessions(getSupabaseClient()),
+        fetchAllReadingProgressLogs(getSupabaseClient())
+      ]);
 
       if (requestId !== dashboardRequestId) return;
 
-      if (error) {
-        console.error("[DASHBOARD HISTORY ERROR]", error);
+      if (sessionsResult.error) {
+        console.error("[DASHBOARD HISTORY ERROR]", sessionsResult.error);
         setReadingSessions([]);
-        toast("Reading history could not be loaded. Other dashboard information is still available.");
       } else {
-        setReadingSessions(data || []);
+        setReadingSessions(sessionsResult.data || []);
+      }
+
+      if (progressResult.error) {
+        console.error("[DASHBOARD PROGRESS ERROR]", progressResult.error);
+        setReadingProgressLogs(null);
+      } else {
+        setReadingProgressLogs(progressResult.data || []);
+      }
+
+      if (sessionsResult.error || progressResult.error) {
+        toast("Some dashboard history could not be loaded. Check the Supabase reading-progress migration.");
       }
 
       dashboard.render();
@@ -83,6 +97,7 @@ export function createNavigationController({
       if (requestId !== dashboardRequestId) return;
       console.error("[DASHBOARD HISTORY ERROR]", error);
       setReadingSessions([]);
+      setReadingProgressLogs(null);
       dashboard.render();
       toast("Reading history could not be loaded. Other dashboard information is still available.");
     }
