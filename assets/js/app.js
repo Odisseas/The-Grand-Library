@@ -112,6 +112,7 @@ const readingController = createReadingController({
   },
   renderPersonalDetails: book => detailUI.renderPersonalDetails(book),
   renderLibrary: render,
+  refreshDashboard: () => navigation.loadDashboard(),
   toast
 });
 const bookDetails = createBookDetailsController({
