@@ -3,7 +3,7 @@ console.info("[Grand Library] accountController.js loaded");
 const AVATAR_BUCKET = "grand-library-avatars";
 const MAX_AVATAR_BYTES = 3 * 1024 * 1024;
 const MAX_SOURCE_BYTES = 12 * 1024 * 1024;
-const AVAILABLE_THEMES = new Set(["archivist", "midnight", "forest", "rosewood", "coastal"]);
+const AVAILABLE_THEMES = new Set(["archivist", "midnight", "forest", "rosewood", "coastal", "astral"]);
 
 export function createAccountController({ $, getSupabaseClient, getInteraction, toast }) {
   let currentUser = null;

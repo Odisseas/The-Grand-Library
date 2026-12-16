@@ -166,6 +166,42 @@
   --cursor-wash: rgba(82,125,131,.06); --cursor-hover-wash: rgba(82,125,131,.11); --cursor-pressed-wash: rgba(82,125,131,.16); --cursor-halo: rgba(249,251,250,.75);
   --cursor-shadow: rgba(38,59,67,.14);
 }
+
+/* A quiet observatory after dark: ink-blue, starlight and burnished copper. */
+[data-theme="astral"] {
+  color-scheme: dark;
+  --ink: #e6e2d8; --ink-soft: #c7c4bd; --muted: #9b9ba4;
+  --paper: #e9e3d6; --page-bg: #151c2b; --paper-deep: #252f43;
+  --card: #1d2739; --surface-input: #253147; --surface-raised: #2b3850;
+  --surface-hover: #34445e; --surface-row-hover: #2a3a53; --surface-current: #25334a;
+  --gold: #c58b62; --gold-light: #e0b18a; --gold-hover: #d7a078;
+  --wine: #a9a0c9; --line: #3d4b62; --line-soft: #303e54;
+  --green: #83b9a2; --blue: #8eafd2; --text-body: #d0d0ce;
+  --text-muted: #b0b2b9; --text-soft: #b8b8bf; --text-quiet: #9299a8;
+  --chrome: #101725; --chrome-text: #e9e3d6; --chrome-muted: #aeb8c8;
+  --button-text: #211b19; --focus-ring: rgba(197,139,98,.22);
+  --reading-panel-border: rgba(142,175,210,.3);
+  --reading-panel-bg: #253147;
+  --reading-title: #b7c8df;
+  --reading-track: #3d4b62;
+  --reading-input-border: #52627a;
+  --notes-bg: #253147;
+  --menu-bg: #1d2739;
+  --menu-border: #3d4b62;
+  --menu-divider: #3d4b62;
+  --reading-complete-bg: rgba(131,185,162,.13);
+  --reading-complete-border: rgba(131,185,162,.34);
+  --history-active-bg: rgba(142,175,210,.15);
+  --history-active-border: rgba(142,175,210,.42);
+  --history-complete-bg: rgba(131,185,162,.12);
+  --history-complete-border: rgba(131,185,162,.3);
+  --history-abandoned-bg: rgba(176,178,185,.08);
+  --history-abandoned-border: rgba(176,178,185,.22);
+  --shadow: 0 18px 50px rgba(0,0,0,.34);
+  --cursor-ink: #e0b18a; --cursor-outline: rgba(224,177,138,.76);
+  --cursor-wash: rgba(224,177,138,.07); --cursor-hover-wash: rgba(224,177,138,.12); --cursor-pressed-wash: rgba(224,177,138,.18); --cursor-halo: rgba(233,227,214,.72);
+  --cursor-shadow: rgba(0,0,0,.3);
+}
 *{box-sizing:border-box}
 html{overflow-y:scroll}
 body{margin:0;background:var(--page-bg);color:var(--ink);font-family:"DM Sans",sans-serif;font-size:15px}
@@ -3264,6 +3300,7 @@ body.has-custom-cursor .search-multi-select__clear {
 .theme-preview[data-theme-preview="forest"] { --swatch-1:#edf1e8; --swatch-2:#293a32; --swatch-3:#a17d43; --swatch-4:#587a62; }
 .theme-preview[data-theme-preview="rosewood"] { --swatch-1:#f4eceb; --swatch-2:#3c3037; --swatch-3:#a77c59; --swatch-4:#925b70; }
 .theme-preview[data-theme-preview="coastal"] { --swatch-1:#edf2f1; --swatch-2:#293a42; --swatch-3:#a58a55; --swatch-4:#527d83; }
+.theme-preview[data-theme-preview="astral"] { --swatch-1:#151c2b; --swatch-2:#e6e2d8; --swatch-3:#c58b62; --swatch-4:#8eafd2; }
 @media (max-width: 600px) {
   .theme-preference { align-items: flex-start; flex-direction: column; gap: 13px; }
   .theme-preference__controls { width: 100%; justify-content: space-between; }
