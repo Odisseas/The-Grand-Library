@@ -90,7 +90,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
                       </span>
                       <span class="dashboard-series__progress">
                         <span>${group.completedCount} of ${group.books.length} completed</span>
-                        <span class="dashboard-series__track" aria-label="${percent}% of catalogued volumes completed">
+                        <span class="dashboard-series__track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}" aria-label="${percent}% of catalogued volumes completed">
                           <span style="width:${percent}%"></span>
                         </span>
                       </span>
