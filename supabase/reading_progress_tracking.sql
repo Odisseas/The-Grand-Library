@@ -43,9 +43,7 @@ declare
   v_after integer := 0;
   v_session_id text;
 begin
-  if tg_op = 'UPDATE' then
-    v_before := coalesce(old.pages_read, 0);
-  end if;
+  v_before := coalesce(old.pages_read, 0);
 
   v_after := coalesce(new.pages_read, 0);
 
@@ -76,11 +74,6 @@ end;
 $$;
 
 revoke all on function public.log_book_reading_progress() from public;
-
-drop trigger if exists books_log_initial_reading_progress on public.books;
-create trigger books_log_initial_reading_progress
-  after insert on public.books
-  for each row execute function public.log_book_reading_progress();
 
 drop trigger if exists books_log_reading_progress on public.books;
 create trigger books_log_reading_progress
