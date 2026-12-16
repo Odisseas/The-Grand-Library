@@ -1102,7 +1102,7 @@ footer{display:flex;justify-content:space-between;color:var(--text-quiet);font-s
   padding: 0.5rem 0.65rem;
   border-radius: 0.5rem;
   font-size: 0.78rem;
-  background: var(--surface, #fff);
+  background: var(--card);
 }
 
 .reading-history__item {
@@ -2188,7 +2188,7 @@ body.has-custom-cursor.cursor-pressed .grand-cursor--ring {
   overflow: visible;
   border: 1px solid rgba(198,177,143,.55);
   border-radius: 14px;
-  background: var(--menu-bg);
+  background: var(--card);
   color: var(--ink);
   box-shadow: 0 24px 80px rgba(15,18,24,.32);
 }
