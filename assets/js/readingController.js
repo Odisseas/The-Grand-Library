@@ -62,7 +62,7 @@ export function createReadingController({
     bookProgressChart = null;
     const chartHost = $("bookProgressHistory");
     const timelineMeta = $("bookProgressHistoryMeta");
-    const timelineCollapse = document.querySelector(".book-progress-history__collapse");
+    const timelineCollapse = $("bookProgressTimeline");
     if (!chartHost) return;
 
     if (progressResult.error) {
