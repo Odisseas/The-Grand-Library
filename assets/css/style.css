@@ -3309,6 +3309,47 @@ body.has-custom-cursor .search-multi-select__clear {
 
 .visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 
+
+/* Astral Scriptorium: keep dashboard insight surfaces within the night palette. */
+[data-theme="astral"] .dashboard-progress { background: #3d4b62; }
+[data-theme="astral"] .dashboard-progress > span {
+  background: linear-gradient(90deg, #8eafd2, #c58b62);
+}
+[data-theme="astral"] .dashboard-year-summary {
+  background: var(--surface-raised);
+  border-color: var(--line);
+}
+[data-theme="astral"] .dashboard-dialog { border-color: var(--line); }
+[data-theme="astral"] .dashboard-dialog__header {
+  border-bottom-color: var(--line);
+  background: linear-gradient(135deg, var(--surface-input), var(--surface-raised));
+}
+[data-theme="astral"] .dashboard-dialog__entry:hover { background: var(--surface-hover); }
+[data-theme="astral"] .dashboard-analytics-stat {
+  border-color: var(--line);
+  background: color-mix(in oklch, var(--surface-raised) 72%, var(--card));
+}
+[data-theme="astral"] .dashboard-chart-card { border-color: var(--line); }
+[data-theme="astral"] .dashboard-chart-card__total,
+[data-theme="astral"] .dashboard-month__track,
+[data-theme="astral"] .dashboard-genre__track {
+  background: var(--surface-raised);
+}
+[data-theme="astral"] .dashboard-month__bar,
+[data-theme="astral"] .dashboard-genre__track span {
+  background: linear-gradient(90deg, #8eafd2, #c58b62);
+}
+
+/* Brighter semantic chips on Astral's dark surfaces, without changing their hues. */
+[data-theme="astral"] .chip {
+  --chip-text-lightness: 86%;
+  --chip-bg-mix: 27%;
+}
+[data-theme="astral"] .chip--strong {
+  --chip-text-lightness: 89%;
+  --chip-bg-mix: 34%;
+}
+
 /* Preserve legible category identities on dark surfaces. */
 [data-theme="midnight"] .chip { --chip-text-lightness: 78%; --chip-bg-mix: 18%; }
 [data-theme="midnight"] .chip--strong { --chip-text-lightness: 82%; --chip-bg-mix: 25%; }
