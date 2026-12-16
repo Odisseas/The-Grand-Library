@@ -4077,10 +4077,7 @@ body.has-custom-cursor .search-multi-select__clear {
 }
 
 /* A quiet orbit around the cursor's existing hover halo.
-   The orbit is a real child element so it renders independently of the ring. */
-.grand-cursor--ring {
-  position: relative;
-}
+   The fixed cursor ring already establishes the containing block for this child. */
 .grand-cursor--orbit {
   position: absolute;
   inset: -9px;
