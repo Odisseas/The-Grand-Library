@@ -2017,17 +2017,17 @@ details[open] > summary .collapse-toggle-icon__vertical {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--cursor-ink);
-  box-shadow: 0 0 5px var(--cursor-shadow);
+  background: #e4c990;
+  box-shadow: 0 0 5px rgba(228, 201, 144, .45);
 }
 
 .grand-cursor--ring {
   width: 35px;
   height: 35px;
-  border: 1px solid var(--cursor-outline);
+  border: 1px solid rgba(208, 177, 119, .92);
   border-radius: 50%;
-  background: var(--cursor-wash);
-  box-shadow: 0 0 0 7px var(--cursor-hover-wash), 0 0 24px var(--cursor-shadow);
+  background: rgba(208, 177, 119, .025);
+  box-shadow: 0 0 0 7px rgba(208, 177, 119, .10), 0 0 24px rgba(208, 177, 119, .13);
   transition:
     width .18s ease,
     height .18s ease,
@@ -2040,11 +2040,11 @@ details[open] > summary .collapse-toggle-icon__vertical {
 /* Precision keeps the original centre point and adds only four quiet dial marks. */
 .grand-cursor--ring[data-cursor-style="precision"] {
   background:
-    linear-gradient(var(--cursor-ink), var(--cursor-ink)) center top / 1px 5px no-repeat,
-    linear-gradient(var(--cursor-ink), var(--cursor-ink)) center bottom / 1px 5px no-repeat,
-    linear-gradient(var(--cursor-ink), var(--cursor-ink)) left center / 5px 1px no-repeat,
-    linear-gradient(var(--cursor-ink), var(--cursor-ink)) right center / 5px 1px no-repeat,
-    var(--cursor-wash);
+    linear-gradient(rgba(208, 177, 119, .9), rgba(208, 177, 119, .9)) center top / 1px 5px no-repeat,
+    linear-gradient(rgba(208, 177, 119, .9), rgba(208, 177, 119, .9)) center bottom / 1px 5px no-repeat,
+    linear-gradient(rgba(208, 177, 119, .9), rgba(208, 177, 119, .9)) left center / 5px 1px no-repeat,
+    linear-gradient(rgba(208, 177, 119, .9), rgba(208, 177, 119, .9)) right center / 5px 1px no-repeat,
+    rgba(208, 177, 119, .025);
 }
 
 body.has-custom-cursor {
@@ -2080,14 +2080,14 @@ body.has-custom-cursor.cursor-over-text .grand-cursor {
 body.has-custom-cursor.cursor-hover .grand-cursor--ring {
   width: 43px;
   height: 43px;
-  border-color: var(--cursor-ink);
-  box-shadow: 0 0 0 10px var(--cursor-hover-wash), 0 0 30px var(--cursor-shadow);
+  border-color: rgba(235, 211, 165, .98);
+  box-shadow: 0 0 0 10px rgba(208, 177, 119, .12), 0 0 30px rgba(208, 177, 119, .20);
 }
 
 body.has-custom-cursor.cursor-pressed .grand-cursor--ring {
   width: 29px;
   height: 29px;
-  box-shadow: 0 0 0 5px var(--cursor-pressed-wash), 0 0 16px var(--cursor-shadow);
+  box-shadow: 0 0 0 5px rgba(208, 177, 119, .10), 0 0 16px rgba(208, 177, 119, .15);
 }
 
 @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
