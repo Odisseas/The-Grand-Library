@@ -91,7 +91,7 @@ export function createBookDetailsRenderer({ $, getSettings, statusHues }) {
   
     const isComplete = book.readingStatus === "Completed";
     const isCurrentlyReading = effectiveStatus === "Currently Reading";
-    const canComplete = ["Currently Reading", "Dormant", "On Hold"].includes(effectiveStatus);
+    const canComplete = !isComplete;
     const canResume = effectiveStatus === "On Hold" || effectiveStatus === "Dormant";
   
     $("detailPersonal").innerHTML = `
@@ -346,10 +346,10 @@ export function createBookDetailsRenderer({ $, getSettings, statusHues }) {
              <strong>${escapeHtml(metadata.pageCount)}</strong>
              <button
                type="button"
-               id="useOnlinePageCountBtn"
+               id="editOnlinePageCountBtn"
                class="detail-meta-action"
-               data-page-count="${onlinePageCount}">
-               Use this
+               title="Edit your edition page count">
+               Edit
              </button>
            </div>
          </div>`
