@@ -99,3 +99,8 @@ For an existing live library, run `supabase/account_profiles.sql` in the Supabas
 Profile rows are private to their owner. The browser may read its own profile and update only the display name, avatar path and preferences; it cannot create profiles, change ownership, or modify membership access. Email addresses and passwords remain managed by Supabase Auth.
 
 The migration also creates a private `grand-library-avatars` Storage bucket. Avatar objects are restricted to the signed-in user's own UUID folder. It accepts JPEG, PNG and WebP files up to 3 MB; SVG and public avatar URLs are not used. The migration does not alter books, reading sessions, shared settings or existing audio storage.
+
+
+## Reading progress analytics
+
+Before using the reading-progress feature, run `supabase/reading_progress_tracking.sql` once in the existing Supabase project's SQL Editor. It creates a private, member-readable progress log and a database trigger that records positive page-progress updates from that point forward. Initial page positions and earlier reading activity are not backfilled or counted as new reading. The app loads Chart.js from jsDelivr for the dashboard activity chart and per-book progress timelines.

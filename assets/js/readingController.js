@@ -1,8 +1,10 @@
 console.info("[Grand Library] readingController.js loaded");
 
 import { renderReadingHistoryMarkup } from "./reading.js";
+import { createBookProgressChart, destroyReadingChart } from "./readingCharts.js";
 import {
   fetchReadingSessions,
+  fetchBookReadingProgressLogs,
   updateBookPageCount,
   completeReadingRecord,
   transitionReading
@@ -17,9 +19,11 @@ export function createReadingController({
   updateBook,
   renderPersonalDetails,
   renderLibrary,
+  refreshDashboard,
   toast
 }) {
   let readingHistoryRequest = 0;
+  let bookProgressChart = null;
 
   async function loadReadingHistory(bookId) {
     if (!$("readingHistory")) return;
@@ -27,7 +31,10 @@ export function createReadingController({
     // Every new request invalidates any older history request.
     const requestId = ++readingHistoryRequest;
   
-    const { data, error } = await fetchReadingSessions(getSupabaseClient(), bookId);
+    const [sessionsResult, progressResult] = await Promise.all([
+      fetchReadingSessions(getSupabaseClient(), bookId),
+      fetchBookReadingProgressLogs(getSupabaseClient(), bookId)
+    ]);
   
     if (
       requestId !== readingHistoryRequest ||
@@ -42,33 +49,37 @@ export function createReadingController({
   
     const wasOpen = container.querySelector("details")?.open || false;
   
-    if (error) {
-      console.error("[READING HISTORY ERROR]", error);
-  
-      container.innerHTML = `
-        <details class="reading-history__collapse" ${wasOpen ? "open" : ""}>
-          <summary class="reading-history__summary">
-            <span class="reading-history__title">Reading history</span>
-            <span class="reading-history__count">Unavailable</span>
-            <svg class="collapse-toggle-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-              <path class="collapse-toggle-icon__line" d="M4 10h12"/>
-              <path class="collapse-toggle-icon__vertical" d="M10 4v12"/>
-            </svg>
-          </summary>
-          <div class="reading-history__content">
-            <p class="reading-history__empty">
-              Reading history couldn't be loaded.
-            </p>
-          </div>
-        </details>
-      `;
+    if (sessionsResult.error) {
+      console.error("[READING HISTORY ERROR]", sessionsResult.error);
+      container.innerHTML = '<p class="reading-history__empty">Reading history could not be loaded.</p>';
+    } else {
+      const sessions = sessionsResult.data || [];
+      const book = getBooks().find(b => b.id === bookId);
+      container.innerHTML = renderReadingHistoryMarkup(sessions, book, wasOpen);
+    }
+
+    destroyReadingChart(bookProgressChart);
+    bookProgressChart = null;
+    const chartHost = $("bookProgressHistory");
+    if (!chartHost) return;
+
+    if (progressResult.error) {
+      console.error("[BOOK PROGRESS HISTORY ERROR]", progressResult.error);
+      chartHost.innerHTML = '<p class="book-progress-history__empty">Page progress history could not be loaded.</p>';
       return;
     }
-  
-    const sessions = data || [];
-    const book = getBooks().find(b => b.id === bookId);
-  
-    container.innerHTML = renderReadingHistoryMarkup(sessions, book, wasOpen);
+
+    const progressLogs = progressResult.data || [];
+    if (!progressLogs.length) {
+      chartHost.innerHTML = '<p class="book-progress-history__empty">Your progress timeline will appear after the next page update.</p>';
+      return;
+    }
+
+    chartHost.innerHTML = '<div class="book-progress-history__chart"><canvas id="bookProgressChart" role="img" aria-label="Page progress over reading sessions"></canvas></div>';
+    bookProgressChart = createBookProgressChart($("bookProgressChart"), progressLogs);
+    if (!bookProgressChart) {
+      chartHost.innerHTML = "<p class=\"book-progress-history__empty\">The chart could not be loaded. Check your connection and refresh.</p>";
+    }
   }
   
   async function saveOnlinePageCount(pageCount) {
@@ -152,6 +163,7 @@ export function createReadingController({
     }
   
     renderLibrary();
+    if (document.body.dataset.activePage === "dashboard") refreshDashboard();
     toast("Book completed! Reading session saved.");
   }
   
@@ -203,6 +215,7 @@ export function createReadingController({
     }
   
     renderLibrary();
+    if (document.body.dataset.activePage === "dashboard") refreshDashboard();
   
     toast(data.readingStatus === "Completed"
       ? "Book completed! Reading session saved."

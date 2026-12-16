@@ -30,6 +30,7 @@ let settings = {};
 let visibleBooks = [];
 let activeDetailBookId = null;
 let readingSessions = [];
+let readingProgressLogs = null;
 let activeUserId = null;
 const $ = id => document.getElementById(id);
 const interaction = createInteractionManager({ getSupabaseClient: () => supabaseClient });
@@ -84,6 +85,7 @@ const dashboard = createDashboardRenderer({
   $,
   getBooks: () => books,
   getSessions: () => readingSessions,
+  getProgressLogs: () => readingProgressLogs,
   onOpenBook: openBookDetails
 });
 
@@ -91,6 +93,7 @@ const navigation = createNavigationController({
   getSupabaseClient: () => supabaseClient,
   getActiveUserId: () => activeUserId,
   setReadingSessions: value => { readingSessions = value; },
+  setReadingProgressLogs: value => { readingProgressLogs = value; },
   dashboard,
   render,
   toast,
@@ -109,6 +112,7 @@ const readingController = createReadingController({
   },
   renderPersonalDetails: book => detailUI.renderPersonalDetails(book),
   renderLibrary: render,
+  refreshDashboard: () => navigation.loadDashboard(),
   toast
 });
 const bookDetails = createBookDetailsController({
