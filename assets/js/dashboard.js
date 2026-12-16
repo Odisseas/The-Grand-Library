@@ -6,7 +6,134 @@ import { renderDashboardInsights } from "./dashboardInsights.js";
 import { createReadingActivityChart, destroyReadingChart, getReadingActivitySummary } from "./readingCharts.js";
 import { groupBooksIntoSeries } from "./seriesTracker.js";
 
-export function createDashboardRenderer({ $, getBooks, getSessions, getProgressLogs, onOpenBook }) {
+function localDayKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function dayOrdinal(key) {
+  const [year, month, day] = key.split("-").map(Number);
+  return Math.floor(Date.UTC(year, month - 1, day) / 86400000);
+}
+
+function calculateStreak(dayKeys, todayKey) {
+  const ordered = [...dayKeys].sort();
+  if (!ordered.length) return { current: 0, best: 0 };
+
+  let best = 1;
+  let run = 1;
+  for (let index = 1; index < ordered.length; index += 1) {
+    run = dayOrdinal(ordered[index]) - dayOrdinal(ordered[index - 1]) === 1 ? run + 1 : 1;
+    best = Math.max(best, run);
+  }
+
+  const active = new Set(ordered);
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  let cursor = active.has(todayKey) ? new Date() : yesterday;
+  let current = 0;
+  while (active.has(localDayKey(cursor))) {
+    current += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  return { current, best };
+}
+
+function renderReadingStreaks(progressLogs, readers, activeUserId) {
+  if (progressLogs === null) {
+    return `
+      <section class="reading-streaks" aria-labelledby="readingStreaksTitle">
+        <p class="eyebrow">THE READING RHYTHM</p>
+        <h2 id="readingStreaksTitle">Reading streaks</h2>
+        <p class="reading-streaks__empty">Reading streaks are unavailable until progress tracking is enabled.</p>
+      </section>
+    `;
+  }
+
+  const today = new Date();
+  const todayKey = localDayKey(today);
+  const sharedDays = new Set();
+  const memberDays = new Map();
+  const memberNames = new Map((readers || []).map(reader => [reader.user_id, reader.display_name || "Reader"]));
+
+  progressLogs.forEach(log => {
+    if (!log.created_at || !Number.isFinite(Date.parse(log.created_at))) return;
+    const key = localDayKey(new Date(log.created_at));
+    sharedDays.add(key);
+    if (log.updated_by) {
+      if (!memberDays.has(log.updated_by)) memberDays.set(log.updated_by, new Set());
+      memberDays.get(log.updated_by).add(key);
+    }
+  });
+
+  const shared = calculateStreak(sharedDays, todayKey);
+  const activeDays30 = Array.from({ length: 30 }, (_, index) => {
+    const date = new Date(today);
+    date.setHours(12, 0, 0, 0);
+    date.setDate(date.getDate() - (29 - index));
+    return { date, key: localDayKey(date) };
+  });
+  const activeCount30 = activeDays30.filter(day => sharedDays.has(day.key)).length;
+  const readerIds = [...new Set([...(readers || []).map(reader => reader.user_id), ...memberDays.keys()])];
+  const readerStats = readerIds.map(id => {
+    const days = memberDays.get(id) || new Set();
+    const streak = calculateStreak(days, todayKey);
+    const activeCount = activeDays30.filter(day => days.has(day.key)).length;
+    const fallbackName = id === activeUserId ? "You" : "Co-reader";
+    return { id, name: memberNames.get(id) || fallbackName, streak, activeCount };
+  }).sort((a, b) => b.activeCount - a.activeCount || a.name.localeCompare(b.name));
+
+  const calendar = activeDays30.map(({ date, key }) => {
+    const active = sharedDays.has(key);
+    const dayLabel = date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+    return `<span class="reading-streaks__day${active ? " is-active" : ""}" title="${dayLabel}${active ? " · Reading activity recorded" : " · No activity recorded"}" aria-label="${dayLabel}: ${active ? "active" : "no activity"}">${date.getDate()}</span>`;
+  }).join("");
+
+  const people = readerStats.length
+    ? readerStats.map(reader => `
+        <div class="reading-streaks__reader">
+          <span class="reading-streaks__reader-name">${escapeHtml(reader.name)}${reader.id === activeUserId ? " <span>(you)</span>" : ""}</span>
+          <strong>${reader.streak.current} day${reader.streak.current === 1 ? "" : "s"}</strong>
+          <small>${reader.activeCount} active days · best ${reader.streak.best}</small>
+        </div>
+      `).join("")
+    : '<p class="reading-streaks__empty">Individual contributions will appear as reading progress is recorded.</p>';
+
+  return `
+    <section class="reading-streaks" aria-labelledby="readingStreaksTitle">
+      <header class="reading-streaks__heading">
+        <div>
+          <p class="eyebrow">THE READING RHYTHM</p>
+          <h2 id="readingStreaksTitle">Reading streaks</h2>
+          <p>A little consistency goes a long way. Every day either of you records progress keeps the shared rhythm alive.</p>
+        </div>
+        <div class="reading-streaks__active-total"><strong>${activeCount30}</strong><span>active days · last 30</span></div>
+      </header>
+      <div class="reading-streaks__metrics">
+        <article><span>Shared current streak</span><strong>${shared.current}</strong><small>consecutive days</small></article>
+        <article><span>Longest shared streak</span><strong>${shared.best}</strong><small>consecutive days</small></article>
+        <article><span>Reading consistency</span><strong>${Math.round(activeCount30 / 30 * 100)}%</strong><small>${activeCount30} of the last 30 days</small></article>
+      </div>
+      <div class="reading-streaks__detail">
+        <div class="reading-streaks__calendar-wrap">
+          <h3>Last 30 days</h3>
+          <div class="reading-streaks__calendar" aria-label="Reading activity calendar for the last 30 days">${calendar}</div>
+          <div class="reading-streaks__legend"><span></span> Recorded reading activity</div>
+        </div>
+        <div class="reading-streaks__readers">
+          <h3>Your shared rhythm</h3>
+          ${people}
+        </div>
+      </div>
+      <p class="reading-streaks__footnote">A day counts when page progress is recorded. Tracking starts with the progress-history feature; earlier activity is not reconstructed. Days use your device's local time.</p>
+    </section>
+  `;
+}
+
+export function createDashboardRenderer({ $, getBooks, getSessions, getProgressLogs, getReaders, getActiveUserId, onOpenBook }) {
   const currentYear = new Date().getFullYear();
   let selectedInsightYear = String(currentYear);
   let selectedActivityRange = "12m";
@@ -17,6 +144,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
     const sessions = getSessions();
     const progressLogs = getProgressLogs();
     const activitySummary = getReadingActivitySummary(progressLogs || [], selectedActivityRange);
+    const streaksMarkup = renderReadingStreaks(progressLogs, getReaders?.() || [], getActiveUserId?.());
     const booksById = new Map(books.map(book => [book.id, book]));
 
     const currentlyReading = books.filter(book =>
@@ -318,6 +446,8 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
       ${seriesMarkup}
 
       ${activityMarkup}
+
+      ${streaksMarkup}
 
       ${insightsMarkup}
 
