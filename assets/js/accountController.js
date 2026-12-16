@@ -5,6 +5,8 @@ const MAX_AVATAR_BYTES = 3 * 1024 * 1024;
 const MAX_SOURCE_BYTES = 12 * 1024 * 1024;
 const AVAILABLE_THEMES = new Set(["archivist", "midnight", "forest", "rosewood", "coastal", "astral"]);
 const AVAILABLE_TYPOGRAPHIES = new Set(["auto", "literary", "classical", "editorial", "modern"]);
+const AVAILABLE_CURSORS = new Set(["auto", "quill", "magnifier", "compass"]);
+const THEME_CURSORS = { archivist: "magnifier", midnight: "compass", forest: "quill", rosewood: "quill", coastal: "magnifier", astral: "compass" };
 
 export function createAccountController({ $, getSupabaseClient, getInteraction, toast }) {
   let currentUser = null;
@@ -17,6 +19,7 @@ export function createAccountController({ $, getSupabaseClient, getInteraction, 
   function applyTheme(theme) {
     const selectedTheme = AVAILABLE_THEMES.has(theme) ? theme : "archivist";
     document.documentElement.dataset.theme = selectedTheme;
+    getInteraction().setCursorStyle(AVAILABLE_CURSORS.has(profile?.preferences?.cursorStyle) && profile.preferences.cursorStyle !== "auto" ? profile.preferences.cursorStyle : THEME_CURSORS[selectedTheme]);
     const preview = $("themePreview");
     if (preview) preview.dataset.themePreview = selectedTheme;
   }
@@ -136,10 +139,12 @@ export function createAccountController({ $, getSupabaseClient, getInteraction, 
     const customCursorEnabled = profile.preferences?.customCursor !== false;
     const theme = AVAILABLE_THEMES.has(profile.preferences?.theme) ? profile.preferences.theme : "archivist";
     const typography = AVAILABLE_TYPOGRAPHIES.has(profile.preferences?.typography) ? profile.preferences.typography : "auto";
+    const cursorStyle = AVAILABLE_CURSORS.has(profile.preferences?.cursorStyle) ? profile.preferences.cursorStyle : "auto";
     $("interfaceSoundsToggle").checked = soundsEnabled;
     $("customCursorToggle").checked = customCursorEnabled;
     $("themePreferenceSelect").value = theme;
     $("typographyPreferenceSelect").value = typography;
+    $("cursorStyleSelect").value = cursorStyle;
     applyTheme(theme);
     applyTypography(typography);
     getInteraction().setSoundsEnabled(soundsEnabled);
@@ -361,18 +366,23 @@ export function createAccountController({ $, getSupabaseClient, getInteraction, 
       ? (AVAILABLE_THEMES.has(profile.preferences?.theme) ? profile.preferences.theme : "archivist")
       : key === "typography"
         ? (AVAILABLE_TYPOGRAPHIES.has(profile.preferences?.typography) ? profile.preferences.typography : "auto")
-        : profile.preferences?.[key] !== false;
+        : key === "cursorStyle"
+          ? (AVAILABLE_CURSORS.has(profile.preferences?.cursorStyle) ? profile.preferences.cursorStyle : "auto")
+          : profile.preferences?.[key] !== false;
     const nextValue = key === "theme"
       ? (AVAILABLE_THEMES.has(value) ? value : "archivist")
       : key === "typography"
         ? (AVAILABLE_TYPOGRAPHIES.has(value) ? value : "auto")
-        : Boolean(value);
+        : key === "cursorStyle"
+          ? (AVAILABLE_CURSORS.has(value) ? value : "auto")
+          : Boolean(value);
     const preferences = { ...(profile.preferences || {}), [key]: nextValue };
 
     if (key === "interfaceSounds") getInteraction().setSoundsEnabled(nextValue);
     if (key === "customCursor") getInteraction().setCustomCursorEnabled(nextValue);
     if (key === "theme") applyTheme(nextValue);
     if (key === "typography") applyTypography(nextValue);
+    if (key === "cursorStyle") getInteraction().setCursorStyle(nextValue === "auto" ? THEME_CURSORS[profile.preferences?.theme || "archivist"] : nextValue);
 
     const { data, error } = await getSupabaseClient().from("profiles")
       .update({ preferences })
@@ -396,6 +406,10 @@ export function createAccountController({ $, getSupabaseClient, getInteraction, 
       if (key === "typography") {
         applyTypography(previous);
         $("typographyPreferenceSelect").value = previous;
+      }
+      if (key === "cursorStyle") {
+        $("cursorStyleSelect").value = previous;
+        getInteraction().setCursorStyle(previous === "auto" ? THEME_CURSORS[profile.preferences?.theme || "archivist"] : previous);
       }
       setMessage("preferencesMessage", error.message, true);
       return;
