@@ -2014,6 +2014,7 @@ details[open] > summary .collapse-toggle-icon__vertical {
 }
 
 .grand-cursor--dot {
+  display: none;
   width: 5px;
   height: 5px;
   border-radius: 50%;
