@@ -4363,7 +4363,7 @@ body.has-custom-cursor.cursor-hover .grand-cursor--orbit {
 .chip { font-size: 12px; }
 .book-author { font-size: 13px; }
 .field small { font-size: 11px; }
-.detail-source { font-size: 11px; }
+.details-source { font-size: 11px; }
 .detail-meta-item span,
 .detail-notes > span { font-size: 10px; }
 .detail-meta-item strong { font-size: 14px; }
