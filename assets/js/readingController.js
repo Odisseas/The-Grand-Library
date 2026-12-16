@@ -50,31 +50,12 @@ export function createReadingController({
   
     if (sessionsResult.error) {
       console.error("[READING HISTORY ERROR]", sessionsResult.error);
-  
-      container.innerHTML = `
-        <details class="reading-history__collapse" ${wasOpen ? "open" : ""}>
-          <summary class="reading-history__summary">
-            <span class="reading-history__title">Reading history</span>
-            <span class="reading-history__count">Unavailable</span>
-            <svg class="collapse-toggle-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-              <path class="collapse-toggle-icon__line" d="M4 10h12"/>
-              <path class="collapse-toggle-icon__vertical" d="M10 4v12"/>
-            </svg>
-          </summary>
-          <div class="reading-history__content">
-            <p class="reading-history__empty">
-              Reading history couldn't be loaded.
-            </p>
-          </div>
-        </details>
-      `;
-      return;
+      container.innerHTML = '<p class="reading-history__empty">Reading history could not be loaded.</p>';
+    } else {
+      const sessions = sessionsResult.data || [];
+      const book = getBooks().find(b => b.id === bookId);
+      container.innerHTML = renderReadingHistoryMarkup(sessions, book, wasOpen);
     }
-  
-    const sessions = sessionsResult.data || [];
-    const book = getBooks().find(b => b.id === bookId);
-  
-    container.innerHTML = renderReadingHistoryMarkup(sessions, book, wasOpen);
 
     destroyReadingChart(bookProgressChart);
     bookProgressChart = null;
