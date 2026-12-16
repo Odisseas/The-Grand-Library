@@ -144,7 +144,7 @@ export function createInteractionManager({ getSupabaseClient }) {
   }
 
   function setCursorStyle(value) {
-    cursorStyle = ["original", "precision"].includes(value) ? value : "original";
+    cursorStyle = ["original", "precision", "reticle"].includes(value) ? value : "original";
     renderCursorStyle();
   }
 
