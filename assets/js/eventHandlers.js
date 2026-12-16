@@ -61,6 +61,7 @@ export function wireAppEventHandlers({
   $("customCursorToggle").addEventListener("change", event => account.updatePreference("customCursor", event.target.checked));
   $("themePreferenceSelect").addEventListener("change", event => account.updatePreference("theme", event.target.value));
   $("typographyPreferenceSelect").addEventListener("change", event => account.updatePreference("typography", event.target.value));
+  $("cursorStyleSelect").addEventListener("change", event => account.updatePreference("cursorStyle", event.target.value));
   $("showEmailFormBtn").addEventListener("click", () => account.showEmailForm());
   $("cancelEmailChangeBtn").addEventListener("click", () => account.hideEmailForm());
 
