@@ -4076,23 +4076,24 @@ body.has-custom-cursor .search-multi-select__clear {
   }
 }
 
-/* A quiet orbit around the cursor's existing hover halo. */
+/* A quiet orbit around the cursor's existing hover halo.
+   The orbit is a real child element so it renders independently of the ring. */
 .grand-cursor--ring {
   position: relative;
 }
-.grand-cursor--ring::after {
+.grand-cursor--orbit {
   position: absolute;
-  inset: -7px;
+  inset: -9px;
+  display: block;
   border: 1px dashed var(--cursor-ink);
   border-radius: 50%;
-  content: "";
   opacity: 0;
   pointer-events: none;
   transform: rotate(-12deg) scale(.88);
   transition: opacity .18s ease, transform .32s cubic-bezier(.2,.75,.25,1);
 }
-body.has-custom-cursor.cursor-hover .grand-cursor--ring::after {
-  opacity: .9;
+body.has-custom-cursor.cursor-hover .grand-cursor--orbit {
+  opacity: .95;
   transform: rotate(22deg) scale(1);
 }
 
