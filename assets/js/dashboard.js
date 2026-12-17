@@ -7,7 +7,7 @@ import { createReadingActivityChart, destroyReadingChart, getReadingActivitySumm
 import { groupBooksIntoSeries } from "./seriesTracker.js";
 import { getForgottenTreasures } from "./forgottenTreasures.js";
 import { getNextReadRecommendations } from "./nextRead.js";
-import { renderReadingPatterns } from "./readingPatterns.js";
+import { getReadingPatternStats, renderWeeklyRhythm } from "./readingPatterns.js";
 
 function localDayKey(date) {
   const year = date.getFullYear();
@@ -45,13 +45,19 @@ function calculateStreak(dayKeys, todayKey) {
   return { current, best };
 }
 
-function renderReadingStreaks(progressLogs, readers, activeUserId) {
+function renderReadingStreaks(progressLogs, readers, activeUserId, patternStats) {
+  const patternMarkup = renderWeeklyRhythm(patternStats);
   if (progressLogs === null) {
     return `
       <section class="reading-streaks" aria-labelledby="readingStreaksTitle">
-        <p class="eyebrow">THE READING RHYTHM</p>
-        <h2 id="readingStreaksTitle">Reading streaks</h2>
-        <p class="reading-streaks__empty">Reading streaks are unavailable until progress tracking is enabled.</p>
+        <header class="reading-streaks__heading">
+          <div>
+            <p class="eyebrow">THE RHYTHM OF THE PAGES</p>
+            <h2 id="readingStreaksTitle">Reading habits</h2>
+            <p>Consistency and reading pace, brought together in one view.</p>
+          </div>
+        </header>
+        <p class="reading-streaks__empty">Reading habits are unavailable until progress tracking is enabled.</p>
       </section>
     `;
   }
@@ -105,20 +111,22 @@ function renderReadingStreaks(progressLogs, readers, activeUserId) {
       `).join("")
     : '<p class="reading-streaks__empty">Individual contributions will appear as reading progress is recorded.</p>';
 
+  const averagePages = patternStats?.hasActivity ? patternStats.averagePages.toLocaleString() : "—";
+
   return `
     <section class="reading-streaks" aria-labelledby="readingStreaksTitle">
       <header class="reading-streaks__heading">
         <div>
-          <p class="eyebrow">THE READING RHYTHM</p>
-          <h2 id="readingStreaksTitle">Reading streaks</h2>
-          <p>A little consistency goes a long way. Every day either of you records progress keeps the shared rhythm alive.</p>
+          <p class="eyebrow">THE RHYTHM OF THE PAGES</p>
+          <h2 id="readingStreaksTitle">Reading habits</h2>
+          <p>Consistency and reading pace, brought together in one view. All figures are based on recorded progress updates.</p>
         </div>
-        <div class="reading-streaks__active-total"><strong>${activeCount30}</strong><span>active days · last 30</span></div>
       </header>
       <div class="reading-streaks__metrics">
-        <article><span>Shared current streak</span><strong>${shared.current}</strong><small>consecutive days</small></article>
+        <article><span>Current shared streak</span><strong>${shared.current}</strong><small>consecutive days</small></article>
         <article><span>Longest shared streak</span><strong>${shared.best}</strong><small>consecutive days</small></article>
-        <article><span>Reading consistency</span><strong>${Math.round(activeCount30 / 30 * 100)}%</strong><small>${activeCount30} of the last 30 days</small></article>
+        <article><span>Active days</span><strong>${activeCount30}</strong><small>of the last 30 days</small></article>
+        <article><span>Average pages</span><strong>${averagePages}</strong><small>per active update day · all time</small></article>
       </div>
       <div class="reading-streaks__detail">
         <div class="reading-streaks__calendar-wrap">
@@ -126,16 +134,19 @@ function renderReadingStreaks(progressLogs, readers, activeUserId) {
           <div class="reading-streaks__calendar" aria-label="Reading activity calendar for the last 30 days">${calendar}</div>
           <div class="reading-streaks__legend"><span></span> Recorded reading activity</div>
         </div>
+        <div class="reading-streaks__weekly">
+          <h3>Weekly rhythm</h3>
+          ${patternMarkup}
+        </div>
         <div class="reading-streaks__readers">
-          <h3>Your shared rhythm</h3>
+          <h3>By reader</h3>
           ${people}
         </div>
       </div>
-      <p class="reading-streaks__footnote">A day counts when page progress is recorded. Tracking starts with the progress-history feature; earlier activity is not reconstructed. Days use your device's local time.</p>
+      <p class="reading-streaks__footnote">A day counts when page progress is recorded. The timestamp shows when an update was saved, not necessarily when the pages were read. Tracking begins with the progress-history feature; earlier activity is not reconstructed. Days use your device's local time.</p>
     </section>
   `;
 }
-
 function renderAnnualReadingGoals(goals, books, sessions, progressLogs, year) {
   const yearSessions = sessions.filter(session =>
     session.outcome === "completed" &&
@@ -253,7 +264,8 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
     const sessions = getSessions();
     const progressLogs = getProgressLogs();
     const activitySummary = getReadingActivitySummary(progressLogs || [], selectedActivityRange);
-    const streaksMarkup = renderReadingStreaks(progressLogs, getReaders?.() || [], getActiveUserId?.());
+    const readingPatternStats = getReadingPatternStats(progressLogs);
+    const streaksMarkup = renderReadingStreaks(progressLogs, getReaders?.() || [], getActiveUserId?.(), readingPatternStats);
     const annualGoals = getAnnualReadingGoals?.() || [];
     const annualGoalView = renderAnnualReadingGoals(annualGoals, books, sessions, progressLogs, currentYear);
     const booksById = new Map(books.map(book => [book.id, book]));
@@ -272,7 +284,6 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
     );
     const abandonedSessions = sessions.filter(session => session.outcome === "abandoned");
     const insightsMarkup = renderDashboardInsights(books, sessions, selectedInsightYear);
-    const readingPatternsMarkup = renderReadingPatterns(progressLogs);
     const activityMarkup = `
       <section class="reading-activity-card" aria-labelledby="readingActivityTitle">
         <header class="reading-activity-card__heading">
@@ -682,7 +693,6 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
           <div><p class="eyebrow">PATTERNS BEHIND THE PAGES</p><h2>The bigger picture.</h2><p>Reading rhythms, habits and the longer story told by your library.</p></div>
         </header>
         ${streaksMarkup}
-        ${readingPatternsMarkup}
         ${insightsMarkup}
       </section>
 
