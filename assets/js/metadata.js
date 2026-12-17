@@ -521,17 +521,23 @@ function mergeMetadata(first, second) {
 }
 
 async function lookupBookMetadataOriginal(book, forceRefresh = false, onUpdate = null) {
+  let cachedSuggestion = null;
+
   if (forceRefresh) {
     try { localStorage.removeItem(metadataKey(book)); } catch {}
   } else {
     const cached = readMetadataCache(book);
-    if (cached) {
+    if (cached && !cached.autocompleteOnly) {
       if (onUpdate) onUpdate(cached, true);
       return cached;
     }
+    if (cached?.autocompleteOnly) {
+      cachedSuggestion = cached;
+      if (onUpdate) onUpdate(cached, true);
+    }
   }
 
-  let result = null;
+  let result = cachedSuggestion;
   let completed = 0;
 
   // Each catalogue reports its result as soon as it finishes. A failure or
