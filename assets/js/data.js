@@ -29,6 +29,26 @@ export async function fetchAllReadingSessions(client) {
   return { data: sessions, error: null };
 }
 
+export async function fetchAnnualReadingGoal(client, year) {
+  return client
+    .from("annual_reading_goals")
+    .select("year, target_pages")
+    .eq("year", year)
+    .maybeSingle();
+}
+
+export async function saveAnnualReadingGoal(client, year, targetPages, userId) {
+  return client
+    .from("annual_reading_goals")
+    .upsert({
+      year,
+      target_pages: targetPages,
+      updated_by: userId
+    }, { onConflict: "year" })
+    .select("year, target_pages")
+    .single();
+}
+
 export async function fetchAllReadingProgressLogs(client) {
   const pageSize = 1000;
   const logs = [];
