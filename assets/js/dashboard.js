@@ -574,7 +574,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
         const isHistorical = record.recordType === "historical";
         const finish = isHistorical
           ? formatHistoricalReadDate(record)
-          : formatReadingDate(record.completed_at);
+          : (record.completed_at ? formatReadingDate(record.completed_at) : "Not finished");
         const detail = isHistorical
           ? "Historical read · before library tracking"
           : `Started ${formatReadingDate(record.started_at)}`;
@@ -895,7 +895,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
         target.placeholder = "e.g. 300";
         help.textContent = "Counts positive page-progress updates for the selected book.";
       } else {
-        help.textContent = "This goal is complete when the selected book has a completed reading session this year.";
+        help.textContent = "This goal is complete when the selected book has a tracked completion or historical read this year.";
       }
     }
 
