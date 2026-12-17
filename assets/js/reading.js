@@ -97,16 +97,16 @@ export function renderReadingHistoryMarkup(sessions, book, historicalRecords = [
     const isFirstRead = entry === firstEntry;
     if (entry.type === "historical") {
       const record = entry.record;
-      return \`
+      return `
         <article class="reading-history__item is-complete reading-history__item--historical">
           <div class="reading-history__entry-heading">
-            <strong class="reading-history__label">\${isFirstRead ? "First read" : "Historical read"}</strong>
+            <strong class="reading-history__label">${isFirstRead ? "First read" : "Historical read"}</strong>
             <span class="reading-history__badge">Before library tracking</span>
           </div>
-          <span class="reading-history__date">\${formatHistoricalReadingDate(record)}</span>
-          <button class="reading-history__remove" type="button" data-delete-historical-read="\${record.id}" aria-label="Remove this historical reading record">Remove</button>
+          <span class="reading-history__date">${formatHistoricalReadingDate(record)}</span>
+          <button class="reading-history__remove" type="button" data-delete-historical-read="${record.id}" aria-label="Remove this historical reading record">Remove</button>
         </article>
-      \`;
+      `;
     }
 
     const session = entry.session;
@@ -115,31 +115,31 @@ export function renderReadingHistoryMarkup(sessions, book, historicalRecords = [
     const endLabel = isActive
       ? book?.readingStatus === "On Hold"
         ? "On hold"
-        : (progressPercent !== null ? \`In progress (\${progressPercent}%)\` : "In progress")
+        : (progressPercent !== null ? `In progress (${progressPercent}%)` : "In progress")
       : outcome === "completed"
         ? formatReadingDate(session.completed_at)
         : outcome === "abandoned"
-          ? \`Abandoned · \${formatReadingDate(session.completed_at)}\`
-          : \`Outcome unknown · \${formatReadingDate(session.completed_at)}\`;
+          ? `Abandoned · ${formatReadingDate(session.completed_at)}`
+          : `Outcome unknown · ${formatReadingDate(session.completed_at)}`;
     const itemClass = isActive ? "is-active" : outcome === "completed" ? "is-complete" : "is-abandoned";
-    const label = isFirstRead ? "First read" : \`Read #\${index + 1}\`;
+    const label = isFirstRead ? "First read" : `Read #${index + 1}`;
 
-    return \`
-      <article class="reading-history__item \${itemClass} reading-history__item--tracked">
-        <strong class="reading-history__label">\${label}</strong>
-        <span class="reading-history__date">\${formatReadingDate(session.started_at)}</span>
+    return `
+      <article class="reading-history__item ${itemClass} reading-history__item--tracked">
+        <strong class="reading-history__label">${label}</strong>
+        <span class="reading-history__date">${formatReadingDate(session.started_at)}</span>
         <span class="reading-history__separator">→</span>
-        <span class="reading-history__date \${isActive ? "is-current" : ""}">\${endLabel}</span>
+        <span class="reading-history__date ${isActive ? "is-current" : ""}">${endLabel}</span>
       </article>
-    \`;
+    `;
   }).join("");
 
-  return \`
-    <details class="reading-history__collapse" \${wasOpen ? "open" : ""}>
+  return `
+    <details class="reading-history__collapse" ${wasOpen ? "open" : ""}>
       <summary class="reading-history__summary">
         <span class="reading-history__title">Reading history</span>
         <span class="reading-history__count">
-          \${completedCount} \${completedCount === 1 ? "completed read" : "completed reads"}
+          ${completedCount} ${completedCount === 1 ? "completed read" : "completed reads"}
         </span>
         <svg class="collapse-toggle-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
           <path class="collapse-toggle-icon__line" d="M4 10h12"/>
@@ -147,11 +147,11 @@ export function renderReadingHistoryMarkup(sessions, book, historicalRecords = [
         </svg>
       </summary>
       <div class="reading-history__content">
-        \${entries.length
-          ? \`<div class="reading-history__list">\${historyEntries}</div>\`
-          : \`<p class="reading-history__empty">No reading history recorded yet.</p>\`
+        ${entries.length
+          ? `<div class="reading-history__list">${historyEntries}</div>`
+          : `<p class="reading-history__empty">No reading history recorded yet.</p>`
         }
       </div>
     </details>
-  \`;
+  `;
 }
