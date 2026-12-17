@@ -365,6 +365,120 @@ async function fetchOpenLibrary(book) {
   };
 }
 
+
+function suggestionScore(query, title, authors = []) {
+  const wanted = normaliseTitle(query);
+  const found = normaliseTitle(title);
+  if (!wanted || !found) return 0;
+  let score = found === wanted ? 100 : found.startsWith(wanted) ? 75 : found.includes(wanted) ? 55 : wanted.includes(found) ? 35 : 0;
+  if (authors.length) score += 2;
+  return score;
+}
+
+function googleSuggestion(info) {
+  const identifiers = (info.industryIdentifiers || []).map(item => `${item.type}: ${item.identifier}`);
+  return {
+    source: "Google Books",
+    title: info.title || "",
+    subtitle: info.subtitle || "",
+    authors: info.authors || [],
+    description: cleanDescription(info.description),
+    publisher: info.publisher || "",
+    publishedDate: info.publishedDate || "",
+    pageCount: info.pageCount || "",
+    categories: info.categories || [],
+    language: info.language || "",
+    identifiers,
+    cover: (info.imageLinks?.thumbnail || info.imageLinks?.smallThumbnail || "").replace(/^http:/, "https:"),
+    infoLink: info.infoLink || ""
+  };
+}
+
+function openLibrarySuggestion(doc) {
+  return {
+    source: "Open Library",
+    title: doc.title || "",
+    authors: doc.author_name || [],
+    description: cleanDescription(doc.first_sentence),
+    publisher: (doc.publisher || []).slice(0, 3).join(", "),
+    publishedDate: doc.first_publish_year ? String(doc.first_publish_year) : "",
+    pageCount: doc.number_of_pages_median || "",
+    categories: (doc.subject || []).slice(0, 8),
+    language: (doc.language || []).slice(0, 3).join(", "),
+    identifiers: (doc.isbn || []).slice(0, 3).map(value => `ISBN: ${value}`),
+    cover: doc.cover_i ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg` : "",
+    infoLink: doc.key ? `https://openlibrary.org${doc.key}` : ""
+  };
+}
+
+// Search both catalogues independently. One provider failing must not suppress
+// suggestions returned by the other.
+export async function searchBookSuggestions(query) {
+  const term = String(query || "").trim();
+  if (term.length < 3) return [];
+
+  const googleSearch = async () => {
+    const params = new URLSearchParams({
+      q: `intitle:${term}`,
+      maxResults: "8",
+      printType: "books"
+    });
+    const cfg = window.GRAND_LIBRARY_CONFIG || {};
+    if (cfg.googleBooksApiKey) params.set("key", cfg.googleBooksApiKey.trim());
+
+    const data = await fetchJsonWithTimeout(
+      `https://www.googleapis.com/books/v1/volumes?${params}`,
+      7000
+    );
+
+    return (data.items || []).map(item => googleSuggestion(item.volumeInfo || {}));
+  };
+
+  const openLibrarySearch = async () => {
+    const params = new URLSearchParams({ title: term, limit: "8" });
+    const data = await fetchJsonWithTimeout(
+      `https://openlibrary.org/search.json?${params}`,
+      7000
+    );
+    return (data.docs || []).map(openLibrarySuggestion);
+  };
+
+  const results = await Promise.allSettled([googleSearch(), openLibrarySearch()]);
+  const candidates = results.flatMap(result =>
+    result.status === "fulfilled" ? result.value : []
+  );
+
+  const unique = new Map();
+  candidates.forEach(item => {
+    if (!item.title) return;
+    const key = `${normaliseTitle(item.title)}|${(item.authors || []).map(normaliseTitle).join(",")}`;
+    const existing = unique.get(key);
+    if (!existing) {
+      unique.set(key, item);
+      return;
+    }
+
+    // Prefer Google Books' richer edition metadata, while filling gaps from
+    // Open Library where possible.
+    const preferred = existing.source === "Google Books" ? existing : item;
+    const secondary = preferred === existing ? item : existing;
+    unique.set(key, mergeMetadata(preferred, secondary));
+  });
+
+  return [...unique.values()]
+    .map(item => ({
+      ...item,
+      score: suggestionScore(term, item.title, item.authors)
+    }))
+    .filter(item => item.score > 0)
+    .sort((a, b) =>
+      b.score - a.score ||
+      Number(Boolean(b.cover)) - Number(Boolean(a.cover)) ||
+      Number(Boolean(b.pageCount)) - Number(Boolean(a.pageCount))
+    )
+    .slice(0, 8);
+}
+
 function mergeMetadata(first, second) {
   if (!first) return second;
   if (!second) return first;
