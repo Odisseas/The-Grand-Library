@@ -2053,7 +2053,11 @@ details[open] > summary .collapse-toggle-icon__vertical {
   background: transparent;
   box-shadow: none;
 }
+.grand-cursor--ring[data-cursor-style="reticle"] .grand-cursor__corner {
+  display: block;
+}
 .grand-cursor__corner {
+  display: none;
   position: absolute;
   width: 9px;
   height: 9px;
