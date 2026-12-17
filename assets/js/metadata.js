@@ -546,6 +546,7 @@ async function lookupBookMetadataOriginal(book, forceRefresh = false, onUpdate =
     .then(metadata => {
       if (metadata) {
         result = mergeMetadata(result, metadata);
+        result.autocompleteOnly = false;
         writeMetadataCache(book, result);
         if (onUpdate) onUpdate(result, false);
       }
