@@ -4663,8 +4663,6 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
 }
 @media (max-width: 420px) {
   .reading-streaks__heading { flex-direction: column; }
-  .reading-streaks__active-total { align-items: flex-start; flex-direction: row; gap: 8px; }
-  .reading-streaks__active-total span { align-self: flex-end; margin-bottom: 3px; }
   .reading-streaks__metrics article { padding-right: 5px; padding-left: 5px; }
   .reading-streaks__metrics article > span { font-size: 10px; }
   .reading-streaks__metrics small { font-size: 10px; }
