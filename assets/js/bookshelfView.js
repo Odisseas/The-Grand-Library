@@ -11,7 +11,7 @@ import { isWishlistBook } from "./library.js";
 export function createBookshelfView({ $, coverManager, statusHues }) {
   const container = $("bookshelfView");
 
-  function createBookCard(book, settings) {
+  function createBookCard(book, settings, completedBookIds = new Set()) {
     const genre = (settings.genres || []).find(item => item.name === book.genre);
     const genreHue = colorToHue(genre?.color, 215);
     const effectiveStatus = getEffectiveReadingStatus(book);
@@ -26,6 +26,9 @@ export function createBookshelfView({ $, coverManager, statusHues }) {
     const coverBadges = [
       effectiveStatus === "Currently Reading"
         ? renderChip("Currently Reading", statusHue, "soft", "chip--reading")
+        : "",
+      completedBookIds.has(book.id) && effectiveStatus !== "Completed"
+        ? renderChip("Previously read", 145, "soft", "chip--previously-read")
         : "",
       isWishlistBook(book)
         ? renderChip("Wishlist", 42, "soft", "chip--wishlist")
@@ -51,7 +54,7 @@ export function createBookshelfView({ $, coverManager, statusHues }) {
     </article>`;
   }
 
-  function render(books, settings, isLibraryEmpty = false) {
+  function render(books, settings, isLibraryEmpty = false, completedBookIds = new Set()) {
     if (isLibraryEmpty) {
       container.innerHTML = "";
     } else if (!books.length) {
@@ -61,7 +64,7 @@ export function createBookshelfView({ $, coverManager, statusHues }) {
         <p>Try adjusting the selected filters or search terms.</p>
       </div>`;
     } else {
-      container.innerHTML = `<div class="bookshelf-grid">${books.map(book => createBookCard(book, settings)).join("")}</div>`;
+      container.innerHTML = `<div class="bookshelf-grid">${books.map(book => createBookCard(book, settings, completedBookIds)).join("")}</div>`;
     }
 
     coverManager.observe(container);
