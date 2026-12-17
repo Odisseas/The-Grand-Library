@@ -858,7 +858,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
     function mountActivityChart() {
       destroyReadingChart(activityChart);
       activityChart = null;
-      if (selectedDashboardTab !== "reading" || progressLogs === null || !activitySummary.hasActivity) return;
+      if (selectedDashboardTab !== "reading" || !moduleVisible("readingActivity") || progressLogs === null || !activitySummary.hasActivity) return;
       activityChart = createReadingActivityChart($("readingActivityChart"), progressLogs, selectedActivityRange);
       if (!activityChart) {
         const chartHost = $("readingActivityChart")?.parentElement;
