@@ -64,6 +64,7 @@ export function createNavigationController({
     }
 
     setActivePage(page, false);
+    if (page !== "dashboard") loadDashboard();
   }
 
   async function loadDashboard() {
@@ -123,7 +124,7 @@ export function createNavigationController({
         toast("Historical reads could not be loaded. Check the historical-reading migration.");
       }
 
-      dashboard.render();
+      render();
     } catch (error) {
       if (requestId !== dashboardRequestId) return;
       console.error("[DASHBOARD HISTORY ERROR]", error);
@@ -132,7 +133,7 @@ export function createNavigationController({
       setHistoricalReadingRecords([]);
       setReadingMembers([]);
       setAnnualReadingGoal([]);
-      dashboard.render();
+      render();
       toast("Reading history could not be loaded. Other dashboard information is still available.");
     }
   }

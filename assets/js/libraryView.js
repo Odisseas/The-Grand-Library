@@ -14,7 +14,8 @@ export function createLibraryView({
   setVisibleBooks,
   filters,
   coverManager,
-  statusHues
+  statusHues,
+  getCompletedBookIds = () => new Set()
 }) {
   let quickFilter = "";
   let searchQuery = "";
@@ -208,6 +209,7 @@ export function createLibraryView({
   function render() {
     const books = getBooks();
     const settings = getSettings();
+    const completedBookIds = getCompletedBookIds();
 
     const status = $("statusFilter").value;
     const genre = $("genreFilter").value;
@@ -221,12 +223,13 @@ export function createLibraryView({
       selectedSubgenres,
       selectedThemes,
       quickFilter,
-      query: searchQuery
+      query: searchQuery,
+      completedBookIds
     }));
 
     $("statTotal").textContent = books.length;
     $("statCompleted").textContent =
-      books.filter(book => getEffectiveReadingStatus(book) === "Completed").length;
+      books.filter(book => completedBookIds.has(book.id)).length;
     $("statReading").textContent =
       books.filter(book => getEffectiveReadingStatus(book) === "Currently Reading").length;
     $("statWishlist").textContent = books.filter(isWishlistBook).length;
@@ -245,7 +248,7 @@ export function createLibraryView({
     $("emptyState").hidden = filtered.length !== 0 || books.length !== 0;
 
     setVisibleBooks(filtered);
-    viewCoordinator.render(filtered, settings, books.length === 0);
+    viewCoordinator.render(filtered, settings, books.length === 0, completedBookIds);
     updateClearFiltersVisibility();
     persistState();
   }

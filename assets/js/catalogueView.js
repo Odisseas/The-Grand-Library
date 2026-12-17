@@ -13,13 +13,16 @@ import { getBookSearchText, isWishlistBook } from "./library.js";
 export function createCatalogueView({ $, coverManager, statusHues, onDraw = () => {} }) {
   let dataTable = null;
 
-  function createBookRow(book, settings) {
+  function createBookRow(book, settings, completedBookIds = new Set()) {
     const genre = (settings.genres || []).find(item => item.name === book.genre);
     const genreHue = colorToHue(genre?.color, 215);
     const effectiveStatus = getEffectiveReadingStatus(book);
     const statusHue = effectiveStatus === "Dormant"
       ? 215
       : statusHues[effectiveStatus] ?? 215;
+    const previouslyReadChip = completedBookIds.has(book.id) && effectiveStatus !== "Completed"
+      ? renderChip("Previously read", 145, "soft", "chip--previously-read")
+      : "";
 
     const catalogueYear = String(book.catalogue_published_date || "").match(/\b(1[0-9]{3}|20[0-9]{2}|21[0-9]{2})\b/)?.[0] || "";
     const publicationYear = book.publicationYear || catalogueYear;
@@ -59,7 +62,7 @@ export function createCatalogueView({ $, coverManager, statusHues, onDraw = () =
             "soft",
             effectiveStatus === "Currently Reading" ? "chip--reading" : ""
           )
-        : "—"}
+        : "—"}${previouslyReadChip}
       </td>
       <td>${book.ownershipStatus
         ? renderChip(book.ownershipStatus, ownershipHue(book.ownershipStatus))
@@ -102,10 +105,10 @@ export function createCatalogueView({ $, coverManager, statusHues, onDraw = () =
     });
   }
 
-  function render(books, settings) {
+  function render(books, settings, isLibraryEmpty = false, completedBookIds = new Set()) {
     initialise();
     dataTable.clear();
-    dataTable.rows.add(books.map(book => createBookRow(book, settings)));
+    dataTable.rows.add(books.map(book => createBookRow(book, settings, completedBookIds)));
     dataTable.draw();
   }
 

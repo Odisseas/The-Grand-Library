@@ -1,6 +1,6 @@
 console.info("[Grand Library] library.js loaded");
 
-import { getEffectiveReadingStatus } from "./reading.js";
+import { getEffectiveReadingStatus, hasCompletedRead } from "./reading.js";
 
 const WISHLIST_THRESHOLD = 3;
 
@@ -66,7 +66,8 @@ export function filterBooks(books, {
   selectedSubgenres = [],
   selectedThemes = [],
   quickFilter = "",
-  query = ""
+  query = "",
+  completedBookIds = new Set()
 } = {}) {
   const matchesAny = (bookValues, selectedValues) =>
     !selectedValues.length ||
@@ -77,7 +78,7 @@ export function filterBooks(books, {
       (!status || getEffectiveReadingStatus(book) === status) &&
       (!quickFilter || (
         quickFilter === "completed"
-          ? getEffectiveReadingStatus(book) === "Completed"
+          ? hasCompletedRead(book, completedBookIds)
           : quickFilter === "reading"
             ? getEffectiveReadingStatus(book) === "Currently Reading"
             : quickFilter === "wishlist"

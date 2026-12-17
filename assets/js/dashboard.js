@@ -1,7 +1,7 @@
 console.info("[Grand Library] dashboard.js loaded");
 
 import { escapeHtml } from "./utils.js";
-import { getEffectiveReadingStatus, formatReadingDate } from "./reading.js";
+import { getEffectiveReadingStatus, formatReadingDate, createCompletedReadIndex } from "./reading.js";
 import { renderDashboardInsights } from "./dashboardInsights.js";
 import { createReadingActivityChart, destroyReadingChart, getReadingActivitySummary } from "./readingCharts.js";
 import { groupBooksIntoSeries } from "./seriesTracker.js";
@@ -254,6 +254,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
     const sessions = getSessions();
     const progressLogs = getProgressLogs();
     const historicalRecords = getHistoricalReadingRecords?.() || [];
+    const completedBookIds = createCompletedReadIndex(books, historicalRecords, sessions);
     const activitySummary = getReadingActivitySummary(progressLogs || [], selectedActivityRange);
     const readingPatternStats = getReadingPatternStats(progressLogs);
     const streaksMarkup = renderReadingStreaks(progressLogs, readingPatternStats);
@@ -314,7 +315,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
       </section>
     `;
 
-    const forgottenTreasures = getForgottenTreasures(books, getEffectiveReadingStatus);
+    const forgottenTreasures = getForgottenTreasures(books, getEffectiveReadingStatus, completedBookIds);
     const forgottenTreasuresMarkup = `
       <section class="forgotten-treasures" aria-labelledby="forgottenTreasuresTitle">
         <header class="forgotten-treasures__heading">
@@ -352,7 +353,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
     `;
 
 
-    const nextReadRecommendations = getNextReadRecommendations(books, getEffectiveReadingStatus);
+    const nextReadRecommendations = getNextReadRecommendations(books, getEffectiveReadingStatus, completedBookIds);
     const nextReadMarkup = `
       <section class="next-read" aria-labelledby="nextReadTitle">
         <header class="next-read__heading">
@@ -384,11 +385,11 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
               }).join("")
             : '<p class="next-read__empty">No recommendations just yet. As the reading shelf grows and books are completed, suggestions will appear here.</p>'}
         </div>
-        <p class="next-read__footnote">Suggestions use reading status, series order and ownership already recorded in the Library. No books are added or changed automatically.</p>
+        <p class="next-read__footnote">Suggestions use reading status, reading history, series order and ownership already recorded in the Library. No books are added or changed automatically.</p>
       </section>
     `;
 
-    const seriesData = groupBooksIntoSeries(books, getEffectiveReadingStatus);
+    const seriesData = groupBooksIntoSeries(books, getEffectiveReadingStatus, completedBookIds);
     const seriesMarkup = `
       <section class="dashboard-series" aria-labelledby="dashboardSeriesTitle">
         <header class="dashboard-series__heading">
@@ -426,8 +427,10 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
                     </summary>
                     <div class="dashboard-series__volumes">
                       ${group.books.map(book => {
-                        const status = book.readingStatus === "On Hold" ? "On hold" : book.effectiveStatus || "Unknown";
-                        const statusClass = book.effectiveStatus === "Completed" ? "is-completed"
+                        const currentStatus = book.readingStatus === "On Hold" ? "On hold" : book.effectiveStatus || "Unknown";
+                        const status = book.effectiveStatus === "Not Started" && book.hasBeenRead ? "Previously read" : currentStatus;
+                        const statusClass = book.hasBeenRead && book.effectiveStatus === "Not Started" ? "is-completed"
+                          : book.effectiveStatus === "Completed" ? "is-completed"
                           : ["Currently Reading", "Re-reading"].includes(book.effectiveStatus) ? "is-reading"
                           : book.readingStatus === "On Hold" ? "is-hold"
                           : book.effectiveStatus === "Dormant" ? "is-dormant"

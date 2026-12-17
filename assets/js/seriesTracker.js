@@ -1,5 +1,7 @@
 console.info("[Grand Library] seriesTracker.js loaded");
 
+import { hasCompletedRead } from "./reading.js";
+
 function normaliseSeriesName(value) {
   return String(value || "").trim().replace(/\s+/g, " ").toLocaleLowerCase();
 }
@@ -29,7 +31,7 @@ function compareVolumeOrder(a, b) {
   });
 }
 
-export function groupBooksIntoSeries(books, getEffectiveReadingStatus) {
+export function groupBooksIntoSeries(books, getEffectiveReadingStatus, completedBookIds = new Set()) {
   const grouped = new Map();
 
   for (const book of books || []) {
@@ -43,7 +45,8 @@ export function groupBooksIntoSeries(books, getEffectiveReadingStatus) {
 
     grouped.get(key).books.push({
       ...book,
-      effectiveStatus: getEffectiveReadingStatus(book)
+      effectiveStatus: getEffectiveReadingStatus(book),
+      hasBeenRead: hasCompletedRead(book, completedBookIds)
     });
   }
 
@@ -52,7 +55,7 @@ export function groupBooksIntoSeries(books, getEffectiveReadingStatus) {
     return {
       name: group.name,
       books: sortedBooks,
-      completedCount: sortedBooks.filter(book => book.effectiveStatus === "Completed").length
+      completedCount: sortedBooks.filter(book => book.hasBeenRead).length
     };
   });
 

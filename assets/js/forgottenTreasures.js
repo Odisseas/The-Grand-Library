@@ -1,11 +1,13 @@
 console.info("[Grand Library] forgottenTreasures.js loaded");
 
 import { isWishlistBook } from "./library.js";
+import { hasCompletedRead } from "./reading.js";
 
-export function getForgottenTreasures(books, getEffectiveReadingStatus, limit = 3) {
+export function getForgottenTreasures(books, getEffectiveReadingStatus, completedBookIds = new Set(), limit = 3) {
   const candidates = (books || [])
     .filter(book =>
       getEffectiveReadingStatus(book) === "Not Started" &&
+      !hasCompletedRead(book, completedBookIds) &&
       book.ownershipStatus !== "Not Owned" &&
       !isWishlistBook(book)
     )
