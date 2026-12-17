@@ -109,6 +109,34 @@ export async function fetchReadingSessions(client, bookId) {
     .order("started_at", { ascending: true });
 }
 
+export async function fetchHistoricalReadingRecords(client, bookId) {
+  return client
+    .from("historical_reading_records")
+    .select("id, book_id, completed_on, date_precision, created_at")
+    .eq("book_id", bookId)
+    .order("completed_on", { ascending: false });
+}
+
+export async function createHistoricalReadingRecord(client, bookId, completedOn, datePrecision, userId) {
+  return client
+    .from("historical_reading_records")
+    .insert({
+      book_id: bookId,
+      completed_on: completedOn,
+      date_precision: datePrecision,
+      recorded_by: userId
+    })
+    .select("id, book_id, completed_on, date_precision, created_at")
+    .single();
+}
+
+export async function deleteHistoricalReadingRecord(client, recordId) {
+  return client
+    .from("historical_reading_records")
+    .delete()
+    .eq("id", recordId);
+}
+
 export async function updateBookPageCount(client, bookId, pageCount) {
   return client.rpc("update_book_page_count", {
     p_book_id: bookId,
