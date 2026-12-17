@@ -187,6 +187,10 @@ export function createBookDetailsRenderer({ $, getSettings, statusHues }) {
           ` : ""}
         `}
         <div class="reading-progress__history">
+          <div class="reading-history-actions">
+            <div><strong>Earlier reading</strong><small>Record books completed before the Library existed.</small></div>
+            <button class="button button-quiet" id="addHistoricalReadBtn" type="button">＋ Add a past read</button>
+          </div>
           <details class="reading-history__collapse book-progress-timeline" id="bookProgressTimeline">
             <summary class="reading-history__summary">
               <span class="reading-history__title" id="bookProgressHistoryTitle">Progress timeline</span>

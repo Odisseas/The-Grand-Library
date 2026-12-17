@@ -145,7 +145,8 @@ const readingController = createReadingController({
   renderPersonalDetails: book => detailUI.renderPersonalDetails(book),
   renderLibrary: render,
   refreshDashboard: () => navigation.loadDashboard(),
-  toast
+  toast,
+  getActiveUserId: () => activeUserId
 });
 const bookDetails = createBookDetailsController({
   $,
@@ -183,7 +184,7 @@ function fillSelect(id, items, placeholder="— Select —") { const el=$(id), v
 
 
 function activeDialog() {
-  return [$("detailsDialog"), $("bookDialog"), $("confirmationDialog")].filter(dialog => dialog.open).pop() || null;
+  return [$("detailsDialog"), $("bookDialog"), $("historicalReadDialog"), $("confirmationDialog")].filter(dialog => dialog.open).pop() || null;
 }
 
 function syncToastLayer() {

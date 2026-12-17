@@ -322,6 +322,38 @@
       <div class="details-footer"><div class="detail-navigation"><button class="button button-quiet" id="detailPrevBtn" type="button">← Previous</button><button class="button button-quiet" id="detailNextBtn" type="button">Next →</button></div><div class="detail-footer-actions"><button class="button button-quiet" id="detailRefreshBtn" type="button">↻ Refresh info</button><button class="button button-primary" id="detailEditBtn" type="button">Edit library record</button></div></div>
     </div>
   </dialog>
+  <dialog id="historicalReadDialog" class="historical-read-dialog" aria-labelledby="historicalReadTitle">
+    <form id="historicalReadForm" method="dialog">
+      <div class="dialog-heading">
+        <div><p class="eyebrow">THE READING ARCHIVE</p><h2 id="historicalReadTitle">Add a past read</h2></div>
+        <button class="icon-button" type="button" id="historicalReadCloseBtn" aria-label="Close">×</button>
+      </div>
+      <p class="historical-read-dialog__book" id="historicalReadBookTitle"></p>
+      <p class="historical-read-dialog__intro">When did she finish this book? An approximate year is perfectly fine. We won't invent an exact date.</p>
+      <div class="historical-read-dialog__fields">
+        <label class="field">Year completed
+          <input id="historicalReadYear" type="number" min="1900" required inputmode="numeric" placeholder="e.g. 2014">
+        </label>
+        <label class="field">Month <span class="field-optional">(optional)</span>
+          <select id="historicalReadMonth">
+            <option value="">Year only</option>
+            <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+            <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+            <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+            <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+          </select>
+        </label>
+        <label class="field">Day <span class="field-optional">(optional)</span>
+          <input id="historicalReadDay" type="number" min="1" max="31" step="1" inputmode="numeric" placeholder="Exact day" disabled>
+        </label>
+      </div>
+      <p class="historical-read-dialog__precision" id="historicalReadPrecisionHint">Year only will be saved as 2014, not as an invented January 1st.</p>
+      <div class="dialog-actions">
+        <button class="button button-quiet" type="button" id="historicalReadCancelBtn">Cancel</button>
+        <button class="button button-primary" type="submit" id="saveHistoricalReadBtn">Add past read</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="confirmationDialog" class="confirmation-dialog" aria-labelledby="confirmationDialogTitle" aria-describedby="confirmationDialogMessage" aria-modal="true">
     <div class="confirmation-dialog__content">
       <p class="eyebrow">THE ROYAL ARCHIVE</p>
