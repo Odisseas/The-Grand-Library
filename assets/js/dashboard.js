@@ -96,11 +96,73 @@ function renderReadingStreaks(progressLogs, patternStats) {
   });
   const activeCount30 = activeDays30.filter(day => readingDays.has(day.key)).length;
 
-  const calendar = activeDays30.map(({ date, key }) => {
-    const active = readingDays.has(key);
-    const dayLabel = date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
-    return `<span class="reading-streaks__day${active ? " is-active" : ""}" title="${dayLabel}${active ? " · Reading activity recorded" : " · No activity recorded"}" aria-label="${dayLabel}: ${active ? "active" : "no activity"}">${date.getDate()}</span>`;
+  const pageTotalsByDay = new Map();
+  let firstTrackedDate = null;
+  (progressLogs || []).forEach(log => {
+    const pages = Number(log.pages_delta);
+    const timestamp = Date.parse(log.created_at);
+    if (!Number.isFinite(pages) || pages <= 0 || !Number.isFinite(timestamp)) return;
+    const date = new Date(timestamp);
+    date.setHours(12, 0, 0, 0);
+    if (date > today) return;
+    const key = localDayKey(date);
+    pageTotalsByDay.set(key, (pageTotalsByDay.get(key) || 0) + pages);
+    if (!firstTrackedDate || date < firstTrackedDate) firstTrackedDate = date;
+  });
+
+  const heatmapStart = new Date(today);
+  heatmapStart.setDate(heatmapStart.getDate() - 364);
+  if (firstTrackedDate && firstTrackedDate > heatmapStart) {
+    heatmapStart.setTime(firstTrackedDate.getTime());
+  }
+  heatmapStart.setHours(12, 0, 0, 0);
+  heatmapStart.setDate(heatmapStart.getDate() - ((heatmapStart.getDay() + 6) % 7));
+
+  const heatmapWeeks = [];
+  const heatmapCursor = new Date(heatmapStart);
+  while (heatmapCursor <= today) {
+    const week = [];
+    for (let weekday = 0; weekday < 7; weekday += 1) {
+      const date = new Date(heatmapCursor);
+      const key = localDayKey(date);
+      const pages = pageTotalsByDay.get(key) || 0;
+      const beforeTracking = !firstTrackedDate || date < firstTrackedDate;
+      const level = pages >= 100 ? 4 : pages >= 50 ? 3 : pages >= 25 ? 2 : pages > 0 ? 1 : 0;
+      const label = date.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+      week.push({
+        beforeTracking,
+        level,
+        month: date.getDate() === 1 ? date.toLocaleDateString(undefined, { month: "short" }) : "",
+        markup: beforeTracking
+          ? '<span class="reading-heatmap__cell is-before-tracking" aria-hidden="true"></span>'
+          : `<span class="reading-heatmap__cell level-${level}" title="${label}: ${pages.toLocaleString()} pages recorded" aria-label="${label}: ${pages.toLocaleString()} pages recorded"></span>`
+      });
+      heatmapCursor.setDate(heatmapCursor.getDate() + 1);
+    }
+    heatmapWeeks.push(week);
+  }
+
+  const heatmapMonthLabels = heatmapWeeks.map(week => {
+    const month = week.find(day => day.month)?.month || "";
+    return `<span class="reading-heatmap__month">${month}</span>`;
   }).join("");
+  const heatmapCells = heatmapWeeks.map(week =>
+    `<div class="reading-heatmap__week">${week.map(day => day.markup).join("")}</div>`
+  ).join("");
+  const heatmapMarkup = firstTrackedDate
+    ? `
+      <div class="reading-heatmap__scroll">
+        <div class="reading-heatmap" style="--heatmap-weeks:${heatmapWeeks.length}">
+          <div class="reading-heatmap__months" aria-hidden="true">${heatmapMonthLabels}</div>
+          <div class="reading-heatmap__body">
+            <div class="reading-heatmap__weekdays" aria-hidden="true"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Sun</span></div>
+            <div class="reading-heatmap__grid" role="img" aria-label="Reading activity heatmap for the last year, showing pages recorded each day">${heatmapCells}</div>
+          </div>
+        </div>
+      </div>
+      <div class="reading-heatmap__legend"><span>Less</span><i class="level-0"></i><i class="level-1"></i><i class="level-2"></i><i class="level-3"></i><i class="level-4"></i><span>More</span></div>
+    `
+    : '<p class="reading-streaks__empty">Your reading heatmap will appear here once you record your first progress update.</p>';
 
   const averagePages = patternStats?.hasActivity ? patternStats.averagePages.toLocaleString() : "—";
 
@@ -121,9 +183,8 @@ function renderReadingStreaks(progressLogs, patternStats) {
       </div>
       <div class="reading-streaks__detail">
         <div class="reading-streaks__calendar-wrap">
-          <h3>Last 30 days</h3>
-          <div class="reading-streaks__calendar" aria-label="Reading activity calendar for the last 30 days">${calendar}</div>
-          <div class="reading-streaks__legend"><span></span> Recorded reading activity</div>
+          <h3>Reading activity · last 12 months</h3>
+          ${heatmapMarkup}
         </div>
         <div class="reading-streaks__weekly">
           <h3>Weekly rhythm</h3>
