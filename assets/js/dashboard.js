@@ -822,16 +822,21 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
       );
       button.disabled = true;
       button.textContent = "Saving…";
-      const result = await saveDashboardPreferences?.(nextPreferences);
-      button.disabled = false;
-      button.textContent = "Save changes";
-      if (!result || result.error) {
-        toast?.(result?.error?.message || "Dashboard preferences could not be saved.");
-        return;
+      try {
+        const result = await saveDashboardPreferences?.(nextPreferences);
+        if (!result || result.error) {
+          toast?.(result?.error?.message || "Dashboard preferences could not be saved.");
+          return;
+        }
+        customizeDialog.close();
+        toast?.("Dashboard preferences saved.");
+        render();
+      } catch (error) {
+        toast?.(error.message || "Dashboard preferences could not be saved.");
+      } finally {
+        button.disabled = false;
+        button.textContent = "Save changes";
       }
-      customizeDialog.close();
-      toast?.("Dashboard preferences saved.");
-      render();
     });
 
     function activateDashboardTab(tab, moveFocus = false) {
