@@ -198,7 +198,6 @@ export function createBookFormController({
     setSelected("themes", book?.themes || []);
 
     $("bookDialog").showModal();
-    $("title").readOnly = Boolean(book);
 
     const target = focusField && fields.includes(focusField) ? $(focusField) : $("title");
     const targetField = target.closest(".field");
