@@ -5,7 +5,8 @@ import {
   lookupBookMetadata
 } from "./metadata.js";
 import {
-  getEffectiveReadingStatus
+  getEffectiveReadingStatus,
+  createCompletedReadIndex
 } from "./reading.js";
 import { deleteBookRecord, createAnnualReadingGoal, updateAnnualReadingGoal, deleteAnnualReadingGoal } from "./data.js";
 import { createCoverManager } from "./covers.js";
@@ -89,7 +90,8 @@ const libraryView = createLibraryView({
   setVisibleBooks: filtered => { visibleBooks = filtered; },
   filters,
   coverManager,
-  statusHues
+  statusHues,
+  getCompletedBookIds: () => createCompletedReadIndex(books, historicalReadingRecords, readingSessions)
 });
 
 const dashboard = createDashboardRenderer({
