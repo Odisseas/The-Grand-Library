@@ -22,6 +22,7 @@ import { createAccountController } from "./accountController.js";
 import { createInteractionManager } from "./interaction.js";
 import { createNavigationController } from "./navigation.js";
 import { wireAppEventHandlers } from "./eventHandlers.js";
+import { createConfirmationDialog } from "./confirmationDialog.js";
 
 
 let supabaseClient;
@@ -36,6 +37,12 @@ let annualReadingGoals = [];
 let activeUserId = null;
 const $ = id => document.getElementById(id);
 const interaction = createInteractionManager({ getSupabaseClient: () => supabaseClient });
+const confirmationDialog = createConfirmationDialog({
+  $,
+  onOpen: () => { interaction.syncCursorLayer(); syncToastLayer(); },
+  onClose: () => { interaction.syncCursorLayer(); syncToastLayer(); }
+});
+const confirmAction = options => confirmationDialog.confirm(options);
 
 const statusHues = {
   "Not Started": 105,
@@ -52,6 +59,7 @@ const account = createAccountController({
   $,
   getSupabaseClient: () => supabaseClient,
   getInteraction: () => interaction,
+  confirmAction,
   toast
 });
 
@@ -91,6 +99,7 @@ const dashboard = createDashboardRenderer({
   getReaders: () => readingMembers,
   getActiveUserId: () => activeUserId,
   getAnnualReadingGoals: () => annualReadingGoals,
+  confirmAction,
   createAnnualReadingGoal: async (year, goal) => {
     const result = await createAnnualReadingGoal(supabaseClient, year, goal, activeUserId);
     if (!result.error) annualReadingGoals = [...annualReadingGoals, result.data];
@@ -127,6 +136,7 @@ const readingController = createReadingController({
   getSupabaseClient: () => supabaseClient,
   getBooks: () => books,
   getActiveDetailBookId: () => activeDetailBookId,
+  confirmAction,
   isDetailsOpen: () => $("detailsDialog").open,
   updateBook: updated => {
     const index = books.findIndex(book => book.id === updated.id);
@@ -173,7 +183,7 @@ function fillSelect(id, items, placeholder="— Select —") { const el=$(id), v
 
 
 function activeDialog() {
-  return [$("detailsDialog"), $("bookDialog")].find(dialog => dialog.open) || null;
+  return [$("detailsDialog"), $("bookDialog"), $("confirmationDialog")].find(dialog => dialog.open) || null;
 }
 
 function syncToastLayer() {
@@ -248,7 +258,23 @@ function render() {
   if (!$("dashboardPage").hidden) dashboard.render();
 }
 
-async function deleteBook(id) { const b=books.find(x=>x.id===id);if(!b||!confirm(`Remove “${b.title}” from the library?`))return;const {error}=await deleteBookRecord(supabaseClient, id);if(error){toast(error.message);return;}books=books.filter(x=>x.id!==id);render();toast("Book removed."); }
+async function deleteBook(id) {
+  const book = books.find(item => item.id === id);
+  if (!book) return;
+  const confirmed = await confirmAction({
+    title: "Remove this book?",
+    message: `“${book.title}” will be removed from the library. This action cannot be undone.`,
+    confirmLabel: "Remove book",
+    danger: true
+  });
+  if (!confirmed) return;
+
+  const { error } = await deleteBookRecord(supabaseClient, id);
+  if (error) { toast(error.message); return; }
+  books = books.filter(item => item.id !== id);
+  render();
+  toast("Book removed.");
+}
 function exportJson(){const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),books,settings},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="grand-library-backup.json";a.click();URL.revokeObjectURL(url);toast("Library backup exported.");}
 
 wireAppEventHandlers({
