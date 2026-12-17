@@ -142,6 +142,7 @@ export function createNavigationController({
       setHistoricalReadingRecords([]);
       setReadingMembers([]);
       setAnnualReadingGoal([]);
+      setDashboardPreferences({});
       render();
       toast("Reading history could not be loaded. Other dashboard information is still available.");
     }
