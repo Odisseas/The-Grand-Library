@@ -72,7 +72,8 @@ export function renderDashboardInsights(books, sessions, historicalRecords, sele
     ]);
   }
 
-  const topGenre = rankedGenres[0]?.[0] || "—";
+  const distinctBookCount = new Set(yearReads.map(read => read.book_id).filter(Boolean)).size;
+  const rereadCount = Math.max(0, yearReads.length - distinctBookCount);
   const maxGenreCount = Math.max(1, ...visibleGenres.map(([, count]) => count));
 
   const monthlyMarkup = monthlyCounts.map((count, index) => {
@@ -122,19 +123,24 @@ export function renderDashboardInsights(books, sessions, historicalRecords, sele
 
       <div class="dashboard-analytics__summary">
         <article class="dashboard-analytics-stat">
-          <span>Completed reads</span>
+          <span>Total reads</span>
           <strong>${yearReads.length.toLocaleString()}</strong>
-          <small>Tracked and historical · rereads included</small>
+          <small>Tracked and historical completions</small>
+        </article>
+        <article class="dashboard-analytics-stat">
+          <span>Distinct books</span>
+          <strong>${distinctBookCount.toLocaleString()}</strong>
+          <small>Unique titles completed</small>
+        </article>
+        <article class="dashboard-analytics-stat">
+          <span>Rereads</span>
+          <strong>${rereadCount.toLocaleString()}</strong>
+          <small>Additional reads beyond the first</small>
         </article>
         <article class="dashboard-analytics-stat">
           <span>Most active month</span>
           <strong>${peakMonthIndex >= 0 ? MONTHS[peakMonthIndex] : "—"}</strong>
           <small>${peakMonthIndex >= 0 ? `${peakCount} completed ${peakCount === 1 ? "read" : "reads"} with a known month` : "No month-level dates available"}</small>
-        </article>
-        <article class="dashboard-analytics-stat">
-          <span>Top genre</span>
-          <strong title="${escapeHtml(topGenre)}">${escapeHtml(topGenre)}</strong>
-          <small>${rankedGenres[0] ? `${rankedGenres[0][1]} completed ${rankedGenres[0][1] === 1 ? "read" : "reads"}` : "No genre data yet"}</small>
         </article>
       </div>
 
