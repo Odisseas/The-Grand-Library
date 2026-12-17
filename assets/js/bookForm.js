@@ -119,7 +119,7 @@ export function createBookFormController({
     if (item.title) {
       writeMetadataCache(
         { title: item.title, author: (item.authors || []).join(", ") },
-        item
+        { ...item, autocompleteOnly: true }
       );
     }
 
@@ -153,7 +153,7 @@ export function createBookFormController({
           console.warn("Book autocomplete failed:", error);
           if (requestId === suggestionRequest) hideSuggestions();
         }
-      }, 350);
+      }, 500);
     });
 
     titleInput.addEventListener("keydown", event => {
