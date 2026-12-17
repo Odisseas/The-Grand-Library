@@ -116,8 +116,11 @@ export function createNavigationController({
         setAnnualReadingGoal(goalResult.data || []);
       }
 
-      if (sessionsResult.error || progressResult.error || historicalResult.error) {
+      if (sessionsResult.error || progressResult.error) {
         toast("Some dashboard history could not be loaded. Check the Supabase reading-progress migration.");
+      }
+      if (historicalResult.error) {
+        toast("Historical reads could not be loaded. Check the historical-reading migration.");
       }
 
       dashboard.render();
