@@ -5161,7 +5161,7 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
   transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
 }
 .next-read__book--start-series { border-top-color: var(--gold); }
-.next-read__book--standalone { border-top-color: var(--reading-accent); }
+.next-read__book--standalone { border-top-color: var(--reading-title); }
 .next-read__book:hover {
   border-color: var(--gold);
   background: var(--surface-hover);
