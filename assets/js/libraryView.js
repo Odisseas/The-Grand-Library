@@ -14,7 +14,8 @@ export function createLibraryView({
   setVisibleBooks,
   filters,
   coverManager,
-  statusHues
+  statusHues,
+  getCompletedBookIds = () => new Set()
 }) {
   let quickFilter = "";
   let searchQuery = "";
@@ -221,12 +222,13 @@ export function createLibraryView({
       selectedSubgenres,
       selectedThemes,
       quickFilter,
-      query: searchQuery
+      query: searchQuery,
+      completedBookIds: getCompletedBookIds()
     }));
 
     $("statTotal").textContent = books.length;
     $("statCompleted").textContent =
-      books.filter(book => getEffectiveReadingStatus(book) === "Completed").length;
+      books.filter(book => getCompletedBookIds().has(book.id)).length;
     $("statReading").textContent =
       books.filter(book => getEffectiveReadingStatus(book) === "Currently Reading").length;
     $("statWishlist").textContent = books.filter(isWishlistBook).length;
