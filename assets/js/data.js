@@ -51,6 +51,20 @@ export async function createAnnualReadingGoal(client, year, goal, userId) {
     .single();
 }
 
+export async function updateAnnualReadingGoal(client, goalId, goal, userId) {
+  return client
+    .from("annual_reading_goals")
+    .update({
+      goal_type: goal.goalType,
+      target_value: goal.targetValue,
+      book_id: goal.bookId || null,
+      updated_by: userId
+    })
+    .eq("id", goalId)
+    .select("id, year, goal_type, target_value, book_id")
+    .single();
+}
+
 export async function deleteAnnualReadingGoal(client, goalId) {
   return client
     .from("annual_reading_goals")
