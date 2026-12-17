@@ -235,3 +235,19 @@ export async function updateBookClassification(client, bookId, classification) {
     .select()
     .single();
 }
+
+
+export async function fetchLibraryDashboardPreferences(client) {
+  return client.from("library_dashboard_preferences")
+    .select("preferences")
+    .eq("id", 1)
+    .single();
+}
+
+export async function saveLibraryDashboardPreferences(client, preferences) {
+  return client.from("library_dashboard_preferences")
+    .update({ preferences })
+    .eq("id", 1)
+    .select("preferences")
+    .single();
+}
