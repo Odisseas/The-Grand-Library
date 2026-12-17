@@ -9,7 +9,7 @@ create table if not exists public.historical_reading_records (
   date_precision text not null,
   recorded_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now(),
-  constraint historical_reading_records_date_precision_check check (
+  constraint historical_reading_records_precision_shape_check check (
     (date_precision = 'year' and extract(month from completed_on) = 1 and extract(day from completed_on) = 1)
     or (date_precision = 'month' and extract(day from completed_on) = 1)
     or date_precision = 'day'
