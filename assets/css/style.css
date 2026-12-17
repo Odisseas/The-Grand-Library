@@ -2584,7 +2584,7 @@ body.has-custom-cursor.cursor-pressed .grand-cursor--ring {
 }
 .dashboard-analytics__summary {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 15px;
 }
@@ -2759,6 +2759,7 @@ body.has-custom-cursor.cursor-pressed .grand-cursor--ring {
     gap: 13px;
   }
   .dashboard-analytics__summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 7px;
   }
   .dashboard-analytics-stat {
