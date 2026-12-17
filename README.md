@@ -104,3 +104,7 @@ The migration also creates a private `grand-library-avatars` Storage bucket. Ava
 ## Reading progress analytics
 
 Before using the reading-progress feature, run `supabase/reading_progress_tracking.sql` once in the existing Supabase project's SQL Editor. It creates a private, member-readable progress log and a database trigger that records positive page-progress updates from that point forward. Initial page positions and earlier reading activity are not backfilled or counted as new reading. The app loads Chart.js from jsDelivr for the dashboard activity chart and per-book progress timelines.
+
+## Shared Dashboard customisation
+
+For an existing live library, run `supabase/dashboard_preferences.sql` once in the Supabase SQL Editor. It creates one shared preference row for Dashboard module visibility. Both authorised library accounts see the same Dashboard layout; hiding a section never deletes its data, and all sections can be restored from **Customize dashboard**.
