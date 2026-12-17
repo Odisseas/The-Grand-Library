@@ -6167,3 +6167,7 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
     justify-content: flex-end;
   }
 }
+
+.dashboard-tab-panel [hidden] {
+  display: none !important;
+}
