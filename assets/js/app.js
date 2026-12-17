@@ -289,7 +289,7 @@ async function deleteBook(id) {
   render();
   toast("Book removed.");
 }
-function exportJson(){const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),books,settings},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="grand-library-backup.json";a.click();URL.revokeObjectURL(url);toast("Library backup exported.");}
+function exportJson(){const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),books,settings,dashboardPreferences},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="grand-library-backup.json";a.click();URL.revokeObjectURL(url);toast("Library backup exported.");}
 
 wireAppEventHandlers({
   $,
