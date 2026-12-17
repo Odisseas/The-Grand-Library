@@ -4816,3 +4816,126 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
   .forgotten-treasures__book:hover { transform: none; }
 }
 
+
+
+/* Annual reading goal: a quiet editorial feature panel, themed by the shared palette. */
+.annual-reading-goal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  margin: 22px 0 30px;
+  padding: 25px 29px;
+  border: 1px solid var(--reading-panel-border);
+  border-radius: 12px;
+  background: var(--reading-panel-bg);
+}
+.annual-reading-goal__copy { flex: 1; min-width: 0; }
+.annual-reading-goal__copy .eyebrow { margin: 0 0 7px; color: var(--reading-title); }
+.annual-reading-goal__copy h2 {
+  margin: 0;
+  color: var(--ink);
+  font: 600 25px/1.2 var(--font-display);
+}
+.annual-reading-goal__copy > p:not(.eyebrow) {
+  max-width: 620px;
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.annual-reading-goal__action {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 16px;
+}
+.annual-reading-goal__year {
+  color: var(--text-quiet);
+  font: 500 25px/1 var(--font-display);
+  letter-spacing: .04em;
+}
+.annual-reading-goal__progress-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 17px;
+}
+.annual-reading-goal__progress-copy strong {
+  color: var(--ink);
+  font: 600 29px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.annual-reading-goal__progress-copy span {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.annual-reading-goal__progress-copy b {
+  margin-left: auto;
+  color: var(--reading-title);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.annual-reading-goal__track {
+  height: 8px;
+  margin-top: 11px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--reading-track);
+}
+.annual-reading-goal__track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--reading-title);
+  transition: width .45s ease;
+}
+.annual-reading-goal__edit {
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: var(--reading-title);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.annual-reading-goal__edit span { display: inline-block; transition: transform .18s ease; }
+.annual-reading-goal__edit:hover span { transform: translate(2px, -2px); }
+.annual-goal-form { display: grid; gap: 9px; padding: 22px 26px 26px; }
+.annual-goal-form label { color: var(--ink); font-size: 13px; font-weight: 600; }
+.annual-goal-form input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  outline: none;
+  background: var(--surface-input);
+  color: var(--ink);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.annual-goal-form input:focus {
+  border-color: var(--reading-title);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+.annual-goal-form > small,
+.annual-goal-form__message { margin: 0; color: var(--text-quiet); font-size: 11px; line-height: 1.5; }
+.annual-goal-form__message { color: var(--wine); }
+.annual-goal-form__actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 8px; }
+@media (max-width: 700px) {
+  .annual-reading-goal { align-items: flex-start; gap: 18px; padding: 21px; }
+  .annual-reading-goal__copy h2 { font-size: 22px; }
+  .annual-reading-goal__year { font-size: 22px; }
+}
+@media (max-width: 480px) {
+  .annual-reading-goal { flex-direction: column; }
+  .annual-reading-goal__action { width: 100%; align-items: flex-start; flex-direction: row; justify-content: space-between; }
+  .annual-reading-goal__progress-copy strong { font-size: 26px; }
+  .annual-goal-form { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .annual-reading-goal__track > span,
+  .annual-reading-goal__edit span { transition: none; }
+}

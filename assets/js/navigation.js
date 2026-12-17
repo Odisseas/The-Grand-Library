@@ -1,6 +1,6 @@
 console.info("[Grand Library] navigation.js loaded");
 
-import { fetchAllReadingSessions, fetchAllReadingProgressLogs } from "./data.js";
+import { fetchAllReadingSessions, fetchAllReadingProgressLogs, fetchAnnualReadingGoal } from "./data.js";
 
 export function createNavigationController({
   getSupabaseClient,
@@ -8,6 +8,7 @@ export function createNavigationController({
   setReadingSessions,
   setReadingProgressLogs,
   setReadingMembers,
+  setAnnualReadingGoal,
   dashboard,
   render,
   toast,
@@ -68,10 +69,12 @@ export function createNavigationController({
     const requestId = ++dashboardRequestId;
 
     try {
-      const [sessionsResult, progressResult, readersResult] = await Promise.all([
+      const currentYear = new Date().getFullYear();
+      const [sessionsResult, progressResult, readersResult, goalResult] = await Promise.all([
         fetchAllReadingSessions(getSupabaseClient()),
         fetchAllReadingProgressLogs(getSupabaseClient()),
-        getSupabaseClient().from("profiles").select("user_id, display_name")
+        getSupabaseClient().from("profiles").select("user_id, display_name"),
+        fetchAnnualReadingGoal(getSupabaseClient(), currentYear)
       ]);
 
       if (requestId !== dashboardRequestId) return;
@@ -97,6 +100,13 @@ export function createNavigationController({
         setReadingMembers(readersResult.data || []);
       }
 
+      if (goalResult.error) {
+        console.warn("[DASHBOARD GOAL] Annual reading goal could not be loaded. Apply the annual-goal migration if this is a new feature.", goalResult.error);
+        setAnnualReadingGoal(null);
+      } else {
+        setAnnualReadingGoal(goalResult.data || null);
+      }
+
       if (sessionsResult.error || progressResult.error) {
         toast("Some dashboard history could not be loaded. Check the Supabase reading-progress migration.");
       }
@@ -108,6 +118,7 @@ export function createNavigationController({
       setReadingSessions([]);
       setReadingProgressLogs(null);
       setReadingMembers([]);
+      setAnnualReadingGoal(null);
       dashboard.render();
       toast("Reading history could not be loaded. Other dashboard information is still available.");
     }
