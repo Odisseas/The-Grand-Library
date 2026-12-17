@@ -1,6 +1,6 @@
 console.info("[Grand Library] navigation.js loaded");
 
-import { fetchAllReadingSessions, fetchAllReadingProgressLogs, fetchAnnualReadingGoal } from "./data.js";
+import { fetchAllReadingSessions, fetchAllReadingProgressLogs, fetchAnnualReadingGoals } from "./data.js";
 
 export function createNavigationController({
   getSupabaseClient,
@@ -74,7 +74,7 @@ export function createNavigationController({
         fetchAllReadingSessions(getSupabaseClient()),
         fetchAllReadingProgressLogs(getSupabaseClient()),
         getSupabaseClient().from("profiles").select("user_id, display_name"),
-        fetchAnnualReadingGoal(getSupabaseClient(), currentYear)
+        fetchAnnualReadingGoals(getSupabaseClient(), currentYear)
       ]);
 
       if (requestId !== dashboardRequestId) return;
@@ -102,9 +102,9 @@ export function createNavigationController({
 
       if (goalResult.error) {
         console.warn("[DASHBOARD GOAL] Annual reading goal could not be loaded. Apply the annual-goal migration if this is a new feature.", goalResult.error);
-        setAnnualReadingGoal(null);
+        setAnnualReadingGoal([]);
       } else {
-        setAnnualReadingGoal(goalResult.data || null);
+        setAnnualReadingGoal(goalResult.data || []);
       }
 
       if (sessionsResult.error || progressResult.error) {
@@ -118,7 +118,7 @@ export function createNavigationController({
       setReadingSessions([]);
       setReadingProgressLogs(null);
       setReadingMembers([]);
-      setAnnualReadingGoal(null);
+      setAnnualReadingGoal([]);
       dashboard.render();
       toast("Reading history could not be loaded. Other dashboard information is still available.");
     }
