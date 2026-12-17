@@ -316,7 +316,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
     { id: "seriesTracker", label: "Series tracker", group: "Discover" },
     { id: "forgottenTreasures", label: "Forgotten treasures", group: "Discover" },
     { id: "readingHabits", label: "Reading habits", group: "Insights" },
-    { id: "annualInsights", label: "Annual insights", group: "Insights" }
+    { id: "annualInsights", label: "Yearly recap", group: "Insights" }
   ];
   let selectedInsightYear = String(currentYear);
   let selectedActivityRange = "12m";
@@ -360,7 +360,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
       ...historicalRecords.map(record => ({ ...record, recordType: "historical" }))
     ];
     const abandonedSessions = sessions.filter(session => session.outcome === "abandoned");
-    const insightsMarkup = renderDashboardInsights(books, sessions, historicalRecords, selectedInsightYear);
+    const insightsMarkup = renderDashboardInsights(books, sessions, historicalRecords, progressLogs, selectedInsightYear);
     const activityMarkup = `
       <section class="reading-activity-card" aria-labelledby="readingActivityTitle">
         <header class="reading-activity-card__heading">

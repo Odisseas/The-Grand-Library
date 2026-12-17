@@ -6223,3 +6223,160 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
 .dashboard-tab-panel [hidden] {
   display: none !important;
 }
+
+
+/* Yearly reading recap */
+.yearly-recap-highlights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+}
+.yearly-recap-highlight {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+.yearly-recap-highlight > span {
+  color: var(--text-muted);
+  font-size: var(--type-small);
+}
+.yearly-recap-highlight strong {
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font: 600 var(--type-heading-sm) var(--font-display);
+}
+.yearly-recap-highlight small {
+  color: var(--text-quiet);
+  font-size: var(--type-micro);
+  line-height: 1.45;
+}
+.yearly-recap-reading-list {
+  margin-top: 1rem;
+  padding: 1.125rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+.yearly-recap-reading-list > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+.yearly-recap-reading-list > header h3 {
+  margin: 0 0 0.25rem;
+  color: var(--ink);
+  font: 600 var(--type-heading-sm) var(--font-display);
+}
+.yearly-recap-reading-list > header p,
+.yearly-recap-reading-list > header > span {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--type-small);
+}
+.yearly-recap-reading-list > header > span {
+  flex: 0 0 auto;
+  padding: 0.3rem 0.55rem;
+  border-radius: 99px;
+  background: var(--surface-raised);
+}
+.yearly-recap-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.yearly-recap-book {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--line-soft);
+}
+.yearly-recap-book__main {
+  display: grid;
+  min-width: 0;
+  gap: 0.15rem;
+}
+.yearly-recap-book__main strong,
+.yearly-recap-year-only li > span {
+  overflow: hidden;
+  color: var(--text-body);
+  font-size: var(--type-small);
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.yearly-recap-book__main span,
+.yearly-recap-book__date,
+.yearly-recap-year-only li small {
+  color: var(--text-muted);
+  font-size: var(--type-micro);
+}
+.yearly-recap-book__type {
+  padding: 0.25rem 0.5rem;
+  border-radius: 99px;
+  font-size: var(--type-micro);
+  white-space: nowrap;
+}
+.yearly-recap-book__type.is-tracked {
+  background: var(--surface-raised);
+  color: var(--text-body);
+}
+.yearly-recap-book__type.is-historical {
+  background: color-mix(in oklch, var(--gold) 14%, var(--card));
+  color: var(--ink);
+}
+.yearly-recap-list__empty {
+  padding: 1rem 0;
+  color: var(--text-muted);
+  font-size: var(--type-small);
+}
+.yearly-recap-year-only {
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+.yearly-recap-year-only h4 {
+  margin: 0 0 0.65rem;
+  color: var(--text-muted);
+  font-size: var(--type-small);
+  font-weight: 650;
+}
+.yearly-recap-year-only ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.yearly-recap-year-only li {
+  display: grid;
+  min-width: 0;
+  gap: 0.1rem;
+}
+@media (max-width: 700px) {
+  .yearly-recap-highlights {
+    grid-template-columns: 1fr;
+  }
+  .yearly-recap-book {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.35rem 0.65rem;
+  }
+  .yearly-recap-book__type {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .yearly-recap-year-only ul {
+    grid-template-columns: 1fr;
+  }
+}
