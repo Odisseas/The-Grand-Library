@@ -79,6 +79,7 @@ function renderReadingStreaks(progressLogs, patternStats) {
   }
 
   const today = new Date();
+  today.setHours(12, 0, 0, 0);
   const todayKey = localDayKey(today);
   const readingDays = new Set();
 
