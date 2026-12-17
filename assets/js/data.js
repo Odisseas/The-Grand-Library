@@ -50,6 +50,72 @@ export async function fetchAllHistoricalReadingRecords(client) {
   return { data: records, error: null };
 }
 
+export async function fetchAllAnnualReadingGoals(client) {
+  const pageSize = 1000;
+  const goals = [];
+  let from = 0;
+
+  while (true) {
+    const { data, error } = await client
+      .from("annual_reading_goals")
+      .select("id, year, goal_type, target_value, book_id, created_at, updated_by")
+      .order("year", { ascending: true })
+      .range(from, from + pageSize - 1);
+
+    if (error) return { data: null, error };
+    goals.push(...(data || []));
+    if (!data || data.length < pageSize) break;
+    from += pageSize;
+  }
+
+  return { data: goals, error: null };
+}
+
+export async function fetchLibraryBackupData(client) {
+  const [
+    booksResult,
+    settingsResult,
+    sessionsResult,
+    progressResult,
+    historicalResult,
+    goalsResult,
+    preferencesResult
+  ] = await Promise.all([
+    client.from("books").select("*").order("title"),
+    client.from("library_settings").select("settings").eq("id", 1).single(),
+    fetchAllReadingSessions(client),
+    fetchAllReadingProgressLogs(client),
+    fetchAllHistoricalReadingRecords(client),
+    fetchAllAnnualReadingGoals(client),
+    fetchLibraryDashboardPreferences(client)
+  ]);
+
+  const failedResult = [
+    booksResult,
+    settingsResult,
+    sessionsResult,
+    progressResult,
+    historicalResult,
+    goalsResult,
+    preferencesResult
+  ].find(result => result?.error);
+
+  if (failedResult) return { data: null, error: failedResult.error };
+
+  return {
+    data: {
+      books: booksResult.data || [],
+      settings: settingsResult.data?.settings || {},
+      readingSessions: sessionsResult.data || [],
+      readingProgressLogs: progressResult.data || [],
+      historicalReadingRecords: historicalResult.data || [],
+      annualReadingGoals: goalsResult.data || [],
+      dashboardPreferences: preferencesResult.data?.preferences || {}
+    },
+    error: null
+  };
+}
+
 export async function fetchAnnualReadingGoals(client, year) {
   return client
     .from("annual_reading_goals")
