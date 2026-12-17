@@ -5935,3 +5935,103 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
     grid-column: 1 / -1;
   }
 }
+
+
+/* Historical reading refinements — unified chronology and a roomier archive dialog. */
+.reading-history__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.reading-history__item--historical,
+.reading-history__item--tracked {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+.reading-history__entry-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.reading-history__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: .18rem .5rem;
+  border: 1px solid color-mix(in oklch, var(--gold) 38%, var(--line));
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--gold) 10%, var(--card));
+  color: var(--text-muted);
+  font-size: var(--type-micro);
+  line-height: 1.35;
+}
+.reading-history__item--historical {
+  border-left: 3px solid var(--gold);
+}
+.historical-read-dialog {
+  width: min(40rem, calc(100vw - 2rem));
+  max-height: min(82vh, 46rem);
+  max-height: min(82dvh, 46rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+}
+.historical-read-dialog__book-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.historical-read-dialog__cover {
+  display: grid;
+  place-items: center;
+  flex: 0 0 3.75rem;
+  width: 3.75rem;
+  height: 5.25rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: .375rem;
+  background: var(--surface-input);
+  color: var(--gold);
+  box-shadow: 0 3px 10px rgba(0,0,0,.12);
+}
+.historical-read-dialog__cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.historical-read-dialog__cover img[hidden] {
+  display: none;
+}
+.historical-read-dialog__cover span {
+  font-size: 1.5rem;
+}
+.historical-read-dialog__book {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.historical-read-dialog__fields {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .8fr);
+  gap: var(--space-4);
+}
+.historical-read-dialog__fields .field {
+  min-width: 0;
+}
+.historical-read-dialog__fields input,
+.historical-read-dialog__fields select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+@media (max-width: 600px) {
+  .historical-read-dialog {
+    padding: var(--space-5);
+  }
+  .historical-read-dialog__fields {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
