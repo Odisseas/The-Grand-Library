@@ -5493,3 +5493,239 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
     gap: var(--space-3);
   }
 }
+
+
+/* Supporting interface design-system pass
+   Login, empty states, helper copy, feedback and application dialogs. */
+.auth-panel {
+  width: min(100%, 31.875rem);
+  margin: clamp(2.5rem, 9vh, 5.5rem) auto clamp(3rem, 12vh, 7rem);
+  padding: var(--space-8);
+}
+
+.auth-panel .eyebrow {
+  margin-bottom: var(--space-3);
+}
+
+.auth-panel h1 {
+  margin-bottom: var(--space-3);
+  line-height: var(--leading-tight);
+}
+
+.auth-panel .intro {
+  max-width: 34rem;
+  line-height: var(--leading-relaxed);
+}
+
+.login-form {
+  gap: var(--space-5);
+  margin-top: var(--space-8);
+}
+
+.login-form .field {
+  gap: var(--space-2);
+}
+
+.auth-message {
+  min-height: 1.5rem;
+  font-size: var(--type-small);
+  line-height: var(--leading-normal);
+}
+
+.empty-state {
+  padding: var(--space-12) var(--space-6) var(--space-16);
+}
+
+.empty-icon {
+  margin-bottom: var(--space-3);
+  font-size: var(--type-display-sm);
+  line-height: 1;
+}
+
+.empty-state h3 {
+  margin: 0 0 var(--space-3);
+  line-height: var(--leading-snug);
+}
+
+.empty-state p {
+  max-width: 34rem;
+  margin: 0 auto var(--space-6);
+  font-size: var(--type-body);
+  line-height: var(--leading-relaxed);
+}
+
+.field small,
+.account-avatar-actions small,
+.account-current-email span,
+.account-preference small {
+  font-size: var(--type-small);
+  line-height: var(--leading-normal);
+}
+
+.auth-message,
+.account-message {
+  line-height: var(--leading-normal);
+}
+
+.toast {
+  max-width: min(34rem, calc(100vw - 2rem));
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid color-mix(in oklch, var(--chrome-text) 18%, transparent);
+  border-radius: 0.625rem;
+  font-size: var(--type-small-plus);
+  line-height: var(--leading-normal);
+  text-align: center;
+  box-shadow: var(--shadow);
+  overflow-wrap: anywhere;
+}
+
+.book-dialog {
+  border-radius: 0.875rem;
+}
+
+.book-dialog form {
+  padding: var(--space-8);
+}
+
+.dialog-heading {
+  gap: var(--space-5);
+  padding-bottom: var(--space-5);
+  margin-bottom: var(--space-6);
+}
+
+.dialog-heading h2 {
+  font-size: var(--type-heading-lg);
+  line-height: var(--leading-tight);
+}
+
+.form-grid {
+  gap: var(--space-4);
+}
+
+.field {
+  gap: var(--space-2);
+  font-size: var(--type-small-plus);
+  line-height: var(--leading-snug);
+}
+
+.field input,
+.field select,
+.field textarea {
+  font-size: var(--type-body);
+}
+
+.field small {
+  font-weight: 400;
+}
+
+.dialog-actions {
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+  margin-top: var(--space-6);
+}
+
+.dashboard-dialog__header {
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-8) var(--space-5);
+}
+
+.dashboard-dialog__header h2 {
+  font-size: var(--type-heading-lg);
+  line-height: var(--leading-tight);
+}
+
+.dashboard-dialog__header p:last-child {
+  font-size: var(--type-small);
+  line-height: var(--leading-relaxed);
+}
+
+.dashboard-dialog__entry {
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-8);
+}
+
+.dashboard-dialog__entry-main strong {
+  font-size: var(--type-base);
+}
+
+.dashboard-dialog__entry-main small,
+.dashboard-dialog__entry-meta small,
+.dashboard-dialog__entry-meta strong,
+.dashboard-dialog__note,
+.dashboard-dialog__footer > span {
+  font-size: var(--type-small);
+  line-height: var(--leading-normal);
+}
+
+.dashboard-dialog__empty {
+  padding: var(--space-8);
+  font-size: var(--type-body);
+  line-height: var(--leading-relaxed);
+}
+
+.dashboard-dialog__footer {
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-8);
+}
+
+@media (max-width: 760px) {
+  .auth-panel {
+    width: 100%;
+    margin: var(--space-8) auto var(--space-12);
+    padding: var(--space-6);
+  }
+
+  .empty-state {
+    padding: var(--space-10) var(--space-4) var(--space-12);
+  }
+
+  .book-dialog form {
+    padding: var(--space-5);
+  }
+
+  .dialog-heading {
+    margin-bottom: var(--space-5);
+  }
+
+  .dialog-actions {
+    justify-content: stretch;
+  }
+
+  .dialog-actions .button {
+    flex: 1 1 auto;
+  }
+
+  .dashboard-dialog__header {
+    padding: var(--space-5);
+  }
+
+  .dashboard-dialog__entry {
+    padding: var(--space-3) var(--space-5);
+  }
+
+  .dashboard-dialog__footer {
+    padding: var(--space-3) var(--space-5);
+  }
+}
+
+@media (max-width: 420px) {
+  .auth-panel {
+    padding: var(--space-5);
+  }
+
+  .toast {
+    bottom: var(--space-4);
+    width: calc(100vw - 2rem);
+  }
+
+  .dialog-actions .button {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    transition: none;
+  }
+}
