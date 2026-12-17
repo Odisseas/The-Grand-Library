@@ -243,6 +243,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
   const currentYear = new Date().getFullYear();
   let selectedInsightYear = String(currentYear);
   let selectedActivityRange = "12m";
+  let selectedDashboardTab = "overview";
   let activityChart = null;
 
   function render() {
@@ -544,61 +545,104 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
         </div>
       </section>
 
-      ${annualGoalView.markup}
+      <nav class="dashboard-tabs" role="tablist" aria-label="Dashboard sections">
+        <button class="dashboard-tab" id="dashboardTabOverview" type="button" role="tab"
+          aria-selected="${selectedDashboardTab === "overview"}" aria-controls="dashboardPanelOverview"
+          tabindex="${selectedDashboardTab === "overview" ? "0" : "-1"}" data-dashboard-tab="overview">
+          <span class="dashboard-tab__label">Overview</span><span class="dashboard-tab__meta">At a glance</span>
+        </button>
+        <button class="dashboard-tab" id="dashboardTabReading" type="button" role="tab"
+          aria-selected="${selectedDashboardTab === "reading"}" aria-controls="dashboardPanelReading"
+          tabindex="${selectedDashboardTab === "reading" ? "0" : "-1"}" data-dashboard-tab="reading">
+          <span class="dashboard-tab__label">Reading</span><span class="dashboard-tab__meta">The journey</span>
+        </button>
+        <button class="dashboard-tab" id="dashboardTabDiscover" type="button" role="tab"
+          aria-selected="${selectedDashboardTab === "discover"}" aria-controls="dashboardPanelDiscover"
+          tabindex="${selectedDashboardTab === "discover" ? "0" : "-1"}" data-dashboard-tab="discover">
+          <span class="dashboard-tab__label">Discover</span><span class="dashboard-tab__meta">The shelves</span>
+        </button>
+        <button class="dashboard-tab" id="dashboardTabInsights" type="button" role="tab"
+          aria-selected="${selectedDashboardTab === "insights"}" aria-controls="dashboardPanelInsights"
+          tabindex="${selectedDashboardTab === "insights" ? "0" : "-1"}" data-dashboard-tab="insights">
+          <span class="dashboard-tab__label">Insights</span><span class="dashboard-tab__meta">The bigger picture</span>
+        </button>
+      </nav>
 
-      <section class="dashboard-insights" aria-labelledby="dashboardInsightsTitle">
-        <div class="dashboard-insights__heading">
-          <div><p class="eyebrow">THE BIGGER PICTURE</p><h2 id="dashboardInsightsTitle">Reading at a glance</h2></div>
-          <span>Based on recorded reading sessions</span>
-        </div>
-        <div class="dashboard-insights__grid">
-          <button class="dashboard-metric" type="button" data-dashboard-metric="completedThisYear" aria-label="View completed reading sessions this year">
-            <span>Completed this year</span>
-            <strong>${completedThisYear.length.toLocaleString()}</strong>
-            <small>Finished reads in ${currentYear}</small>
-            <span class="dashboard-metric__hint">Explore sessions <span aria-hidden="true">↗</span></span>
-          </button>
-          <button class="dashboard-metric" type="button" data-dashboard-metric="completedOverall" aria-label="View all completed reading sessions">
-            <span>Completed overall</span>
-            <strong>${completedSessions.length.toLocaleString()}</strong>
-            <small>Completed reading sessions, including rereads</small>
-            <span class="dashboard-metric__hint">Explore sessions <span aria-hidden="true">↗</span></span>
-          </button>
-          <button class="dashboard-metric" type="button" data-dashboard-metric="inProgress" aria-label="View books in progress">
-            <span>In progress</span>
-            <strong>${currentlyReading.length.toLocaleString()}</strong>
-            <small>Currently reading or on hold</small>
-            <span class="dashboard-metric__hint">Explore books <span aria-hidden="true">↗</span></span>
-          </button>
-          <button class="dashboard-metric" type="button" data-dashboard-metric="abandoned" aria-label="View abandoned reading sessions">
-            <span>Abandoned sessions</span>
-            <strong>${abandonedSessions.length.toLocaleString()}</strong>
-            <small>Recorded as abandoned</small>
-            <span class="dashboard-metric__hint">Explore sessions <span aria-hidden="true">↗</span></span>
-          </button>
-        </div>
+      <section class="dashboard-tab-panel" id="dashboardPanelOverview" role="tabpanel"
+        aria-labelledby="dashboardTabOverview" tabindex="0" ${selectedDashboardTab !== "overview" ? "hidden" : ""}>
+        <header class="dashboard-space-heading">
+          <div><p class="eyebrow">THE READING ROOM</p><h2>A little of everything.</h2><p>Your library's latest milestones and the goals taking shape this year.</p></div>
+        </header>
+        <section class="dashboard-insights" aria-labelledby="dashboardInsightsTitle">
+          <div class="dashboard-insights__heading">
+            <div><p class="eyebrow">THE BIGGER PICTURE</p><h2 id="dashboardInsightsTitle">Reading at a glance</h2></div>
+            <span>Based on recorded reading sessions</span>
+          </div>
+          <div class="dashboard-insights__grid">
+            <button class="dashboard-metric" type="button" data-dashboard-metric="completedThisYear" aria-label="View completed reading sessions this year">
+              <span>Completed this year</span>
+              <strong>${completedThisYear.length.toLocaleString()}</strong>
+              <small>Finished reads in ${currentYear}</small>
+              <span class="dashboard-metric__hint">Explore sessions <span aria-hidden="true">↗</span></span>
+            </button>
+            <button class="dashboard-metric" type="button" data-dashboard-metric="completedOverall" aria-label="View all completed reading sessions">
+              <span>Completed overall</span>
+              <strong>${completedSessions.length.toLocaleString()}</strong>
+              <small>Completed reading sessions, including rereads</small>
+              <span class="dashboard-metric__hint">Explore sessions <span aria-hidden="true">↗</span></span>
+            </button>
+            <button class="dashboard-metric" type="button" data-dashboard-metric="inProgress" aria-label="View books in progress">
+              <span>In progress</span>
+              <strong>${currentlyReading.length.toLocaleString()}</strong>
+              <small>Currently reading or on hold</small>
+              <span class="dashboard-metric__hint">Explore books <span aria-hidden="true">↗</span></span>
+            </button>
+            <button class="dashboard-metric" type="button" data-dashboard-metric="abandoned" aria-label="View abandoned reading sessions">
+              <span>Abandoned sessions</span>
+              <strong>${abandonedSessions.length.toLocaleString()}</strong>
+              <small>Recorded as abandoned</small>
+              <span class="dashboard-metric__hint">Explore sessions <span aria-hidden="true">↗</span></span>
+            </button>
+          </div>
+        </section>
+        ${annualGoalView.markup}
       </section>
 
-      <div class="dashboard-lower-grid">
-        <section class="dashboard-card">
-          <div class="dashboard-card__heading"><h2>Currently reading</h2><span>${currentlyReading.length} ${currentlyReading.length === 1 ? "book" : "books"}</span></div>
-          <div class="dashboard-reading-list">${readingMarkup}</div>
-        </section>
-        <section class="dashboard-card">
-          <div class="dashboard-card__heading"><h2>Recent reading history</h2><span>${sessions.length} recorded sessions</span></div>
-          <div class="dashboard-history-list">${historyMarkup}</div>
-        </section>
-      </div>
+      <section class="dashboard-tab-panel" id="dashboardPanelReading" role="tabpanel"
+        aria-labelledby="dashboardTabReading" tabindex="0" ${selectedDashboardTab !== "reading" ? "hidden" : ""}>
+        <header class="dashboard-space-heading">
+          <div><p class="eyebrow">STORIES CURRENTLY UNFOLDING</p><h2>The reading journey.</h2><p>Keep track of books in progress, the sessions behind them and the pages turned along the way.</p></div>
+        </header>
+        <div class="dashboard-lower-grid">
+          <section class="dashboard-card">
+            <div class="dashboard-card__heading"><h2>Currently reading</h2><span>${currentlyReading.length} ${currentlyReading.length === 1 ? "book" : "books"}</span></div>
+            <div class="dashboard-reading-list">${readingMarkup}</div>
+          </section>
+          <section class="dashboard-card">
+            <div class="dashboard-card__heading"><h2>Recent reading history</h2><span>${sessions.length} recorded sessions</span></div>
+            <div class="dashboard-history-list">${historyMarkup}</div>
+          </section>
+        </div>
+        ${activityMarkup}
+      </section>
 
-      ${forgottenTreasuresMarkup}
+      <section class="dashboard-tab-panel" id="dashboardPanelDiscover" role="tabpanel"
+        aria-labelledby="dashboardTabDiscover" tabindex="0" ${selectedDashboardTab !== "discover" ? "hidden" : ""}>
+        <header class="dashboard-space-heading">
+          <div><p class="eyebrow">WHERE THE NEXT ADVENTURE BEGINS</p><h2>The shelves of possibility.</h2><p>Follow the worlds already in the collection and rediscover the books still waiting.</p></div>
+        </header>
+        ${seriesMarkup}
+        ${forgottenTreasuresMarkup}
+      </section>
 
-      ${seriesMarkup}
-
-      ${activityMarkup}
-
-      ${streaksMarkup}
-
-      ${insightsMarkup}
+      <section class="dashboard-tab-panel" id="dashboardPanelInsights" role="tabpanel"
+        aria-labelledby="dashboardTabInsights" tabindex="0" ${selectedDashboardTab !== "insights" ? "hidden" : ""}>
+        <header class="dashboard-space-heading">
+          <div><p class="eyebrow">PATTERNS BEHIND THE PAGES</p><h2>The bigger picture.</h2><p>Reading rhythms, habits and the longer story told by your library.</p></div>
+        </header>
+        ${streaksMarkup}
+        ${insightsMarkup}
+      </section>
 
       <dialog class="dashboard-dialog annual-goal-dialog" id="annualGoalDialog" aria-labelledby="annualGoalDialogTitle">
         <div class="dashboard-dialog__shell">
@@ -648,14 +692,38 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
     const dialog = $("dashboardMetricDialog");
     const goalDialog = $("annualGoalDialog");
 
-    destroyReadingChart(activityChart);
-    activityChart = progressLogs !== null && activitySummary.hasActivity
-      ? createReadingActivityChart($("readingActivityChart"), progressLogs, selectedActivityRange)
-      : null;
-    if (progressLogs !== null && activitySummary.hasActivity && !activityChart) {
-      const chartHost = $("readingActivityChart")?.parentElement;
-      if (chartHost) chartHost.innerHTML = "<p class=\"reading-activity-card__empty\">The chart could not be loaded. Check your connection and refresh.</p>";
+    function activateDashboardTab(tab, moveFocus = false) {
+      const validTabs = ["overview", "reading", "discover", "insights"];
+      if (!validTabs.includes(tab)) return;
+      selectedDashboardTab = tab;
+      content.querySelectorAll("[data-dashboard-tab]").forEach(button => {
+        const active = button.dataset.dashboardTab === tab;
+        button.setAttribute("aria-selected", String(active));
+        button.tabIndex = active ? 0 : -1;
+      });
+      content.querySelectorAll(".dashboard-tab-panel").forEach(panel => {
+        panel.hidden = panel.id !== `dashboardPanel${tab[0].toUpperCase()}${tab.slice(1)}`;
+      });
+      if (moveFocus) content.querySelector(`[data-dashboard-tab="${tab}"]`)?.focus();
+      if (tab === "reading") {
+        requestAnimationFrame(mountActivityChart);
+      } else {
+        destroyReadingChart(activityChart);
+        activityChart = null;
+      }
     }
+
+    function mountActivityChart() {
+      destroyReadingChart(activityChart);
+      activityChart = null;
+      if (selectedDashboardTab !== "reading" || progressLogs === null || !activitySummary.hasActivity) return;
+      activityChart = createReadingActivityChart($("readingActivityChart"), progressLogs, selectedActivityRange);
+      if (!activityChart) {
+        const chartHost = $("readingActivityChart")?.parentElement;
+        if (chartHost) chartHost.innerHTML = "<p class=\"reading-activity-card__empty\">The chart could not be loaded. Check your connection and refresh.</p>";
+      }
+    }
+    mountActivityChart();
 
     function openMetric(key) {
       const metric = metricRows[key];
@@ -794,6 +862,12 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
     };
 
     content.onclick = async event => {
+      const tabTrigger = event.target.closest("[data-dashboard-tab]");
+      if (tabTrigger) {
+        activateDashboardTab(tabTrigger.dataset.dashboardTab);
+        return;
+      }
+
       if (event.target.closest("[data-add-annual-goal]")) {
         editingAnnualGoalId = null;
         $("annualGoalForm").reset();
@@ -881,6 +955,17 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
     };
 
     content.onkeydown = event => {
+      const tabTrigger = event.target.closest("[data-dashboard-tab]");
+      if (tabTrigger && ["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) {
+        event.preventDefault();
+        const tabs = ["overview", "reading", "discover", "insights"];
+        const currentIndex = tabs.indexOf(tabTrigger.dataset.dashboardTab);
+        const nextIndex = event.key === "Home" ? 0
+          : event.key === "End" ? tabs.length - 1
+          : (currentIndex + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+        activateDashboardTab(tabs[nextIndex], true);
+        return;
+      }
       if (event.key !== "Enter" && event.key !== " ") return;
       const bookTrigger = event.target.closest("[data-metric-book]");
       if (!bookTrigger) return;
