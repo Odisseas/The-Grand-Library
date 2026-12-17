@@ -474,17 +474,17 @@ footer{display:flex;justify-content:space-between;color:var(--text-quiet);font-s
 .details-content .detail-external-link {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap:0.5625rem;
 
-  margin-top: 18px;
-  padding: 10px 15px;
+  margin-top:1.125rem;
+  padding:0.625rem 0.9375rem;
 
   background: linear-gradient(135deg, #f3ead9, #eee2cc);
   border: 1px solid #d9c49b;
   border-radius: 6px;
 
   color: var(--wine);
-  font-size: 12px;
+  var(--type-small);
   font-weight: 700;
   letter-spacing: .2px;
   text-decoration: none;
@@ -533,8 +533,8 @@ footer{display:flex;justify-content:space-between;color:var(--text-quiet);font-s
 .detail-chip-groups {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem 5rem;
-  margin-bottom: 20px;
+  gap:1rem 5rem;
+  margin-bottom:1.25rem;
 }
 
 .detail-chip-group {
@@ -593,14 +593,14 @@ footer{display:flex;justify-content:space-between;color:var(--text-quiet);font-s
 /* ── Reading progress ─────────────────────────── */
 
 .reading-progress {
-  margin-top: 20px;
-  padding: 17px 18px;
+  margin-top:1.25rem;
+  padding:1.0625rem 1.125rem;
   border: 1px solid var(--reading-panel-border);
   border-radius: 12px;
   background: var(--reading-panel-bg);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap:0.875rem;
 }
 
 /* Heading and percentage */
@@ -609,7 +609,7 @@ footer{display:flex;justify-content:space-between;color:var(--text-quiet);font-s
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 12px;
+  gap:0.75rem;
 }
 
 .reading-progress__heading > div {
@@ -690,7 +690,7 @@ footer{display:flex;justify-content:space-between;color:var(--text-quiet);font-s
 .reading-progress__update {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap:0.5rem;
   flex-wrap: wrap;
 }
 
@@ -783,8 +783,8 @@ footer{display:flex;justify-content:space-between;color:var(--text-quiet);font-s
 .reading-history__toggle {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 10px;
+  gap:0.3125rem;
+  var(--type-micro);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -816,9 +816,9 @@ footer{display:flex;justify-content:space-between;color:var(--text-quiet);font-s
 /* Missing page count hint */
 
 .reading-progress__hint {
-  margin: -3px 0 0;
+  margin:-0.1875rem 0 0;
   color: var(--text-quiet);
-  font-size: 11px;
+  var(--type-micro);
   line-height: 1.5;
 }
 
@@ -838,13 +838,13 @@ footer{display:flex;justify-content:space-between;color:var(--text-quiet);font-s
 
 @media (max-width: 480px) {
   .reading-progress {
-    padding: 14px;
+    padding:0.875rem;
   }
 
   .reading-progress__heading {
     align-items: flex-start;
     flex-direction: column;
-    gap: 7px;
+    gap:0.4375rem;
   }
 
   .reading-progress__count {
@@ -1167,8 +1167,8 @@ footer{display:flex;justify-content:space-between;color:var(--text-quiet);font-s
 
 /* Reading history */
 .reading-history {
-  margin-top: 1.1rem;
-  padding-top: 0.85rem;
+  margin-top:1.1rem;
+  padding-top:0.85rem;
   border-top: 1px solid var(--line);
 }
 
@@ -3551,9 +3551,9 @@ body.has-custom-cursor .search-multi-select__clear {
 /* The per-book timeline and session history live inside the reading-progress panel. */
 .reading-progress__history {
   display: grid;
-  gap: 9px;
-  margin-top: 2px;
-  padding-top: 12px;
+  gap:0.5625rem;
+  margin-top:0.125rem;
+  padding-top:0.75rem;
   border-top: 1px solid var(--reading-panel-border);
 }
 .reading-progress__history-entry,
