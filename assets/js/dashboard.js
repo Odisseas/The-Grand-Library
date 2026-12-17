@@ -9,6 +9,22 @@ import { getForgottenTreasures } from "./forgottenTreasures.js";
 import { getNextReadRecommendations } from "./nextRead.js";
 import { getReadingPatternStats, renderWeeklyRhythm } from "./readingPatterns.js";
 
+function historicalRecordYear(record) {
+  const year = Number(String(record.completed_on || "").slice(0, 4));
+  return Number.isInteger(year) ? year : null;
+}
+
+function formatHistoricalReadDate(record) {
+  const [year, month = 1, day = 1] = String(record.completed_on || "").split("-").map(Number);
+  if (!year) return "Date unavailable";
+  if (record.date_precision === "year") return String(year);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  const options = record.date_precision === "month"
+    ? { month: "long", year: "numeric", timeZone: "UTC" }
+    : { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" };
+  return new Intl.DateTimeFormat(undefined, options).format(date);
+}
+
 function localDayKey(date) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -118,13 +134,16 @@ function renderReadingStreaks(progressLogs, patternStats) {
     </section>
   `;
 }
-function renderAnnualReadingGoals(goals, books, sessions, progressLogs, year) {
+function renderAnnualReadingGoals(goals, books, sessions, historicalRecords, progressLogs, year) {
   const yearSessions = sessions.filter(session =>
     session.outcome === "completed" &&
     session.completed_at &&
     new Date(session.completed_at).getFullYear() === year
   );
-  const completedBookIds = new Set(yearSessions.map(session => session.book_id));
+  const completedBookIds = new Set([
+    ...yearSessions.map(session => session.book_id),
+    ...historicalRecords.filter(record => historicalRecordYear(record) === year).map(record => record.book_id)
+  ]);
   const pagesRead = progressLogs === null ? null : progressLogs.reduce((total, log) => {
     const date = new Date(log.created_at);
     const delta = Number(log.pages_delta);
@@ -223,7 +242,7 @@ function renderAnnualReadingGoals(goals, books, sessions, progressLogs, year) {
     `
   };
 }
-export function createDashboardRenderer({ $, getBooks, getSessions, getProgressLogs, getAnnualReadingGoals, createAnnualReadingGoal, updateAnnualReadingGoal, deleteAnnualReadingGoal, confirmAction, onOpenBook }) {
+export function createDashboardRenderer({ $, getBooks, getSessions, getProgressLogs, getHistoricalReadingRecords, getAnnualReadingGoals, createAnnualReadingGoal, updateAnnualReadingGoal, deleteAnnualReadingGoal, confirmAction, onOpenBook }) {
   const currentYear = new Date().getFullYear();
   let selectedInsightYear = String(currentYear);
   let selectedActivityRange = "12m";
@@ -234,11 +253,12 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
     const books = getBooks();
     const sessions = getSessions();
     const progressLogs = getProgressLogs();
+    const historicalRecords = getHistoricalReadingRecords?.() || [];
     const activitySummary = getReadingActivitySummary(progressLogs || [], selectedActivityRange);
     const readingPatternStats = getReadingPatternStats(progressLogs);
     const streaksMarkup = renderReadingStreaks(progressLogs, readingPatternStats);
     const annualGoals = getAnnualReadingGoals?.() || [];
-    const annualGoalView = renderAnnualReadingGoals(annualGoals, books, sessions, progressLogs, currentYear);
+    const annualGoalView = renderAnnualReadingGoals(annualGoals, books, sessions, historicalRecords, progressLogs, currentYear);
     const booksById = new Map(books.map(book => [book.id, book]));
 
     const currentlyReading = books.filter(book =>
@@ -253,8 +273,17 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
     const completedThisYear = completedSessions.filter(session =>
       session.completed_at && new Date(session.completed_at).getFullYear() === currentYear
     );
+    const historicalThisYear = historicalRecords.filter(record => historicalRecordYear(record) === currentYear);
+    const completedThisYearReads = [
+      ...completedThisYear.map(session => ({ ...session, recordType: "session" })),
+      ...historicalThisYear.map(record => ({ ...record, recordType: "historical" }))
+    ];
+    const completedOverallReads = [
+      ...completedSessions.map(session => ({ ...session, recordType: "session" })),
+      ...historicalRecords.map(record => ({ ...record, recordType: "historical" }))
+    ];
     const abandonedSessions = sessions.filter(session => session.outcome === "abandoned");
-    const insightsMarkup = renderDashboardInsights(books, sessions, selectedInsightYear);
+    const insightsMarkup = renderDashboardInsights(books, sessions, historicalRecords, selectedInsightYear);
     const activityMarkup = `
       <section class="reading-activity-card" aria-labelledby="readingActivityTitle">
         <header class="reading-activity-card__heading">
@@ -494,13 +523,13 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
     const metricRows = {
       completedThisYear: {
         title: "Completed this year",
-        description: `Reading sessions finished in ${currentYear}. Each reread is counted as its own session.`,
-        sessions: completedThisYear
+        description: `Tracked and historical reads completed in ${currentYear}. Each reread counts separately.`,
+        sessions: completedThisYearReads
       },
       completedOverall: {
         title: "Completed overall",
-        description: "All recorded completed reading sessions, including rereads.",
-        sessions: completedSessions
+        description: "All tracked and historical completed reads, including rereads.",
+        sessions: completedOverallReads
       },
       inProgress: {
         title: "In progress",
@@ -533,25 +562,30 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
       }
 
       const rows = [...(metric.sessions || [])].sort((a, b) =>
-        (Date.parse(b.completed_at || b.started_at || "") || 0) -
-        (Date.parse(a.completed_at || a.started_at || "") || 0)
+        (Date.parse(b.completed_at || b.completed_on || b.started_at || "") || 0) -
+        (Date.parse(a.completed_at || a.completed_on || a.started_at || "") || 0)
       );
-      if (!rows.length) return '<p class="dashboard-dialog__empty">No matching reading sessions have been recorded.</p>';
+      if (!rows.length) return '<p class="dashboard-dialog__empty">No matching completed reads have been recorded.</p>';
 
-      const availableRows = rows.filter(session => booksById.has(session.book_id));
+      const availableRows = rows.filter(record => booksById.has(record.book_id));
       const missingCount = rows.length - availableRows.length;
-      const entries = availableRows.map(session => {
-        const book = booksById.get(session.book_id);
-        const start = formatReadingDate(session.started_at);
-        const finish = session.completed_at ? formatReadingDate(session.completed_at) : "Not finished";
+      const entries = availableRows.map(record => {
+        const book = booksById.get(record.book_id);
+        const isHistorical = record.recordType === "historical";
+        const finish = isHistorical
+          ? formatHistoricalReadDate(record)
+          : formatReadingDate(record.completed_at);
+        const detail = isHistorical
+          ? "Historical read · before library tracking"
+          : `Started ${formatReadingDate(record.started_at)}`;
         return `
           <button class="dashboard-dialog__entry" type="button" data-metric-book="${escapeHtml(book.id)}">
             <span class="dashboard-dialog__entry-main"><strong>${escapeHtml(book.title)}</strong><small>${escapeHtml(book.author || "Unknown author")}</small></span>
-            <span class="dashboard-dialog__entry-meta"><strong>${escapeHtml(finish)}</strong><small>Started ${escapeHtml(start)}</small></span>
+            <span class="dashboard-dialog__entry-meta"><strong>${escapeHtml(finish)}</strong><small>${escapeHtml(detail)}</small></span>
           </button>
         `;
       }).join("");
-      return `<div class="dashboard-dialog__entries">${entries}</div>${missingCount ? `<p class="dashboard-dialog__note">${missingCount} session ${missingCount === 1 ? "record refers" : "records refer"} to a book no longer in the Library.</p>` : ""}`;
+      return `<div class="dashboard-dialog__entries">${entries}</div>${missingCount ? `<p class="dashboard-dialog__note">${missingCount} read ${missingCount === 1 ? "record refers" : "records refer"} to a book no longer in the Library.</p>` : ""}`;
     }
 
     $("dashboardContent").innerHTML = `
@@ -598,20 +632,20 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
         <section class="dashboard-insights" aria-labelledby="dashboardInsightsTitle">
           <div class="dashboard-insights__heading">
             <div><p class="eyebrow">THE BIGGER PICTURE</p><h2 id="dashboardInsightsTitle">Reading at a glance</h2></div>
-            <span>Based on recorded reading sessions</span>
+            <span>Based on tracked and historical reads</span>
           </div>
           <div class="dashboard-insights__grid">
-            <button class="dashboard-metric" type="button" data-dashboard-metric="completedThisYear" aria-label="View completed reading sessions this year">
+            <button class="dashboard-metric" type="button" data-dashboard-metric="completedThisYear" aria-label="View completed reads this year">
               <span>Completed this year</span>
-              <strong>${completedThisYear.length.toLocaleString()}</strong>
+              <strong>${completedThisYearReads.length.toLocaleString()}</strong>
               <small>Finished reads in ${currentYear}</small>
-              <span class="dashboard-metric__hint">Explore sessions <span aria-hidden="true">↗</span></span>
+              <span class="dashboard-metric__hint">Explore reads <span aria-hidden="true">↗</span></span>
             </button>
-            <button class="dashboard-metric" type="button" data-dashboard-metric="completedOverall" aria-label="View all completed reading sessions">
+            <button class="dashboard-metric" type="button" data-dashboard-metric="completedOverall" aria-label="View all completed reads">
               <span>Completed overall</span>
-              <strong>${completedSessions.length.toLocaleString()}</strong>
-              <small>Completed reading sessions, including rereads</small>
-              <span class="dashboard-metric__hint">Explore sessions <span aria-hidden="true">↗</span></span>
+              <strong>${completedOverallReads.length.toLocaleString()}</strong>
+              <small>Completed reads, including historical entries and rereads</small>
+              <span class="dashboard-metric__hint">Explore reads <span aria-hidden="true">↗</span></span>
             </button>
             <button class="dashboard-metric" type="button" data-dashboard-metric="inProgress" aria-label="View books in progress">
               <span>In progress</span>
