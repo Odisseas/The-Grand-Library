@@ -29,6 +29,27 @@ export async function fetchAllReadingSessions(client) {
   return { data: sessions, error: null };
 }
 
+export async function fetchAllHistoricalReadingRecords(client) {
+  const pageSize = 1000;
+  const records = [];
+  let from = 0;
+
+  while (true) {
+    const { data, error } = await client
+      .from("historical_reading_records")
+      .select("id, book_id, completed_on, date_precision")
+      .order("completed_on", { ascending: false })
+      .range(from, from + pageSize - 1);
+
+    if (error) return { data: null, error };
+    records.push(...(data || []));
+    if (!data || data.length < pageSize) break;
+    from += pageSize;
+  }
+
+  return { data: records, error: null };
+}
+
 export async function fetchAnnualReadingGoals(client, year) {
   return client
     .from("annual_reading_goals")
