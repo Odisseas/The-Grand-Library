@@ -2,9 +2,11 @@ console.info("[Grand Library] nextRead.js loaded");
 
 import { isWishlistBook } from "./library.js";
 import { groupBooksIntoSeries } from "./seriesTracker.js";
+import { hasCompletedRead } from "./reading.js";
 
-function isEligibleUnread(book, getEffectiveReadingStatus) {
+function isEligibleUnread(book, getEffectiveReadingStatus, completedBookIds) {
   return getEffectiveReadingStatus(book) === "Not Started" &&
+    !hasCompletedRead(book, completedBookIds) &&
     book.ownershipStatus !== "Not Owned" &&
     !isWishlistBook(book);
 }
@@ -19,20 +21,20 @@ function sortByAddedDate(a, b) {
     String(a.book.title || "").localeCompare(String(b.book.title || ""), undefined, { sensitivity: "base" });
 }
 
-export function getNextReadRecommendations(books, getEffectiveReadingStatus, limit = 3) {
+export function getNextReadRecommendations(books, getEffectiveReadingStatus, completedBookIds = new Set(), limit = 3) {
   const recommendations = [];
   const usedBookIds = new Set();
-  const { groups } = groupBooksIntoSeries(books, getEffectiveReadingStatus);
+  const { groups } = groupBooksIntoSeries(books, getEffectiveReadingStatus, completedBookIds);
 
   for (const group of groups) {
     const ordered = group.books;
     for (let index = 0; index < ordered.length; index += 1) {
       const book = ordered[index];
-      if (!isEligibleUnread(book, getEffectiveReadingStatus)) continue;
+      if (!isEligibleUnread(book, getEffectiveReadingStatus, completedBookIds)) continue;
 
       const previousVolumes = ordered.slice(0, index);
       const isContinuation = previousVolumes.length > 0 &&
-        previousVolumes.every(volume => volume.effectiveStatus === "Completed");
+        previousVolumes.every(volume => volume.hasBeenRead);
       const isSeriesBeginning = index === 0;
 
       if (!isContinuation && !isSeriesBeginning) continue;
