@@ -134,7 +134,70 @@ function renderReadingStreaks(progressLogs, readers, activeUserId) {
   `;
 }
 
-export function createDashboardRenderer({ $, getBooks, getSessions, getProgressLogs, getReaders, getActiveUserId, onOpenBook }) {
+function renderAnnualReadingGoal(goal, progressLogs, year) {
+  const pagesRead = progressLogs === null ? null : progressLogs.reduce((total, log) => {
+    const date = new Date(log.created_at);
+    const delta = Number(log.pages_delta);
+    return Number.isFinite(date.getTime()) && date.getFullYear() === year && delta > 0
+      ? total + delta
+      : total;
+  }, 0);
+
+  if (!goal) {
+    return {
+      pagesRead,
+      markup: `
+        <section class="annual-reading-goal" aria-labelledby="annualReadingGoalTitle">
+          <div class="annual-reading-goal__copy">
+            <p class="eyebrow">THE YEAR'S AMBITION</p>
+            <h2 id="annualReadingGoalTitle">Annual reading goal</h2>
+            <p>Give this year's reading journey a destination. Choose a page target and watch it take shape as progress is recorded.</p>
+          </div>
+          <div class="annual-reading-goal__action">
+            <span class="annual-reading-goal__year">${year}</span>
+            <button class="button button-primary" type="button" data-edit-annual-goal>Set a goal</button>
+          </div>
+        </section>
+      `
+    };
+  }
+
+  const target = Number(goal.target_pages);
+  const percent = pagesRead === null ? 0 : Math.min(100, Math.round(pagesRead / target * 100));
+  const remaining = pagesRead === null ? null : Math.max(0, target - pagesRead);
+  const detail = pagesRead === null
+    ? "Page tracking is currently unavailable."
+    : remaining > 0
+      ? `${remaining.toLocaleString()} pages to go`
+      : "Goal reached — and the pages can keep turning.";
+
+  return {
+    pagesRead,
+    markup: `
+      <section class="annual-reading-goal has-target" aria-labelledby="annualReadingGoalTitle">
+        <div class="annual-reading-goal__copy">
+          <p class="eyebrow">THE YEAR'S AMBITION · ${year}</p>
+          <h2 id="annualReadingGoalTitle">Annual reading goal</h2>
+          <p>${detail}</p>
+          <div class="annual-reading-goal__progress-copy">
+            <strong>${pagesRead === null ? "—" : pagesRead.toLocaleString()}</strong>
+            <span>of ${target.toLocaleString()} pages</span>
+            <b>${pagesRead === null ? "—" : `${percent}%`}</b>
+          </div>
+          <div class="annual-reading-goal__track" role="progressbar" aria-label="Annual reading goal progress" aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${pagesRead === null ? 0 : Math.min(pagesRead, target)}">
+            <span style="width:${pagesRead === null ? 0 : percent}%"></span>
+          </div>
+        </div>
+        <div class="annual-reading-goal__action">
+          <span class="annual-reading-goal__year">${year}</span>
+          <button class="annual-reading-goal__edit" type="button" data-edit-annual-goal>Edit goal <span aria-hidden="true">↗</span></button>
+        </div>
+      </section>
+    `
+  };
+}
+
+export function createDashboardRenderer({ $, getBooks, getSessions, getProgressLogs, getReaders, getActiveUserId, getAnnualReadingGoal, saveAnnualReadingGoal, onOpenBook }) {
   const currentYear = new Date().getFullYear();
   let selectedInsightYear = String(currentYear);
   let selectedActivityRange = "12m";
@@ -146,6 +209,8 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
     const progressLogs = getProgressLogs();
     const activitySummary = getReadingActivitySummary(progressLogs || [], selectedActivityRange);
     const streaksMarkup = renderReadingStreaks(progressLogs, getReaders?.() || [], getActiveUserId?.());
+    const annualGoal = getAnnualReadingGoal?.() || null;
+    const annualGoalView = renderAnnualReadingGoal(annualGoal, progressLogs, currentYear);
     const booksById = new Map(books.map(book => [book.id, book]));
 
     const currentlyReading = books.filter(book =>
@@ -437,6 +502,8 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
         </div>
       </section>
 
+      ${annualGoalView.markup}
+
       <section class="dashboard-insights" aria-labelledby="dashboardInsightsTitle">
         <div class="dashboard-insights__heading">
           <div><p class="eyebrow">THE BIGGER PICTURE</p><h2 id="dashboardInsightsTitle">Reading at a glance</h2></div>
@@ -491,6 +558,25 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
 
       ${insightsMarkup}
 
+      <dialog class="dashboard-dialog annual-goal-dialog" id="annualGoalDialog" aria-labelledby="annualGoalDialogTitle">
+        <div class="dashboard-dialog__shell">
+          <header class="dashboard-dialog__header">
+            <div><p class="eyebrow">THE YEAR'S AMBITION</p><h2 id="annualGoalDialogTitle">${annualGoal ? "Adjust your reading goal" : "Set a reading goal"}</h2><p>Choose how many pages you'd like to read in ${currentYear}.</p></div>
+            <button class="icon-button" type="button" data-annual-goal-close aria-label="Close">×</button>
+          </header>
+          <form class="annual-goal-form" id="annualGoalForm">
+            <label for="annualGoalTarget">Pages to read this year</label>
+            <input id="annualGoalTarget" name="targetPages" type="number" min="1" max="1000000" step="1" inputmode="numeric" placeholder="e.g. 12000" value="${annualGoal ? Number(annualGoal.target_pages) : ""}" required>
+            <small>Use the page total from reading progress recorded during the calendar year.</small>
+            <p class="annual-goal-form__message" id="annualGoalMessage" role="status" aria-live="polite"></p>
+            <div class="annual-goal-form__actions">
+              <button class="button button-quiet" type="button" data-annual-goal-close>Cancel</button>
+              <button class="button button-primary" id="saveAnnualGoalBtn" type="submit">Save goal</button>
+            </div>
+          </form>
+        </div>
+      </dialog>
+
       <dialog class="dashboard-dialog" id="dashboardMetricDialog" aria-labelledby="dashboardDialogTitle">
         <div class="dashboard-dialog__shell">
           <header class="dashboard-dialog__header">
@@ -505,6 +591,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
 
     const content = $("dashboardContent");
     const dialog = $("dashboardMetricDialog");
+    const goalDialog = $("annualGoalDialog");
 
     destroyReadingChart(activityChart);
     activityChart = progressLogs !== null && activitySummary.hasActivity
@@ -538,6 +625,38 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
       });
     });
 
+    content.onsubmit = async event => {
+      if (!event.target.matches("#annualGoalForm")) return;
+      event.preventDefault();
+
+      const input = $("annualGoalTarget");
+      const target = Number(input.value);
+      const message = $("annualGoalMessage");
+      const button = $("saveAnnualGoalBtn");
+      if (!Number.isInteger(target) || target < 1 || target > 1000000) {
+        message.textContent = "Enter a whole number between 1 and 1,000,000.";
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "Saving…";
+      message.textContent = "";
+      try {
+        const result = await saveAnnualReadingGoal(currentYear, target);
+        if (result.error) {
+          message.textContent = result.error.message || "The goal could not be saved.";
+          return;
+        }
+        goalDialog.close();
+        render();
+      } catch (error) {
+        message.textContent = error.message || "The goal could not be saved.";
+      } finally {
+        button.disabled = false;
+        button.textContent = "Save goal";
+      }
+    };
+
     content.onchange = event => {
       const yearFilter = event.target.closest("#dashboardYearFilter");
       if (yearFilter) {
@@ -553,6 +672,19 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
     };
 
     content.onclick = event => {
+      if (event.target.closest("[data-edit-annual-goal]")) {
+        $("annualGoalTarget").value = annualGoal ? Number(annualGoal.target_pages) : "";
+        $("annualGoalMessage").textContent = "";
+        goalDialog.showModal();
+        $("annualGoalTarget").focus();
+        return;
+      }
+
+      if (event.target.closest("[data-annual-goal-close]")) {
+        goalDialog.close();
+        return;
+      }
+
       const treasureBookTrigger = event.target.closest("[data-treasure-book]");
       if (treasureBookTrigger) {
         const book = booksById.get(treasureBookTrigger.dataset.treasureBook);
@@ -587,6 +719,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
       }
 
       if (event.target === dialog) dialog.close();
+      if (event.target === goalDialog) goalDialog.close();
     };
 
     content.onkeydown = event => {
