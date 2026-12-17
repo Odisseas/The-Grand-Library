@@ -134,7 +134,13 @@ function renderReadingStreaks(progressLogs, readers, activeUserId) {
   `;
 }
 
-function renderAnnualReadingGoal(goal, progressLogs, year) {
+function renderAnnualReadingGoals(goals, books, sessions, progressLogs, year) {
+  const yearSessions = sessions.filter(session =>
+    session.outcome === "completed" &&
+    session.completed_at &&
+    new Date(session.completed_at).getFullYear() === year
+  );
+  const completedBookIds = new Set(yearSessions.map(session => session.book_id));
   const pagesRead = progressLogs === null ? null : progressLogs.reduce((total, log) => {
     const date = new Date(log.created_at);
     const delta = Number(log.pages_delta);
@@ -142,62 +148,98 @@ function renderAnnualReadingGoal(goal, progressLogs, year) {
       ? total + delta
       : total;
   }, 0);
+  const booksById = new Map(books.map(book => [book.id, book]));
 
-  if (!goal) {
-    return {
-      pagesRead,
-      markup: `
-        <section class="annual-reading-goal" aria-labelledby="annualReadingGoalTitle">
-          <div class="annual-reading-goal__copy">
-            <p class="eyebrow">THE YEAR'S AMBITION</p>
-            <h2 id="annualReadingGoalTitle">Annual reading goal</h2>
-            <p>Give this year's reading journey a destination. Choose a page target and watch it take shape as progress is recorded.</p>
-          </div>
-          <div class="annual-reading-goal__action">
-            <span class="annual-reading-goal__year">${year}</span>
-            <button class="button button-primary" type="button" data-edit-annual-goal>Set a goal</button>
-          </div>
-        </section>
-      `
-    };
-  }
+  const cards = goals.map(goal => {
+    let title = "";
+    let subtitle = "";
+    let progress = 0;
+    let target = Number(goal.target_value) || 1;
+    let unit = "";
+    let unavailable = false;
 
-  const target = Number(goal.target_pages);
-  const percent = pagesRead === null ? 0 : Math.min(100, Math.round(pagesRead / target * 100));
-  const remaining = pagesRead === null ? null : Math.max(0, target - pagesRead);
-  const detail = pagesRead === null
-    ? "Page tracking is currently unavailable."
-    : remaining > 0
-      ? `${remaining.toLocaleString()} pages to go`
-      : "Goal reached — and the pages can keep turning.";
+    if (goal.goal_type === "books") {
+      title = "Books completed";
+      subtitle = "Distinct books finished this year";
+      progress = completedBookIds.size;
+      unit = "books";
+    } else if (goal.goal_type === "pages") {
+      title = "Pages read";
+      subtitle = "Pages recorded across the Library this year";
+      progress = pagesRead;
+      unit = "pages";
+      unavailable = progress === null;
+    } else if (goal.goal_type === "book" || goal.goal_type === "book_pages") {
+      const book = booksById.get(goal.book_id);
+      title = book?.title || "Book no longer in the Library";
+      subtitle = goal.goal_type === "book"
+        ? "Finish this book during the year"
+        : "Pages read from this book this year";
+      if (goal.goal_type === "book") {
+        target = 1;
+        progress = completedBookIds.has(goal.book_id) ? 1 : 0;
+        unit = "finished";
+      } else {
+        progress = progressLogs === null ? null : progressLogs.reduce((total, log) => {
+          const date = new Date(log.created_at);
+          const delta = Number(log.pages_delta);
+          return log.book_id === goal.book_id && Number.isFinite(date.getTime()) &&
+            date.getFullYear() === year && delta > 0 ? total + delta : total;
+        }, 0);
+        unit = "pages";
+        unavailable = progress === null;
+      }
+    }
 
-  return {
-    pagesRead,
-    markup: `
-      <section class="annual-reading-goal has-target" aria-labelledby="annualReadingGoalTitle">
-        <div class="annual-reading-goal__copy">
-          <p class="eyebrow">THE YEAR'S AMBITION · ${year}</p>
-          <h2 id="annualReadingGoalTitle">Annual reading goal</h2>
-          <p>${detail}</p>
-          <div class="annual-reading-goal__progress-copy">
-            <strong>${pagesRead === null ? "—" : pagesRead.toLocaleString()}</strong>
-            <span>of ${target.toLocaleString()} pages</span>
-            <b>${pagesRead === null ? "—" : `${percent}%`}</b>
+    const percent = unavailable ? 0 : Math.min(100, Math.round(progress / target * 100));
+    const progressLabel = unavailable
+      ? "—"
+      : goal.goal_type === "book"
+        ? (progress ? "Completed" : "Not yet completed")
+        : `${progress.toLocaleString()} / ${target.toLocaleString()} ${unit}`;
+
+    return `
+      <article class="annual-goal-item">
+        <div class="annual-goal-item__top">
+          <div class="annual-goal-item__identity">
+            <span class="annual-goal-item__kind">${escapeHtml(title)}</span>
+            <strong>${escapeHtml(subtitle)}</strong>
           </div>
-          <div class="annual-reading-goal__track" role="progressbar" aria-label="Annual reading goal progress" aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${pagesRead === null ? 0 : Math.min(pagesRead, target)}">
-            <span style="width:${pagesRead === null ? 0 : percent}%"></span>
+          <div class="annual-goal-item__actions">
+            <button type="button" class="annual-goal-item__edit" data-edit-annual-goal-id="${escapeHtml(goal.id)}" aria-label="Edit goal">Edit</button>
+            <button type="button" class="annual-goal-item__remove" data-remove-annual-goal-id="${escapeHtml(goal.id)}" aria-label="Remove goal">×</button>
           </div>
         </div>
-        <div class="annual-reading-goal__action">
-          <span class="annual-reading-goal__year">${year}</span>
-          <button class="annual-reading-goal__edit" type="button" data-edit-annual-goal>Edit goal <span aria-hidden="true">↗</span></button>
+        <div class="annual-goal-item__progress-copy">
+          <strong>${progressLabel}</strong>
+          <span>${unavailable ? "Tracking unavailable" : `${percent}%`}</span>
+        </div>
+        <div class="annual-reading-goal__track" role="progressbar" aria-label="${escapeHtml(title)} progress" aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${unavailable ? 0 : Math.min(progress, target)}">
+          <span style="width:${percent}%"></span>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  return {
+    markup: `
+      <section class="annual-reading-goal" aria-labelledby="annualReadingGoalTitle">
+        <header class="annual-reading-goal__heading">
+          <div class="annual-reading-goal__copy">
+            <p class="eyebrow">THE YEAR'S AMBITION · ${year}</p>
+            <h2 id="annualReadingGoalTitle">Annual reading goals</h2>
+            <p>Set a few intentions for the year, from books to finish to pages still waiting to be turned.</p>
+          </div>
+          <button class="button button-primary" type="button" data-add-annual-goal>Add a goal</button>
+        </header>
+        <div class="annual-goal-list">
+          ${cards || '<p class="annual-goal-list__empty">No goals set for this year yet. Choose a reading ambition to get started.</p>'}
         </div>
       </section>
     `
   };
 }
-
-export function createDashboardRenderer({ $, getBooks, getSessions, getProgressLogs, getReaders, getActiveUserId, getAnnualReadingGoal, saveAnnualReadingGoal, onOpenBook }) {
+export function createDashboardRenderer({ $, getBooks, getSessions, getProgressLogs, getReaders, getActiveUserId, getAnnualReadingGoals, createAnnualReadingGoal, updateAnnualReadingGoal, deleteAnnualReadingGoal, onOpenBook }) {
   const currentYear = new Date().getFullYear();
   let selectedInsightYear = String(currentYear);
   let selectedActivityRange = "12m";
@@ -561,17 +603,30 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
       <dialog class="dashboard-dialog annual-goal-dialog" id="annualGoalDialog" aria-labelledby="annualGoalDialogTitle">
         <div class="dashboard-dialog__shell">
           <header class="dashboard-dialog__header">
-            <div><p class="eyebrow">THE YEAR'S AMBITION</p><h2 id="annualGoalDialogTitle">${annualGoal ? "Adjust your reading goal" : "Set a reading goal"}</h2><p>Choose how many pages you'd like to read in ${currentYear}.</p></div>
+            <div><p class="eyebrow">THE YEAR'S AMBITION</p><h2 id="annualGoalDialogTitle">Add an annual goal</h2><p>Choose what she'd like to accomplish in ${currentYear}.</p></div>
             <button class="icon-button" type="button" data-annual-goal-close aria-label="Close">×</button>
           </header>
           <form class="annual-goal-form" id="annualGoalForm">
-            <label for="annualGoalTarget">Pages to read this year</label>
-            <input id="annualGoalTarget" name="targetPages" type="number" min="1" max="1000000" step="1" inputmode="numeric" placeholder="e.g. 12000" value="${annualGoal ? Number(annualGoal.target_pages) : ""}" required>
-            <small>Use the page total from reading progress recorded during the calendar year.</small>
+            <label for="annualGoalType">Goal type</label>
+            <select id="annualGoalType" name="goalType">
+              <option value="books">Books completed</option>
+              <option value="pages">Pages read overall</option>
+              <option value="book">Finish a specific book</option>
+              <option value="book_pages">Read pages from a specific book</option>
+            </select>
+            <div id="annualGoalTargetWrap">
+              <label for="annualGoalTarget" id="annualGoalTargetLabel">Number of books</label>
+              <input id="annualGoalTarget" name="targetValue" type="number" min="1" max="1000000" step="1" inputmode="numeric" placeholder="e.g. 24" required>
+            </div>
+            <div id="annualGoalBookWrap" hidden>
+              <label for="annualGoalBook">Choose a book</label>
+              <select id="annualGoalBook" name="bookId"></select>
+            </div>
+            <small id="annualGoalHelp">Count distinct books completed during the calendar year.</small>
             <p class="annual-goal-form__message" id="annualGoalMessage" role="status" aria-live="polite"></p>
             <div class="annual-goal-form__actions">
               <button class="button button-quiet" type="button" data-annual-goal-close>Cancel</button>
-              <button class="button button-primary" id="saveAnnualGoalBtn" type="submit">Save goal</button>
+              <button class="button button-primary" id="saveAnnualGoalBtn" type="submit">Add goal</button>
             </div>
           </form>
         </div>
@@ -629,35 +684,82 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
       if (!event.target.matches("#annualGoalForm")) return;
       event.preventDefault();
 
-      const input = $("annualGoalTarget");
-      const target = Number(input.value);
+      const goalType = $("annualGoalType").value;
+      const targetInput = $("annualGoalTarget");
+      const bookId = $("annualGoalBook").value;
+      const targetValue = goalType === "book" ? null : Number(targetInput.value);
       const message = $("annualGoalMessage");
       const button = $("saveAnnualGoalBtn");
-      if (!Number.isInteger(target) || target < 1 || target > 1000000) {
+      if (goalType !== "book" && (!Number.isInteger(targetValue) || targetValue < 1 || targetValue > 1000000)) {
         message.textContent = "Enter a whole number between 1 and 1,000,000.";
         return;
       }
+      if ((goalType === "book" || goalType === "book_pages") && !bookId) {
+        message.textContent = "Choose a book for this goal.";
+        return;
+      }
 
+      const goal = {
+        goalType,
+        targetValue,
+        bookId: goalType === "book" || goalType === "book_pages" ? bookId : null
+      };
       button.disabled = true;
       button.textContent = "Saving…";
       message.textContent = "";
       try {
-        const result = await saveAnnualReadingGoal(currentYear, target);
+        const result = editingAnnualGoalId
+          ? await updateAnnualReadingGoal(editingAnnualGoalId, goal)
+          : await createAnnualReadingGoal(currentYear, goal);
         if (result.error) {
           message.textContent = result.error.message || "The goal could not be saved.";
           return;
         }
+        editingAnnualGoalId = null;
         goalDialog.close();
         render();
       } catch (error) {
         message.textContent = error.message || "The goal could not be saved.";
       } finally {
         button.disabled = false;
-        button.textContent = "Save goal";
+        button.textContent = editingAnnualGoalId ? "Save changes" : "Add goal";
       }
     };
 
+    let editingAnnualGoalId = null;
+
+    function updateAnnualGoalFields() {
+      const type = $("annualGoalType").value;
+      const targetWrap = $("annualGoalTargetWrap");
+      const bookWrap = $("annualGoalBookWrap");
+      const target = $("annualGoalTarget");
+      const label = $("annualGoalTargetLabel");
+      const help = $("annualGoalHelp");
+      targetWrap.hidden = type === "book";
+      bookWrap.hidden = type !== "book" && type !== "book_pages";
+      target.required = type !== "book";
+      if (type === "books") {
+        label.textContent = "Number of books";
+        target.placeholder = "e.g. 24";
+        help.textContent = "Count distinct books completed during the calendar year.";
+      } else if (type === "pages") {
+        label.textContent = "Page target";
+        target.placeholder = "e.g. 10000";
+        help.textContent = "Count pages added through reading-progress updates during the year.";
+      } else if (type === "book_pages") {
+        label.textContent = "Pages to read from this book";
+        target.placeholder = "e.g. 300";
+        help.textContent = "Counts positive page-progress updates for the selected book.";
+      } else {
+        help.textContent = "This goal is complete when the selected book has a completed reading session this year.";
+      }
+    }
+
     content.onchange = event => {
+      if (event.target.matches("#annualGoalType")) {
+        updateAnnualGoalFields();
+        return;
+      }
       const yearFilter = event.target.closest("#dashboardYearFilter");
       if (yearFilter) {
         selectedInsightYear = yearFilter.value;
@@ -671,12 +773,67 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
       }
     };
 
-    content.onclick = event => {
-      if (event.target.closest("[data-edit-annual-goal]")) {
-        $("annualGoalTarget").value = annualGoal ? Number(annualGoal.target_pages) : "";
+    content.onclick = async event => {
+      if (event.target.closest("[data-add-annual-goal]")) {
+        editingAnnualGoalId = null;
+        $("annualGoalForm").reset();
+        $("annualGoalDialogTitle").textContent = "Add an annual goal";
+        $("saveAnnualGoalBtn").textContent = "Add goal";
         $("annualGoalMessage").textContent = "";
+        const eligibleBooks = books.filter(book =>
+          book.ownershipStatus !== "Not Owned" &&
+          !book.wishlist_override &&
+          book.readingStatus !== "Completed"
+        ).sort((a, b) => a.title.localeCompare(b.title));
+        $("annualGoalBook").innerHTML = '<option value="">Select a book</option>' +
+          eligibleBooks.map(book => `<option value="${escapeHtml(book.id)}">${escapeHtml(book.title)} — ${escapeHtml(book.author || "Unknown author")}</option>`).join("");
+        updateAnnualGoalFields();
         goalDialog.showModal();
-        $("annualGoalTarget").focus();
+        $("annualGoalType").focus();
+        return;
+      }
+
+      const editGoalTrigger = event.target.closest("[data-edit-annual-goal-id]");
+      if (editGoalTrigger) {
+        const goal = annualGoals.find(item => item.id === editGoalTrigger.dataset.editAnnualGoalId);
+        if (!goal) return;
+        editingAnnualGoalId = goal.id;
+        $("annualGoalForm").reset();
+        $("annualGoalType").value = goal.goal_type;
+        const eligibleBooks = books.filter(book =>
+          book.ownershipStatus !== "Not Owned" &&
+          !book.wishlist_override &&
+          book.readingStatus !== "Completed"
+        ).sort((a, b) => a.title.localeCompare(b.title));
+        $("annualGoalBook").innerHTML = '<option value="">Select a book</option>' +
+          eligibleBooks.map(book => `<option value="${escapeHtml(book.id)}">${escapeHtml(book.title)} — ${escapeHtml(book.author || "Unknown author")}</option>`).join("");
+        if (goal.book_id) {
+          const existingBook = booksById.get(goal.book_id);
+          if (existingBook && !eligibleBooks.some(book => book.id === existingBook.id)) {
+            $("annualGoalBook").insertAdjacentHTML("beforeend", `<option value="${escapeHtml(existingBook.id)}">${escapeHtml(existingBook.title)} — ${escapeHtml(existingBook.author || "Unknown author")}</option>`);
+          }
+          $("annualGoalBook").value = goal.book_id;
+        }
+        if (goal.target_value !== null) $("annualGoalTarget").value = goal.target_value;
+        $("annualGoalDialogTitle").textContent = "Edit annual goal";
+        $("saveAnnualGoalBtn").textContent = "Save changes";
+        $("annualGoalMessage").textContent = "";
+        updateAnnualGoalFields();
+        goalDialog.showModal();
+        $("annualGoalType").focus();
+        return;
+      }
+
+      const removeGoalTrigger = event.target.closest("[data-remove-annual-goal-id]");
+      if (removeGoalTrigger) {
+        const goalId = removeGoalTrigger.dataset.removeAnnualGoalId;
+        if (!confirm("Remove this annual reading goal?")) return;
+        const result = await deleteAnnualReadingGoal(goalId);
+        if (result.error) {
+          toast(result.error.message || "The goal could not be removed.");
+          return;
+        }
+        render();
         return;
       }
 
