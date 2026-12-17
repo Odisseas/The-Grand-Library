@@ -7,6 +7,7 @@ import { createReadingActivityChart, destroyReadingChart, getReadingActivitySumm
 import { groupBooksIntoSeries } from "./seriesTracker.js";
 import { getForgottenTreasures } from "./forgottenTreasures.js";
 import { getNextReadRecommendations } from "./nextRead.js";
+import { renderReadingPatterns } from "./readingPatterns.js";
 
 function localDayKey(date) {
   const year = date.getFullYear();
@@ -271,6 +272,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
     );
     const abandonedSessions = sessions.filter(session => session.outcome === "abandoned");
     const insightsMarkup = renderDashboardInsights(books, sessions, selectedInsightYear);
+    const readingPatternsMarkup = renderReadingPatterns(progressLogs);
     const activityMarkup = `
       <section class="reading-activity-card" aria-labelledby="readingActivityTitle">
         <header class="reading-activity-card__heading">
@@ -680,6 +682,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
           <div><p class="eyebrow">PATTERNS BEHIND THE PAGES</p><h2>The bigger picture.</h2><p>Reading rhythms, habits and the longer story told by your library.</p></div>
         </header>
         ${streaksMarkup}
+        ${readingPatternsMarkup}
         ${insightsMarkup}
       </section>
 
