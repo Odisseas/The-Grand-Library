@@ -229,7 +229,7 @@ export function createLibraryView({
 
     $("statTotal").textContent = books.length;
     $("statCompleted").textContent =
-      books.filter(book => getCompletedBookIds().has(book.id)).length;
+      books.filter(book => completedBookIds.has(book.id)).length;
     $("statReading").textContent =
       books.filter(book => getEffectiveReadingStatus(book) === "Currently Reading").length;
     $("statWishlist").textContent = books.filter(isWishlistBook).length;
@@ -248,7 +248,7 @@ export function createLibraryView({
     $("emptyState").hidden = filtered.length !== 0 || books.length !== 0;
 
     setVisibleBooks(filtered);
-    viewCoordinator.render(filtered, settings, books.length === 0);
+    viewCoordinator.render(filtered, settings, books.length === 0, completedBookIds);
     updateClearFiltersVisibility();
     persistState();
   }
