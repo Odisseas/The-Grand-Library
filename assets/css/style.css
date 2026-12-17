@@ -6118,9 +6118,9 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
   gap: 1rem;
   min-height: 2.8rem;
   padding: 0.55rem 0.7rem;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md, 0.6rem);
-  color: var(--text-primary);
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  color: var(--text-body);
   font-size: var(--type-small);
   cursor: pointer;
 }
@@ -6131,7 +6131,7 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
   width: 1.05rem;
   height: 1.05rem;
   flex: 0 0 auto;
-  accent-color: var(--accent);
+  accent-color: var(--gold);
 }
 .dashboard-customize-actions {
   display: flex;
@@ -6139,7 +6139,7 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
   justify-content: space-between;
   gap: 1rem;
   padding: 1rem clamp(1rem, 3vw, 1.75rem);
-  border-top: 1px solid var(--border-subtle);
+  border-top: 1px solid var(--line);
 }
 .dashboard-customize-actions > div {
   display: flex;
