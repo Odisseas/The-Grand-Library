@@ -728,6 +728,25 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
 
     let editingAnnualGoalId = null;
 
+    function populateAnnualGoalBookOptions(goalType, selectedBookId = "") {
+      const eligibleBooks = books.filter(book =>
+        book.ownershipStatus !== "Not Owned" &&
+        !book.wishlist_override &&
+        (goalType !== "book" || book.readingStatus !== "Completed")
+      ).sort((a, b) => a.title.localeCompare(b.title));
+      const options = eligibleBooks.map(book =>
+        `<option value="${escapeHtml(book.id)}">${escapeHtml(book.title)} — ${escapeHtml(book.author || "Unknown author")}</option>`
+      );
+      if (selectedBookId && !eligibleBooks.some(book => book.id === selectedBookId)) {
+        const selectedBook = booksById.get(selectedBookId);
+        if (selectedBook) options.push(
+          `<option value="${escapeHtml(selectedBook.id)}">${escapeHtml(selectedBook.title)} — ${escapeHtml(selectedBook.author || "Unknown author")}</option>`
+        );
+      }
+      $("annualGoalBook").innerHTML = '<option value="">Select a book</option>' + options.join("");
+      $("annualGoalBook").value = selectedBookId;
+    }
+
     function updateAnnualGoalFields() {
       const type = $("annualGoalType").value;
       const targetWrap = $("annualGoalTargetWrap");
@@ -757,6 +776,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
 
     content.onchange = event => {
       if (event.target.matches("#annualGoalType")) {
+        populateAnnualGoalBookOptions(event.target.value, $("annualGoalBook").value);
         updateAnnualGoalFields();
         return;
       }
@@ -780,13 +800,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
         $("annualGoalDialogTitle").textContent = "Add an annual goal";
         $("saveAnnualGoalBtn").textContent = "Add goal";
         $("annualGoalMessage").textContent = "";
-        const eligibleBooks = books.filter(book =>
-          book.ownershipStatus !== "Not Owned" &&
-          !book.wishlist_override &&
-          book.readingStatus !== "Completed"
-        ).sort((a, b) => a.title.localeCompare(b.title));
-        $("annualGoalBook").innerHTML = '<option value="">Select a book</option>' +
-          eligibleBooks.map(book => `<option value="${escapeHtml(book.id)}">${escapeHtml(book.title)} — ${escapeHtml(book.author || "Unknown author")}</option>`).join("");
+        populateAnnualGoalBookOptions($("annualGoalType").value);
         updateAnnualGoalFields();
         goalDialog.showModal();
         $("annualGoalType").focus();
@@ -800,20 +814,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
         editingAnnualGoalId = goal.id;
         $("annualGoalForm").reset();
         $("annualGoalType").value = goal.goal_type;
-        const eligibleBooks = books.filter(book =>
-          book.ownershipStatus !== "Not Owned" &&
-          !book.wishlist_override &&
-          book.readingStatus !== "Completed"
-        ).sort((a, b) => a.title.localeCompare(b.title));
-        $("annualGoalBook").innerHTML = '<option value="">Select a book</option>' +
-          eligibleBooks.map(book => `<option value="${escapeHtml(book.id)}">${escapeHtml(book.title)} — ${escapeHtml(book.author || "Unknown author")}</option>`).join("");
-        if (goal.book_id) {
-          const existingBook = booksById.get(goal.book_id);
-          if (existingBook && !eligibleBooks.some(book => book.id === existingBook.id)) {
-            $("annualGoalBook").insertAdjacentHTML("beforeend", `<option value="${escapeHtml(existingBook.id)}">${escapeHtml(existingBook.title)} — ${escapeHtml(existingBook.author || "Unknown author")}</option>`);
-          }
-          $("annualGoalBook").value = goal.book_id;
-        }
+        populateAnnualGoalBookOptions(goal.goal_type, goal.book_id || "");
         if (goal.target_value !== null) $("annualGoalTarget").value = goal.target_value;
         $("annualGoalDialogTitle").textContent = "Edit annual goal";
         $("saveAnnualGoalBtn").textContent = "Save changes";
