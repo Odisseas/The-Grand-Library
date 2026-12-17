@@ -224,7 +224,7 @@ export function createLibraryView({
       selectedThemes,
       quickFilter,
       query: searchQuery,
-      completedBookIds: getCompletedBookIds()
+      completedBookIds
     }));
 
     $("statTotal").textContent = books.length;
