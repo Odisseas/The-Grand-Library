@@ -328,7 +328,13 @@
         <div><p class="eyebrow">THE READING ARCHIVE</p><h2 id="historicalReadTitle">Add a past read</h2></div>
         <button class="icon-button" type="button" id="historicalReadCloseBtn" aria-label="Close">×</button>
       </div>
-      <p class="historical-read-dialog__book" id="historicalReadBookTitle"></p>
+      <div class="historical-read-dialog__book-identity">
+        <div class="historical-read-dialog__cover">
+          <img id="historicalReadBookCover" alt="" hidden>
+          <span id="historicalReadBookCoverPlaceholder" aria-hidden="true">✧</span>
+        </div>
+        <p class="historical-read-dialog__book" id="historicalReadBookTitle"></p>
+      </div>
       <p class="historical-read-dialog__intro">When did she finish this book? An approximate year is perfectly fine. We won't invent an exact date.</p>
       <div class="historical-read-dialog__fields">
         <label class="field">Year completed
