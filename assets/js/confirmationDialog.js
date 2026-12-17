@@ -37,6 +37,7 @@ export function createConfirmationDialog({ $, onOpen = () => {}, onClose = () =>
 
     return new Promise(resolve => {
       settle = resolve;
+      dialog.returnValue = "";
       dialog.showModal();
       onOpen();
       cancelButton.focus();
