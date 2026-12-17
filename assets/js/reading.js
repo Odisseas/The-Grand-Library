@@ -20,6 +20,31 @@ export function getEffectiveReadingStatus(book, now = Date.now()) {
     : status;
 }
 
+/**
+ * Builds the shared definition of a book that has ever been completed.
+ * Current reading status remains separate; this index is for historical
+ * completion decisions such as series progress and unread recommendations.
+ */
+export function createCompletedReadIndex(books = [], historicalRecords = [], sessions = []) {
+  const completedBookIds = new Set();
+
+  (books || []).forEach(book => {
+    if (book.readingStatus === "Completed") completedBookIds.add(book.id);
+  });
+  (historicalRecords || []).forEach(record => {
+    if (record.book_id) completedBookIds.add(record.book_id);
+  });
+  (sessions || []).forEach(session => {
+    if (session.outcome === "completed" && session.book_id) completedBookIds.add(session.book_id);
+  });
+
+  return completedBookIds;
+}
+
+export function hasCompletedRead(book, completedBookIds = new Set()) {
+  return Boolean(book?.id && completedBookIds.has(book.id));
+}
+
 export function formatReadingDate(value) {
   if (!value) return "Unknown date";
 
