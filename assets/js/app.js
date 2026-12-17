@@ -8,7 +8,7 @@ import {
   getEffectiveReadingStatus,
   createCompletedReadIndex
 } from "./reading.js";
-import { deleteBookRecord, createAnnualReadingGoal, updateAnnualReadingGoal, deleteAnnualReadingGoal } from "./data.js";
+import { deleteBookRecord, createAnnualReadingGoal, updateAnnualReadingGoal, deleteAnnualReadingGoal, saveLibraryDashboardPreferences } from "./data.js";
 import { createCoverManager } from "./covers.js";
 import { createBookDetailsRenderer } from "./details.js";
 import { createReadingController } from "./readingController.js";
@@ -36,6 +36,7 @@ let readingProgressLogs = null;
 let historicalReadingRecords = [];
 let readingMembers = [];
 let annualReadingGoals = [];
+let dashboardPreferences = {};
 let activeUserId = null;
 const $ = id => document.getElementById(id);
 const interaction = createInteractionManager({ getSupabaseClient: () => supabaseClient });
@@ -100,6 +101,12 @@ const dashboard = createDashboardRenderer({
   getSessions: () => readingSessions,
   getProgressLogs: () => readingProgressLogs,
   getHistoricalReadingRecords: () => historicalReadingRecords,
+  getDashboardPreferences: () => dashboardPreferences,
+  saveDashboardPreferences: async preferences => {
+    const result = await saveLibraryDashboardPreferences(supabaseClient, preferences);
+    if (!result.error) dashboardPreferences = result.data?.preferences || preferences;
+    return result;
+  },
   getReaders: () => readingMembers,
   getActiveUserId: () => activeUserId,
   getAnnualReadingGoals: () => annualReadingGoals,
@@ -130,6 +137,7 @@ const navigation = createNavigationController({
   setHistoricalReadingRecords: value => { historicalReadingRecords = value; },
   setReadingMembers: value => { readingMembers = value; },
   setAnnualReadingGoal: value => { annualReadingGoals = value; },
+  setDashboardPreferences: value => { dashboardPreferences = value || {}; },
   dashboard,
   render,
   toast,
