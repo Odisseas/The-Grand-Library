@@ -85,7 +85,7 @@ export function renderReadingHistoryMarkup(sessions, book, historicalRecords = [
       };
     })
   ].filter(entry => Number.isFinite(entry.sortDate))
-    .sort((a, b) => a.sortDate - b.sortDate || a.end - b.end);
+    .sort((a, b) => b.sortDate - a.sortDate || b.end - a.end);
 
   // Only call an entry the first read when its date range is definitely
   // earlier than every other entry. Imprecise year/month dates can overlap.
@@ -122,7 +122,7 @@ export function renderReadingHistoryMarkup(sessions, book, historicalRecords = [
           ? `Abandoned · ${formatReadingDate(session.completed_at)}`
           : `Outcome unknown · ${formatReadingDate(session.completed_at)}`;
     const itemClass = isActive ? "is-active" : outcome === "completed" ? "is-complete" : "is-abandoned";
-    const label = isFirstRead ? "First read" : `Read #${index + 1}`;
+    const label = isFirstRead ? "First read" : `Read #${entries.length - index}`;
 
     return `
       <article class="reading-history__item ${itemClass} reading-history__item--tracked">
