@@ -4818,17 +4818,21 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
 
 
 
-/* Annual reading goal: a quiet editorial feature panel, themed by the shared palette. */
+
+/* Annual reading goals: multiple, independently tracked ambitions. */
 .annual-reading-goal {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 30px;
+  display: block;
   margin: 22px 0 30px;
   padding: 25px 29px;
   border: 1px solid var(--reading-panel-border);
   border-radius: 12px;
   background: var(--reading-panel-bg);
+}
+.annual-reading-goal__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
 }
 .annual-reading-goal__copy { flex: 1; min-width: 0; }
 .annual-reading-goal__copy .eyebrow { margin: 0 0 7px; color: var(--reading-title); }
@@ -4844,42 +4848,72 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
   font-size: 13px;
   line-height: 1.6;
 }
-.annual-reading-goal__action {
+.annual-goal-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+.annual-goal-item {
+  min-width: 0;
+  padding: 16px 17px 15px;
+  border: 1px solid var(--reading-panel-border);
+  border-radius: 9px;
+  background: var(--surface-card);
+}
+.annual-goal-item__top {
   display: flex;
-  flex: 0 0 auto;
-  align-items: flex-end;
-  flex-direction: column;
-  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
 }
-.annual-reading-goal__year {
+.annual-goal-item__identity { display: grid; gap: 5px; min-width: 0; }
+.annual-goal-item__kind {
+  color: var(--reading-title);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.annual-goal-item__identity strong {
+  color: var(--ink);
+  font: 600 16px/1.3 var(--font-display);
+  overflow-wrap: anywhere;
+}
+.annual-goal-item__actions { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
+.annual-goal-item__edit,
+.annual-goal-item__remove {
+  padding: 3px;
+  border: 0;
+  background: transparent;
   color: var(--text-quiet);
-  font: 500 25px/1 var(--font-display);
-  letter-spacing: .04em;
+  font-size: 11px;
+  cursor: pointer;
 }
-.annual-reading-goal__progress-copy {
+.annual-goal-item__edit:hover { color: var(--reading-title); }
+.annual-goal-item__remove { font-size: 17px; line-height: 1; }
+.annual-goal-item__remove:hover { color: var(--wine); }
+.annual-goal-item__progress-copy {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  margin-top: 17px;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
 }
-.annual-reading-goal__progress-copy strong {
+.annual-goal-item__progress-copy strong {
   color: var(--ink);
-  font: 600 29px/1 var(--font-display);
+  font-size: 12px;
+  font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
-.annual-reading-goal__progress-copy span {
-  color: var(--text-muted);
-  font-size: 12px;
-}
-.annual-reading-goal__progress-copy b {
-  margin-left: auto;
-  color: var(--reading-title);
-  font-size: 13px;
+.annual-goal-item__progress-copy span {
+  color: var(--text-quiet);
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 .annual-reading-goal__track {
-  height: 8px;
-  margin-top: 11px;
+  height: 7px;
+  margin-top: 9px;
   overflow: hidden;
   border-radius: 99px;
   background: var(--reading-track);
@@ -4891,51 +4925,46 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
   background: var(--reading-title);
   transition: width .45s ease;
 }
-.annual-reading-goal__edit {
-  padding: 5px 0;
-  border: 0;
-  background: transparent;
-  color: var(--reading-title);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
+.annual-goal-list__empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 18px 0 2px;
+  color: var(--text-muted);
+  font-size: 13px;
 }
-.annual-reading-goal__edit span { display: inline-block; transition: transform .18s ease; }
-.annual-reading-goal__edit:hover span { transform: translate(2px, -2px); }
 .annual-goal-form { display: grid; gap: 9px; padding: 22px 26px 26px; }
-.annual-goal-form label { color: var(--ink); font-size: 13px; font-weight: 600; }
+.annual-goal-form label { display: block; margin: 4px 0; color: var(--ink); font-size: 13px; font-weight: 600; }
+.annual-goal-form select,
 .annual-goal-form input {
   width: 100%;
-  min-height: 46px;
+  min-height: 44px;
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 7px;
   outline: none;
   background: var(--surface-input);
   color: var(--ink);
-  font-size: 16px;
-  font-variant-numeric: tabular-nums;
+  font: inherit;
+  font-size: 14px;
 }
+.annual-goal-form select:focus,
 .annual-goal-form input:focus {
   border-color: var(--reading-title);
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
-.annual-goal-form > small,
-.annual-goal-form__message { margin: 0; color: var(--text-quiet); font-size: 11px; line-height: 1.5; }
-.annual-goal-form__message { color: var(--wine); }
+.annual-goal-form > small { margin: 2px 0; color: var(--text-quiet); font-size: 11px; line-height: 1.5; }
+.annual-goal-form__message { margin: 0; color: var(--wine); font-size: 11px; line-height: 1.5; }
 .annual-goal-form__actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 8px; }
 @media (max-width: 700px) {
-  .annual-reading-goal { align-items: flex-start; gap: 18px; padding: 21px; }
+  .annual-reading-goal { padding: 21px; }
+  .annual-reading-goal__heading { align-items: flex-start; gap: 14px; }
   .annual-reading-goal__copy h2 { font-size: 22px; }
-  .annual-reading-goal__year { font-size: 22px; }
 }
 @media (max-width: 480px) {
-  .annual-reading-goal { flex-direction: column; }
-  .annual-reading-goal__action { width: 100%; align-items: flex-start; flex-direction: row; justify-content: space-between; }
-  .annual-reading-goal__progress-copy strong { font-size: 26px; }
+  .annual-reading-goal__heading { flex-direction: column; }
+  .annual-reading-goal__heading > button { width: 100%; }
   .annual-goal-form { padding: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .annual-reading-goal__track > span,
-  .annual-reading-goal__edit span { transition: none; }
+  .annual-reading-goal__track > span { transition: none; }
 }
