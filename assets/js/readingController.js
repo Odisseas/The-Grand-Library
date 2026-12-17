@@ -15,6 +15,7 @@ export function createReadingController({
   getSupabaseClient,
   getBooks,
   getActiveDetailBookId,
+  confirmAction,
   isDetailsOpen,
   updateBook,
   renderPersonalDetails,
@@ -142,7 +143,12 @@ export function createReadingController({
     const book = getBooks().find(b => b.id === getActiveDetailBookId());
     if (!book) return;
   
-    if (!confirm(`Mark "${book.title}" as completed?`)) return;
+    const confirmed = await confirmAction({
+      title: "Mark this book as completed?",
+      message: `This will record “${book.title}” as completed and save a reading session.`,
+      confirmLabel: "Mark completed"
+    });
+    if (!confirmed) return;
   
     const button = $("completeReadingBtn");
     button.disabled = true;
