@@ -198,7 +198,24 @@ export function wireAppEventHandlers({
     if (event.target === $("detailsDialog")) bookDetails.closeDetails();
   });
 
+  $("historicalReadForm").addEventListener("submit", event => readingController.saveHistoricalRead(event));
+  $("historicalReadMonth").addEventListener("change", event => {
+    const day = $("historicalReadDay");
+    day.disabled = !event.target.value;
+    if (!event.target.value) day.value = "";
+  });
+  $("historicalReadCancelBtn").addEventListener("click", () => $("historicalReadDialog").close());
+
   $("detailPersonal").addEventListener("click", event => {
+    if (event.target.closest("#addHistoricalReadBtn")) {
+      readingController.openHistoricalReadDialog();
+      return;
+    }
+    const removeHistorical = event.target.closest("[data-delete-historical-read]");
+    if (removeHistorical) {
+      readingController.removeHistoricalRead(removeHistorical.dataset.deleteHistoricalRead);
+      return;
+    }
     if (event.target.closest("#saveProgressBtn")) {
       readingController.saveReadingProgress();
       return;
