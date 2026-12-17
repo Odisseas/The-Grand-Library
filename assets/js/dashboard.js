@@ -385,7 +385,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
               }).join("")
             : '<p class="next-read__empty">No recommendations just yet. As the reading shelf grows and books are completed, suggestions will appear here.</p>'}
         </div>
-        <p class="next-read__footnote">Suggestions use reading status, series order and ownership already recorded in the Library. No books are added or changed automatically.</p>
+        <p class="next-read__footnote">Suggestions use reading status, reading history, series order and ownership already recorded in the Library. No books are added or changed automatically.</p>
       </section>
     `;
 
