@@ -4535,7 +4535,7 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
 .reading-streaks__active-total span { margin-top: 5px; color: var(--text-quiet); font-size: 11px; }
 .reading-streaks__metrics {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   border-top: 1px solid var(--line-soft);
   border-bottom: 1px solid var(--line-soft);
 }
@@ -4552,11 +4552,11 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
 .reading-streaks__metrics small { color: var(--text-quiet); font-size: 11px; }
 .reading-streaks__detail {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(220px, .8fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, .9fr);
   gap: 28px;
   padding: 21px 0 5px;
 }
-.reading-streaks__detail h3 {
+.reading-streaks__detail h3,\n.reading-streaks__weekly h3 {
   margin: 0 0 13px;
   color: var(--ink);
   font: 600 17px var(--font-display);
@@ -4612,6 +4612,52 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
 .reading-streaks__empty,
 .reading-streaks__footnote { color: var(--text-quiet); font-size: 11px; line-height: 1.6; }
 .reading-streaks__footnote { margin: 14px 0 0; }
+
+.reading-streaks__weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+  gap: 7px;
+  min-height: 132px;
+}
+.reading-streaks__weekday {
+  display: grid;
+  grid-template-rows: 92px 13px 15px;
+  justify-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.reading-streaks__bar-track {
+  display: flex;
+  width: 100%;
+  max-width: 30px;
+  height: 100%;
+  align-items: flex-end;
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px 6px 3px 3px;
+  background: var(--surface-raised);
+}
+.reading-streaks__bar {
+  display: block;
+  width: 100%;
+  border-radius: 5px 5px 2px 2px;
+  background: var(--chart-line, var(--gold));
+  transition: height .4s cubic-bezier(.2,.75,.25,1);
+}
+.reading-streaks__weekday strong {
+  color: var(--ink);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.reading-streaks__day-label { color: var(--text-muted); font-size: 10px; }
+.reading-streaks__chart-note {
+  margin: 10px 0 0;
+  color: var(--text-quiet);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
 @media (max-width: 700px) {
   .reading-streaks { margin-top: 24px; padding-top: 22px; }
   .reading-streaks__heading { align-items: flex-start; gap: 12px; }
@@ -5259,146 +5305,13 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
 }
 
 
-/* Reading patterns — a factual view of progress-recording rhythm. */
-.reading-patterns {
-  margin-top: 30px;
-  padding: 27px 0 4px;
-  border-top: 1px solid var(--line);
-}
-.reading-patterns__heading {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 19px;
-}
-.reading-patterns__heading .eyebrow { margin: 0 0 7px; color: var(--gold); }
-.reading-patterns__heading h2 {
-  margin: 0 0 6px;
-  color: var(--ink);
-  font: 600 28px var(--font-display);
-  letter-spacing: -.025em;
-}
-.reading-patterns__heading p:last-child {
-  max-width: 650px;
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 12px;
-  line-height: 1.65;
-}
-.reading-patterns__period {
-  flex: 0 0 auto;
-  padding: 7px 10px;
-  border: 1px solid var(--line);
-  border-radius: 99px;
-  color: var(--text-quiet);
-  font-size: 10px;
-}
-.reading-patterns__metrics {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid var(--line-soft);
-  border-bottom: 1px solid var(--line-soft);
-}
-.reading-patterns__metrics article {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 4px;
-  padding: 15px 18px;
-  border-left: 1px solid var(--line-soft);
-}
-.reading-patterns__metrics article:first-child { padding-left: 0; border-left: 0; }
-.reading-patterns__metrics article > span { color: var(--text-muted); font-size: 12px; }
-.reading-patterns__metrics strong {
-  color: var(--ink);
-  font: 600 27px var(--font-display);
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-.reading-patterns__metrics small { color: var(--text-quiet); font-size: 11px; }
-.reading-patterns__chart {
-  margin-top: 20px;
-  padding: 17px 19px 14px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface-raised);
-}
-.reading-patterns__chart-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-.reading-patterns__chart-heading h3 {
-  margin: 0;
-  color: var(--ink);
-  font: 600 17px var(--font-display);
-}
-.reading-patterns__chart-heading span { color: var(--text-quiet); font-size: 10px; }
-.reading-patterns__weekdays {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  align-items: end;
-  gap: 12px;
-  min-height: 145px;
-}
-.reading-patterns__weekday {
-  display: grid;
-  grid-template-rows: 104px 14px 16px;
-  justify-items: center;
-  gap: 5px;
-  min-width: 0;
-}
-.reading-patterns__bar-track {
-  display: flex;
-  width: 100%;
-  max-width: 42px;
-  height: 100%;
-  align-items: flex-end;
-  overflow: hidden;
-  border: 1px solid var(--line-soft);
-  border-radius: 6px 6px 3px 3px;
-  background: var(--card);
-}
-.reading-patterns__bar {
-  display: block;
-  width: 100%;
-  border-radius: 5px 5px 2px 2px;
-  background: var(--chart-line, var(--gold));
-  transition: height .4s cubic-bezier(.2,.75,.25,1);
-}
-.reading-patterns__weekday strong {
-  color: var(--ink);
-  font-size: 10px;
-  font-variant-numeric: tabular-nums;
-}
-.reading-patterns__day-label { color: var(--text-muted); font-size: 10px; }
-.reading-patterns__empty,
-.reading-patterns__footnote {
-  color: var(--text-quiet);
-  font-size: 11px;
-  line-height: 1.6;
-}
-.reading-patterns__empty { padding: 12px 0; }
-.reading-patterns__footnote { margin: 13px 0 0; }
-@media (max-width: 700px) {
-  .reading-patterns { margin-top: 24px; padding-top: 22px; }
-  .reading-patterns__heading { align-items: flex-start; gap: 12px; }
-  .reading-patterns__heading h2 { font-size: 24px; }
-  .reading-patterns__metrics article { padding: 12px 9px; }
-  .reading-patterns__metrics article > span { font-size: 11px; }
-  .reading-patterns__metrics strong { font-size: 23px; }
-  .reading-patterns__weekdays { gap: 7px; }
-  .reading-patterns__weekday { grid-template-rows: 88px 14px 16px; }
-}
-@media (max-width: 420px) {
-  .reading-patterns__heading { flex-direction: column; }
-  .reading-patterns__period { align-self: flex-start; }
-  .reading-patterns__metrics article { padding-right: 5px; padding-left: 5px; }
-  .reading-patterns__metrics article > span,
-  .reading-patterns__metrics small { font-size: 10px; }
-  .reading-patterns__chart { padding: 14px 10px 12px; }
-  .reading-patterns__weekdays { gap: 5px; }
+
+@media (max-width: 900px) and (min-width: 701px) {
+  .reading-streaks__detail {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  }
+  .reading-streaks__readers { grid-column: 1 / -1; }
+  .reading-streaks__metrics article { padding-right: 10px; padding-left: 10px; }
+  .reading-streaks__metrics article > span { font-size: 11px; }
+  .reading-streaks__metrics strong { font-size: 24px; }
 }
