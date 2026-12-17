@@ -6,6 +6,7 @@ import { renderDashboardInsights } from "./dashboardInsights.js";
 import { createReadingActivityChart, destroyReadingChart, getReadingActivitySummary } from "./readingCharts.js";
 import { groupBooksIntoSeries } from "./seriesTracker.js";
 import { getForgottenTreasures } from "./forgottenTreasures.js";
+import { getNextReadRecommendations } from "./nextRead.js";
 
 function localDayKey(date) {
   const year = date.getFullYear();
@@ -337,6 +338,43 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
       </section>
     `;
 
+
+    const nextReadRecommendations = getNextReadRecommendations(books, getEffectiveReadingStatus);
+    const nextReadMarkup = `
+      <section class="next-read" aria-labelledby="nextReadTitle">
+        <header class="next-read__heading">
+          <div>
+            <p class="eyebrow">A LITTLE GUIDANCE FROM THE SHELVES</p>
+            <h2 id="nextReadTitle">The next read</h2>
+            <p>Thoughtful suggestions drawn from the books already in your collection.</p>
+          </div>
+          <span class="next-read__count">${nextReadRecommendations.length} ${nextReadRecommendations.length === 1 ? "suggestion" : "suggestions"}</span>
+        </header>
+        <div class="next-read__grid">
+          ${nextReadRecommendations.length
+            ? nextReadRecommendations.map((recommendation, index) => {
+                const { book } = recommendation;
+                const detail = [recommendation.context, book.author].filter(Boolean).join(" · ");
+                return `
+                  <button class="next-read__book next-read__book--${recommendation.kind}" type="button"
+                    data-next-read-book="${escapeHtml(book.id)}">
+                    <span class="next-read__topline">
+                      <span class="next-read__number">0${index + 1}</span>
+                      <span class="next-read__kind">${escapeHtml(recommendation.label)}</span>
+                    </span>
+                    <span class="next-read__title">${escapeHtml(book.title)}</span>
+                    <span class="next-read__detail">${escapeHtml(detail)}</span>
+                    <span class="next-read__reason">${escapeHtml(recommendation.reason)}</span>
+                    <span class="next-read__action">Explore this book <span aria-hidden="true">↗</span></span>
+                  </button>
+                `;
+              }).join("")
+            : '<p class="next-read__empty">No recommendations just yet. As the reading shelf grows and books are completed, suggestions will appear here.</p>'}
+        </div>
+        <p class="next-read__footnote">Suggestions use reading status, series order and ownership already recorded in the Library. No books are added or changed automatically.</p>
+      </section>
+    `;
+
     const seriesData = groupBooksIntoSeries(books, getEffectiveReadingStatus);
     const seriesMarkup = `
       <section class="dashboard-series" aria-labelledby="dashboardSeriesTitle">
@@ -631,6 +669,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
         <header class="dashboard-space-heading">
           <div><p class="eyebrow">WHERE THE NEXT ADVENTURE BEGINS</p><h2>The shelves of possibility.</h2><p>Follow the worlds already in the collection and rediscover the books still waiting.</p></div>
         </header>
+        ${nextReadMarkup}
         ${seriesMarkup}
         ${forgottenTreasuresMarkup}
       </section>
@@ -914,6 +953,13 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
 
       if (event.target.closest("[data-annual-goal-close]")) {
         goalDialog.close();
+        return;
+      }
+
+      const nextReadBookTrigger = event.target.closest("[data-next-read-book]");
+      if (nextReadBookTrigger) {
+        const book = booksById.get(nextReadBookTrigger.dataset.nextReadBook);
+        if (book) onOpenBook(book);
         return;
       }
 
