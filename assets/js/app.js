@@ -8,7 +8,7 @@ import {
   getEffectiveReadingStatus,
   createCompletedReadIndex
 } from "./reading.js";
-import { deleteBookRecord, createAnnualReadingGoal, updateAnnualReadingGoal, deleteAnnualReadingGoal, saveLibraryDashboardPreferences } from "./data.js";
+import { deleteBookRecord, createAnnualReadingGoal, updateAnnualReadingGoal, deleteAnnualReadingGoal, saveLibraryDashboardPreferences, fetchLibraryBackupData } from "./data.js";
 import { createCoverManager } from "./covers.js";
 import { createBookDetailsRenderer } from "./details.js";
 import { createReadingController } from "./readingController.js";
@@ -289,7 +289,35 @@ async function deleteBook(id) {
   render();
   toast("Book removed.");
 }
-function exportJson(){const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),books,settings,dashboardPreferences},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="grand-library-backup.json";a.click();URL.revokeObjectURL(url);toast("Library backup exported.");}
+async function exportJson() {
+  const button = $("exportBtn");
+  button.disabled = true;
+
+  try {
+    const { data, error } = await fetchLibraryBackupData(supabaseClient);
+    if (error) throw error;
+
+    const backup = {
+      format: "grand-library-export",
+      formatVersion: 1,
+      exportedAt: new Date().toISOString(),
+      ...data
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "grand-library-backup.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast("Complete library data export downloaded.");
+  } catch (error) {
+    console.error("[LIBRARY EXPORT ERROR]", error);
+    toast(error.message || "The library export could not be created.");
+  } finally {
+    button.disabled = false;
+  }
+}
 
 wireAppEventHandlers({
   $,
