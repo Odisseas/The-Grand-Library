@@ -5729,3 +5729,101 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
     transition: none;
   }
 }
+
+
+/* Shared confirmation dialog */
+.confirmation-dialog {
+  width: min(440px, calc(100vw - 2rem));
+  max-width: 440px;
+  padding: 0;
+  overflow: visible;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 28px 100px rgba(0, 0, 0, .38);
+}
+.confirmation-dialog::backdrop {
+  background: rgba(18, 20, 27, .68);
+  backdrop-filter: blur(5px);
+}
+.confirmation-dialog__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-8);
+  text-align: center;
+}
+.confirmation-dialog__content > .eyebrow {
+  margin: 0 0 var(--space-5);
+  color: var(--text-muted);
+  font-size: var(--type-micro);
+  letter-spacing: .14em;
+}
+.confirmation-dialog__mark {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: var(--space-4);
+  border: 1px solid var(--gold-light);
+  border-radius: 50%;
+  background: var(--surface-input);
+  color: var(--gold);
+  font-size: 1.25rem;
+}
+.confirmation-dialog h2 {
+  margin: 0;
+  color: var(--wine);
+  font: 600 var(--type-heading-md) / var(--leading-tight) var(--font-display);
+}
+.confirmation-dialog__content > p:not(.eyebrow) {
+  max-width: 34ch;
+  margin: var(--space-3) 0 0;
+  color: var(--text-soft);
+  font-size: var(--type-body);
+  line-height: var(--leading-relaxed);
+}
+.confirmation-dialog__actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  width: 100%;
+  margin-top: var(--space-7);
+}
+.confirmation-dialog__actions .button {
+  min-width: 8.5rem;
+  min-height: 2.75rem;
+  font-size: var(--type-small-plus);
+}
+.confirmation-dialog__actions .button.is-danger {
+  border-color: #9e4c4c;
+  background: #9e4c4c;
+  color: #fff;
+}
+.confirmation-dialog__actions .button.is-danger:hover {
+  border-color: #843d3d;
+  background: #843d3d;
+}
+.confirmation-dialog button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+@media (max-width: 480px) {
+  .confirmation-dialog__content {
+    padding: var(--space-6) var(--space-5);
+  }
+  .confirmation-dialog__actions {
+    flex-direction: column-reverse;
+  }
+  .confirmation-dialog__actions .button {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confirmation-dialog,
+  .confirmation-dialog::backdrop {
+    scroll-behavior: auto;
+  }
+}
