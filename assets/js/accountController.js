@@ -7,7 +7,7 @@ const AVAILABLE_THEMES = new Set(["archivist", "midnight", "forest", "rosewood",
 const AVAILABLE_TYPOGRAPHIES = new Set(["auto", "literary", "classical", "editorial", "modern"]);
 const AVAILABLE_CURSORS = new Set(["original", "precision", "reticle"]);
 
-export function createAccountController({ $, getSupabaseClient, getInteraction, toast }) {
+export function createAccountController({ $, getSupabaseClient, getInteraction, confirmAction, toast }) {
   let currentUser = null;
   let profile = null;
   let avatarUrl = null;
@@ -270,6 +270,14 @@ export function createAccountController({ $, getSupabaseClient, getInteraction, 
 
   async function removeAvatar() {
     if (!currentUser || !profile?.avatar_path) return;
+
+    const confirmed = await confirmAction({
+      title: "Remove profile picture?",
+      message: "Your profile will return to its default avatar. This will not affect your library or account.",
+      confirmLabel: "Remove photo",
+      danger: true
+    });
+    if (!confirmed) return;
 
     const path = profile.avatar_path;
     const { data, error } = await getSupabaseClient().from("profiles")
