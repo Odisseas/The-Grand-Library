@@ -7,6 +7,13 @@ const AVAILABLE_THEMES = new Set(["archivist", "midnight", "forest", "rosewood",
 const AVAILABLE_TYPOGRAPHIES = new Set(["auto", "literary", "classical", "editorial", "modern"]);
 const AVAILABLE_CURSORS = new Set(["original", "precision", "reticle"]);
 
+// The library owner is identified by their authenticated Supabase Auth user ID.
+const LIBRARY_OWNER_USER_ID = "8529e860-4a3b-4fa6-9c27-d0ae66afca23";
+
+export function isLibraryOwner(user) {
+  return user?.id === LIBRARY_OWNER_USER_ID;
+}
+
 export function createAccountController({ $, getSupabaseClient, getInteraction, confirmAction, toast }) {
   let currentUser = null;
   let profile = null;
@@ -113,16 +120,10 @@ export function createAccountController({ $, getSupabaseClient, getInteraction, 
     setMessage("profileMessage", "Loading your profile…");
 
     const client = getSupabaseClient();
-    const [profileResult, membershipResult] = await Promise.all([
-      client.from("profiles")
-        .select("user_id, display_name, avatar_path, preferences")
-        .eq("user_id", user.id)
-        .single(),
-      client.from("library_members")
-        .select("display_name")
-        .eq("user_id", user.id)
-        .single()
-    ]);
+    const profileResult = await client.from("profiles")
+      .select("user_id, display_name, avatar_path, preferences")
+      .eq("user_id", user.id)
+      .single();
 
     if (profileResult.error) {
       profile = null;
@@ -131,7 +132,7 @@ export function createAccountController({ $, getSupabaseClient, getInteraction, 
     }
 
     profile = profileResult.data;
-    isOwner = membershipResult.data?.display_name === "You";
+    isOwner = isLibraryOwner(user);
     $("accountExportCard").hidden = !isOwner;
     $("profileDisplayName").value = profile.display_name || "";
     const soundsEnabled = profile.preferences?.interfaceSounds !== false;
