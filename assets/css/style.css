@@ -4601,11 +4601,15 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
   width: max-content;
   min-width: 100%;
 }
-.reading-heatmap__months,
-.reading-heatmap__grid {
+.reading-heatmap__months {
   display: grid;
   grid-template-columns: repeat(var(--heatmap-weeks), var(--heatmap-cell));
   column-gap: var(--heatmap-gap);
+}
+.reading-heatmap__grid {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--heatmap-gap);
 }
 .reading-heatmap__months {
   min-height: 1.15rem;
@@ -4637,6 +4641,7 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
 }
 .reading-heatmap__week {
   display: grid;
+  flex: 0 0 var(--heatmap-cell);
   grid-template-rows: repeat(7, var(--heatmap-cell));
   gap: var(--heatmap-gap);
 }
@@ -4647,7 +4652,7 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
   height: var(--heatmap-cell);
   border: 1px solid var(--line-soft);
   border-radius: 2px;
-  background: var(--surface-raised);
+  background: var(--surface-overlay, var(--surface-raised));
   box-sizing: border-box;
 }
 .reading-heatmap__cell.level-1,
