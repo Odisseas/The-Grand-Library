@@ -4,6 +4,9 @@ import { renderReadingHistoryMarkup } from "./reading.js";
 import { createBookProgressChart, destroyReadingChart } from "./readingCharts.js";
 import {
   fetchReadingSessions,
+  fetchHistoricalReadingRecords,
+  createHistoricalReadingRecord,
+  deleteHistoricalReadingRecord,
   fetchBookReadingProgressLogs,
   updateBookPageCount,
   completeReadingRecord,
@@ -21,7 +24,8 @@ export function createReadingController({
   renderPersonalDetails,
   renderLibrary,
   refreshDashboard,
-  toast
+  toast,
+  getActiveUserId
 }) {
   let readingHistoryRequest = 0;
   let bookProgressChart = null;
@@ -32,9 +36,10 @@ export function createReadingController({
     // Every new request invalidates any older history request.
     const requestId = ++readingHistoryRequest;
   
-    const [sessionsResult, progressResult] = await Promise.all([
+    const [sessionsResult, progressResult, historicalResult] = await Promise.all([
       fetchReadingSessions(getSupabaseClient(), bookId),
-      fetchBookReadingProgressLogs(getSupabaseClient(), bookId)
+      fetchBookReadingProgressLogs(getSupabaseClient(), bookId),
+      fetchHistoricalReadingRecords(getSupabaseClient(), bookId)
     ]);
   
     if (
@@ -50,13 +55,15 @@ export function createReadingController({
   
     const wasOpen = container.querySelector("details")?.open || false;
   
-    if (sessionsResult.error) {
-      console.error("[READING HISTORY ERROR]", sessionsResult.error);
+    if (sessionsResult.error || historicalResult.error) {
+      const historyError = sessionsResult.error || historicalResult.error;
+      console.error("[READING HISTORY ERROR]", historyError);
       container.innerHTML = '<p class="reading-history__empty">Reading history could not be loaded.</p>';
     } else {
       const sessions = sessionsResult.data || [];
+      const historicalRecords = historicalResult.data || [];
       const book = getBooks().find(b => b.id === bookId);
-      container.innerHTML = renderReadingHistoryMarkup(sessions, book, wasOpen);
+      container.innerHTML = renderReadingHistoryMarkup(sessions, book, historicalRecords, wasOpen);
     }
 
     destroyReadingChart(bookProgressChart);
@@ -98,6 +105,97 @@ export function createReadingController({
     }
   }
   
+  function openHistoricalReadDialog() {
+    const book = getBooks().find(item => item.id === getActiveDetailBookId());
+    if (!book) return;
+    $("historicalReadBookTitle").textContent = book.title;
+    $("historicalReadForm").reset();
+    $("historicalReadYear").max = String(new Date().getFullYear());
+    $("historicalReadMonth").value = "";
+    $("historicalReadDay").value = "";
+    $("historicalReadDay").disabled = true;
+    $("historicalReadDialog").showModal();
+    $("historicalReadYear").focus();
+  }
+
+  async function saveHistoricalRead(event) {
+    event.preventDefault();
+    const book = getBooks().find(item => item.id === getActiveDetailBookId());
+    if (!book) return;
+
+    const year = Number($("historicalReadYear").value);
+    const monthValue = $("historicalReadMonth").value;
+    const dayValue = $("historicalReadDay").value;
+    const month = monthValue ? Number(monthValue) : null;
+    const day = dayValue ? Number(dayValue) : null;
+    const currentYear = new Date().getFullYear();
+
+    if (!Number.isInteger(year) || year < 1900 || year > currentYear) {
+      toast(`Enter a year between 1900 and ${currentYear}.`);
+      return;
+    }
+    if (day !== null && (!month || !Number.isInteger(day))) {
+      toast("Choose a month before entering a day.");
+      return;
+    }
+
+    const precision = day !== null ? "day" : month !== null ? "month" : "year";
+    const date = new Date(Date.UTC(year, (month || 1) - 1, day || 1));
+    if (
+      date.getUTCFullYear() !== year ||
+      date.getUTCMonth() !== (month || 1) - 1 ||
+      date.getUTCDate() !== (day || 1)
+    ) {
+      toast("That calendar date is not valid.");
+      return;
+    }
+
+    const completedOn = `${year}-${String(month || 1).padStart(2, "0")}-${String(day || 1).padStart(2, "0")}`;
+    const button = $("saveHistoricalReadBtn");
+    button.disabled = true;
+    button.textContent = "Saving…";
+
+    try {
+      const { data, error } = await createHistoricalReadingRecord(
+        getSupabaseClient(),
+        book.id,
+        completedOn,
+        precision,
+        getActiveUserId()
+      );
+      if (error) throw error;
+      $("historicalReadDialog").close();
+      await loadReadingHistory(book.id);
+      if (document.body.dataset.activePage === "dashboard") refreshDashboard();
+      toast("Past read added to the reading history.");
+    } catch (error) {
+      toast(error.message || "The historical reading record could not be saved.");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Add past read";
+    }
+  }
+
+  async function removeHistoricalRead(recordId) {
+    const confirmed = await confirmAction({
+      title: "Remove this past read?",
+      message: "This historical reading entry will be removed. The book itself will remain in the Library.",
+      confirmLabel: "Remove record",
+      danger: true
+    });
+    if (!confirmed) return;
+
+    const bookId = getActiveDetailBookId();
+    const { error } = await deleteHistoricalReadingRecord(getSupabaseClient(), recordId);
+    if (error) {
+      toast(error.message || "The historical reading record could not be removed.");
+      return;
+    }
+    if (bookId) await loadReadingHistory(bookId);
+    if (document.body.dataset.activePage === "dashboard") refreshDashboard();
+    toast("Historical reading record removed.");
+  }
+
   async function saveOnlinePageCount(pageCount, { bookId = getActiveDetailBookId(), onlyIfMissing = false, silent = false } = {}) {
     const book = getBooks().find(b => b.id === bookId);
     if (!book) return;
@@ -319,6 +417,9 @@ export function createReadingController({
 
   return {
     loadReadingHistory,
+    openHistoricalReadDialog,
+    saveHistoricalRead,
+    removeHistoricalRead,
     saveOnlinePageCount,
     completeReading,
     saveReadingProgress,
