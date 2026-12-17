@@ -21,7 +21,7 @@ export function wireAppEventHandlers({
   toast,
   syncToastLayer
 }) {
-  ["bookDialog", "detailsDialog"].forEach(id => {
+  ["bookDialog", "detailsDialog", "historicalReadDialog"].forEach(id => {
     $(id).addEventListener("close", syncToastLayer);
   });
 
@@ -205,6 +205,7 @@ export function wireAppEventHandlers({
     if (!event.target.value) day.value = "";
   });
   $("historicalReadCancelBtn").addEventListener("click", () => $("historicalReadDialog").close());
+  $("historicalReadCloseBtn").addEventListener("click", () => $("historicalReadDialog").close());
 
   $("detailPersonal").addEventListener("click", event => {
     if (event.target.closest("#addHistoricalReadBtn")) {
