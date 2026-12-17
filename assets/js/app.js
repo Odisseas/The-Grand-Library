@@ -183,7 +183,7 @@ function fillSelect(id, items, placeholder="— Select —") { const el=$(id), v
 
 
 function activeDialog() {
-  return [$("detailsDialog"), $("bookDialog"), $("confirmationDialog")].find(dialog => dialog.open) || null;
+  return [$("detailsDialog"), $("bookDialog"), $("confirmationDialog")].filter(dialog => dialog.open).at(-1) || null;
 }
 
 function syncToastLayer() {
