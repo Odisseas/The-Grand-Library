@@ -1,12 +1,13 @@
 console.info("[Grand Library] navigation.js loaded");
 
-import { fetchAllReadingSessions, fetchAllReadingProgressLogs, fetchAnnualReadingGoals } from "./data.js";
+import { fetchAllReadingSessions, fetchAllReadingProgressLogs, fetchAllHistoricalReadingRecords, fetchAnnualReadingGoals } from "./data.js";
 
 export function createNavigationController({
   getSupabaseClient,
   getActiveUserId,
   setReadingSessions,
   setReadingProgressLogs,
+  setHistoricalReadingRecords,
   setReadingMembers,
   setAnnualReadingGoal,
   dashboard,
@@ -70,9 +71,10 @@ export function createNavigationController({
 
     try {
       const currentYear = new Date().getFullYear();
-      const [sessionsResult, progressResult, readersResult, goalResult] = await Promise.all([
+      const [sessionsResult, progressResult, historicalResult, readersResult, goalResult] = await Promise.all([
         fetchAllReadingSessions(getSupabaseClient()),
         fetchAllReadingProgressLogs(getSupabaseClient()),
+        fetchAllHistoricalReadingRecords(getSupabaseClient()),
         getSupabaseClient().from("profiles").select("user_id, display_name"),
         fetchAnnualReadingGoals(getSupabaseClient(), currentYear)
       ]);
@@ -93,6 +95,13 @@ export function createNavigationController({
         setReadingProgressLogs(progressResult.data || []);
       }
 
+      if (historicalResult.error) {
+        console.error("[DASHBOARD HISTORICAL READING ERROR]", historicalResult.error);
+        setHistoricalReadingRecords([]);
+      } else {
+        setHistoricalReadingRecords(historicalResult.data || []);
+      }
+
       if (readersResult.error) {
         console.warn("[DASHBOARD READERS] Profile names could not be loaded.", readersResult.error);
         setReadingMembers([]);
@@ -107,7 +116,7 @@ export function createNavigationController({
         setAnnualReadingGoal(goalResult.data || []);
       }
 
-      if (sessionsResult.error || progressResult.error) {
+      if (sessionsResult.error || progressResult.error || historicalResult.error) {
         toast("Some dashboard history could not be loaded. Check the Supabase reading-progress migration.");
       }
 
@@ -117,6 +126,7 @@ export function createNavigationController({
       console.error("[DASHBOARD HISTORY ERROR]", error);
       setReadingSessions([]);
       setReadingProgressLogs(null);
+      setHistoricalReadingRecords([]);
       setReadingMembers([]);
       setAnnualReadingGoal([]);
       dashboard.render();
