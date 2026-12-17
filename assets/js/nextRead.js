@@ -57,7 +57,7 @@ export function getNextReadRecommendations(books, getEffectiveReadingStatus, com
     .filter(book =>
       !String(book.series || "").trim() &&
       !usedBookIds.has(book.id) &&
-      isEligibleUnread(book, getEffectiveReadingStatus)
+      isEligibleUnread(book, getEffectiveReadingStatus, completedBookIds)
     )
     .map(book => ({ book }))
     .sort(sortByAddedDate);
