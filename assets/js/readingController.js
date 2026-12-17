@@ -109,6 +109,19 @@ export function createReadingController({
     const book = getBooks().find(item => item.id === getActiveDetailBookId());
     if (!book) return;
     $("historicalReadBookTitle").textContent = book.title;
+    const sourceCover = $("detailCoverImage");
+    const cover = $("historicalReadBookCover");
+    const placeholder = $("historicalReadBookCoverPlaceholder");
+    if (sourceCover && !sourceCover.hidden && sourceCover.currentSrc) {
+      cover.src = sourceCover.currentSrc;
+      cover.alt = `Cover of ${book.title}`;
+      cover.hidden = false;
+      placeholder.hidden = true;
+    } else {
+      cover.removeAttribute("src");
+      cover.hidden = true;
+      placeholder.hidden = false;
+    }
     $("historicalReadForm").reset();
     $("historicalReadYear").max = String(new Date().getFullYear());
     $("historicalReadMonth").value = "";
