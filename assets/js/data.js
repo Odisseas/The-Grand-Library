@@ -29,24 +29,47 @@ export async function fetchAllReadingSessions(client) {
   return { data: sessions, error: null };
 }
 
-export async function fetchAnnualReadingGoal(client, year) {
+export async function fetchAnnualReadingGoals(client, year) {
   return client
     .from("annual_reading_goals")
-    .select("year, target_pages")
+    .select("id, year, goal_type, target_value, book_id")
     .eq("year", year)
-    .maybeSingle();
+    .order("created_at", { ascending: true });
 }
 
-export async function saveAnnualReadingGoal(client, year, targetPages, userId) {
+export async function createAnnualReadingGoal(client, year, goal, userId) {
   return client
     .from("annual_reading_goals")
-    .upsert({
+    .insert({
       year,
-      target_pages: targetPages,
+      goal_type: goal.goalType,
+      target_value: goal.targetValue,
+      book_id: goal.bookId || null,
       updated_by: userId
-    }, { onConflict: "year" })
-    .select("year, target_pages")
+    })
+    .select("id, year, goal_type, target_value, book_id")
     .single();
+}
+
+export async function updateAnnualReadingGoal(client, goalId, goal, userId) {
+  return client
+    .from("annual_reading_goals")
+    .update({
+      goal_type: goal.goalType,
+      target_value: goal.targetValue,
+      book_id: goal.bookId || null,
+      updated_by: userId
+    })
+    .eq("id", goalId)
+    .select("id, year, goal_type, target_value, book_id")
+    .single();
+}
+
+export async function deleteAnnualReadingGoal(client, goalId) {
+  return client
+    .from("annual_reading_goals")
+    .delete()
+    .eq("id", goalId);
 }
 
 export async function fetchAllReadingProgressLogs(client) {
