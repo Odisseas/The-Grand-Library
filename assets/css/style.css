@@ -6035,3 +6035,39 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
+
+/* Align historical date fields in a stable three-column grid. */
+.historical-read-dialog__fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-4);
+}
+.historical-read-dialog__field {
+  display: grid;
+  grid-template-rows: minmax(2.5em, auto) auto;
+  align-content: start;
+  align-items: start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.historical-read-dialog__field-label {
+  display: block;
+  min-height: 2.5em;
+  line-height: 1.25;
+}
+.historical-read-dialog__field input,
+.historical-read-dialog__field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  box-sizing: border-box;
+}
+@media (max-width: 600px) {
+  .historical-read-dialog__fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .historical-read-dialog__field:first-child {
+    grid-column: 1 / -1;
+  }
+}
