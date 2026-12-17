@@ -94,7 +94,6 @@ export function renderWeeklyRhythm(stats) {
   const weekdayBars = stats.weekdays.map(day => {
     const rate = Math.round(day.activityRate);
     const eligibleLabel = day.eligibleDays === 1 ? "eligible day" : "eligible days";
-    const activeLabel = day.activeDays === 1 ? "active day" : "active days";
     return `
       <div class="reading-streaks__weekday" title="${day.label}: ${day.activeDays} of ${day.eligibleDays} ${eligibleLabel} (${rate}%), ${day.pages.toLocaleString()} pages recorded">
         <div class="reading-streaks__bar-track"><span class="reading-streaks__bar" style="height:${rate}%"></span></div>
