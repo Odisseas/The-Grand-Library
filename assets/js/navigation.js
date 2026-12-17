@@ -1,6 +1,6 @@
 console.info("[Grand Library] navigation.js loaded");
 
-import { fetchAllReadingSessions, fetchAllReadingProgressLogs, fetchAllHistoricalReadingRecords, fetchAnnualReadingGoals } from "./data.js";
+import { fetchAllReadingSessions, fetchAllReadingProgressLogs, fetchAllHistoricalReadingRecords, fetchAnnualReadingGoals, fetchLibraryDashboardPreferences } from "./data.js";
 
 export function createNavigationController({
   getSupabaseClient,
@@ -10,6 +10,7 @@ export function createNavigationController({
   setHistoricalReadingRecords,
   setReadingMembers,
   setAnnualReadingGoal,
+  setDashboardPreferences,
   dashboard,
   render,
   toast,
@@ -72,12 +73,13 @@ export function createNavigationController({
 
     try {
       const currentYear = new Date().getFullYear();
-      const [sessionsResult, progressResult, historicalResult, readersResult, goalResult] = await Promise.all([
+      const [sessionsResult, progressResult, historicalResult, readersResult, goalResult, dashboardPreferencesResult] = await Promise.all([
         fetchAllReadingSessions(getSupabaseClient()),
         fetchAllReadingProgressLogs(getSupabaseClient()),
         fetchAllHistoricalReadingRecords(getSupabaseClient()),
         getSupabaseClient().from("profiles").select("user_id, display_name"),
-        fetchAnnualReadingGoals(getSupabaseClient(), currentYear)
+        fetchAnnualReadingGoals(getSupabaseClient(), currentYear),
+        fetchLibraryDashboardPreferences(getSupabaseClient())
       ]);
 
       if (requestId !== dashboardRequestId) return;
@@ -115,6 +117,13 @@ export function createNavigationController({
         setAnnualReadingGoal([]);
       } else {
         setAnnualReadingGoal(goalResult.data || []);
+      }
+
+      if (dashboardPreferencesResult.error) {
+        console.warn("[DASHBOARD PREFERENCES] Shared dashboard preferences could not be loaded. Apply the dashboard-preferences migration.", dashboardPreferencesResult.error);
+        setDashboardPreferences({});
+      } else {
+        setDashboardPreferences(dashboardPreferencesResult.data?.preferences || {});
       }
 
       if (sessionsResult.error || progressResult.error) {
