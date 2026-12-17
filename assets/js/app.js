@@ -32,6 +32,7 @@ let visibleBooks = [];
 let activeDetailBookId = null;
 let readingSessions = [];
 let readingProgressLogs = null;
+let historicalReadingRecords = [];
 let readingMembers = [];
 let annualReadingGoals = [];
 let activeUserId = null;
@@ -96,6 +97,7 @@ const dashboard = createDashboardRenderer({
   getBooks: () => books,
   getSessions: () => readingSessions,
   getProgressLogs: () => readingProgressLogs,
+  getHistoricalReadingRecords: () => historicalReadingRecords,
   getReaders: () => readingMembers,
   getActiveUserId: () => activeUserId,
   getAnnualReadingGoals: () => annualReadingGoals,
@@ -123,6 +125,7 @@ const navigation = createNavigationController({
   getActiveUserId: () => activeUserId,
   setReadingSessions: value => { readingSessions = value; },
   setReadingProgressLogs: value => { readingProgressLogs = value; },
+  setHistoricalReadingRecords: value => { historicalReadingRecords = value; },
   setReadingMembers: value => { readingMembers = value; },
   setAnnualReadingGoal: value => { annualReadingGoals = value; },
   dashboard,
