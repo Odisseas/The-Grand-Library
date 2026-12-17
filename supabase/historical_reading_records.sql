@@ -6,7 +6,7 @@ create table if not exists public.historical_reading_records (
   id uuid primary key default gen_random_uuid(),
   book_id text not null references public.books(id) on delete cascade,
   completed_on date not null,
-  date_precision text not null check (date_precision in ('year', 'month', 'day')),
+  date_precision text not null,
   recorded_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now(),
   constraint historical_reading_records_date_precision_check check (
