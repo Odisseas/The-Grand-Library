@@ -112,6 +112,10 @@ export function createReadingController({
     const sourceCover = $("detailCoverImage");
     const cover = $("historicalReadBookCover");
     const placeholder = $("historicalReadBookCoverPlaceholder");
+    cover.onerror = () => {
+      cover.hidden = true;
+      placeholder.hidden = false;
+    };
     if (sourceCover && !sourceCover.hidden && sourceCover.currentSrc) {
       cover.src = sourceCover.currentSrc;
       cover.alt = `Cover of ${book.title}`;
