@@ -251,8 +251,8 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
     const progressLogs = getProgressLogs();
     const activitySummary = getReadingActivitySummary(progressLogs || [], selectedActivityRange);
     const streaksMarkup = renderReadingStreaks(progressLogs, getReaders?.() || [], getActiveUserId?.());
-    const annualGoal = getAnnualReadingGoal?.() || null;
-    const annualGoalView = renderAnnualReadingGoal(annualGoal, progressLogs, currentYear);
+    const annualGoals = getAnnualReadingGoals?.() || [];
+    const annualGoalView = renderAnnualReadingGoals(annualGoals, books, sessions, progressLogs, currentYear);
     const booksById = new Map(books.map(book => [book.id, book]));
 
     const currentlyReading = books.filter(book =>
