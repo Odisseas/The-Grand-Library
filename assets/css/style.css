@@ -4544,7 +4544,8 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
   gap: 28px;
   padding: 21px 0 5px;
 }
-.reading-streaks__detail h3,\n.reading-streaks__weekly h3 {
+.reading-streaks__detail h3,
+.reading-streaks__weekly h3 {
   margin: 0 0 13px;
   color: var(--ink);
   font: 600 17px var(--font-display);
