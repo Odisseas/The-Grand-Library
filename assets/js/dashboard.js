@@ -242,8 +242,20 @@ function renderAnnualReadingGoals(goals, books, sessions, historicalRecords, pro
     `
   };
 }
-export function createDashboardRenderer({ $, getBooks, getSessions, getProgressLogs, getHistoricalReadingRecords, getAnnualReadingGoals, createAnnualReadingGoal, updateAnnualReadingGoal, deleteAnnualReadingGoal, confirmAction, onOpenBook }) {
+export function createDashboardRenderer({ $, getBooks, getSessions, getProgressLogs, getHistoricalReadingRecords, getDashboardPreferences, saveDashboardPreferences, getAnnualReadingGoals, createAnnualReadingGoal, updateAnnualReadingGoal, deleteAnnualReadingGoal, confirmAction, onOpenBook, toast }) {
   const currentYear = new Date().getFullYear();
+  const dashboardModules = [
+    { id: "readingAtGlance", label: "Reading at a glance", group: "Overview" },
+    { id: "annualGoals", label: "Annual reading goals", group: "Overview" },
+    { id: "currentlyReading", label: "Currently reading", group: "Reading" },
+    { id: "recentHistory", label: "Recent reading history", group: "Reading" },
+    { id: "readingActivity", label: "Reading activity", group: "Reading" },
+    { id: "nextRead", label: "The next read", group: "Discover" },
+    { id: "seriesTracker", label: "Series tracker", group: "Discover" },
+    { id: "forgottenTreasures", label: "Forgotten treasures", group: "Discover" },
+    { id: "readingHabits", label: "Reading habits", group: "Insights" },
+    { id: "annualInsights", label: "Annual insights", group: "Insights" }
+  ];
   let selectedInsightYear = String(currentYear);
   let selectedActivityRange = "12m";
   let selectedDashboardTab = "overview";
@@ -251,6 +263,8 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
 
   function render() {
     const books = getBooks();
+    const dashboardPreferences = getDashboardPreferences?.() || {};
+    const moduleVisible = id => dashboardPreferences[id] !== false;
     const sessions = getSessions();
     const progressLogs = getProgressLogs();
     const historicalRecords = getHistoricalReadingRecords?.() || [];
@@ -598,9 +612,14 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
           <h1>Your reading journey</h1>
           <p class="intro">A living overview of the stories in progress, the reads you've completed, and the history you're building.</p>
         </div>
-        <div class="dashboard-intro__year" aria-label="Current year">
-          <span>YEAR IN REVIEW</span>
-          <strong>${currentYear}</strong>
+        <div class="dashboard-intro__actions">
+          <button class="button button-quiet dashboard-customize-trigger" type="button" data-dashboard-customize>
+            <span aria-hidden="true">☷</span> Customize dashboard
+          </button>
+          <div class="dashboard-intro__year" aria-label="Current year">
+            <span>YEAR IN REVIEW</span>
+            <strong>${currentYear}</strong>
+          </div>
         </div>
       </section>
 
@@ -632,7 +651,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
         <header class="dashboard-space-heading">
           <div><p class="eyebrow">THE READING ROOM</p><h2>A little of everything.</h2><p>Your library's latest milestones and the goals taking shape this year.</p></div>
         </header>
-        <section class="dashboard-insights" aria-labelledby="dashboardInsightsTitle">
+        <section class="dashboard-insights" aria-labelledby="dashboardInsightsTitle" ${moduleVisible("readingAtGlance") ? "" : "hidden"}>
           <div class="dashboard-insights__heading">
             <div><p class="eyebrow">THE BIGGER PICTURE</p><h2 id="dashboardInsightsTitle">Reading at a glance</h2></div>
             <span>Based on tracked and historical reads</span>
@@ -664,7 +683,7 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
             </button>
           </div>
         </section>
-        ${annualGoalView.markup}
+        ${moduleVisible("annualGoals") ? annualGoalView.markup : ""}
       </section>
 
       <section class="dashboard-tab-panel" id="dashboardPanelReading" role="tabpanel"
@@ -672,17 +691,17 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
         <header class="dashboard-space-heading">
           <div><p class="eyebrow">STORIES CURRENTLY UNFOLDING</p><h2>The reading journey.</h2><p>Keep track of books in progress, the sessions behind them and the pages turned along the way.</p></div>
         </header>
-        <div class="dashboard-lower-grid">
-          <section class="dashboard-card">
+        <div class="dashboard-lower-grid" ${!moduleVisible("currentlyReading") && !moduleVisible("recentHistory") ? "hidden" : ""}>
+          <section class="dashboard-card" ${moduleVisible("currentlyReading") ? "" : "hidden"}>
             <div class="dashboard-card__heading"><h2>Currently reading</h2><span>${currentlyReading.length} ${currentlyReading.length === 1 ? "book" : "books"}</span></div>
             <div class="dashboard-reading-list">${readingMarkup}</div>
           </section>
-          <section class="dashboard-card">
+          <section class="dashboard-card" ${moduleVisible("recentHistory") ? "" : "hidden"}>
             <div class="dashboard-card__heading"><h2>Recent reading history</h2><span>${sessions.length} recorded sessions</span></div>
             <div class="dashboard-history-list">${historyMarkup}</div>
           </section>
         </div>
-        ${activityMarkup}
+        ${moduleVisible("readingActivity") ? activityMarkup : ""}
       </section>
 
       <section class="dashboard-tab-panel" id="dashboardPanelDiscover" role="tabpanel"
@@ -690,9 +709,9 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
         <header class="dashboard-space-heading">
           <div><p class="eyebrow">WHERE THE NEXT ADVENTURE BEGINS</p><h2>The shelves of possibility.</h2><p>Follow the worlds already in the collection and rediscover the books still waiting.</p></div>
         </header>
-        ${nextReadMarkup}
-        ${seriesMarkup}
-        ${forgottenTreasuresMarkup}
+        ${moduleVisible("nextRead") ? nextReadMarkup : ""}
+        ${moduleVisible("seriesTracker") ? seriesMarkup : ""}
+        ${moduleVisible("forgottenTreasures") ? forgottenTreasuresMarkup : ""}
       </section>
 
       <section class="dashboard-tab-panel" id="dashboardPanelInsights" role="tabpanel"
@@ -700,9 +719,38 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
         <header class="dashboard-space-heading">
           <div><p class="eyebrow">PATTERNS BEHIND THE PAGES</p><h2>The bigger picture.</h2><p>Reading rhythms, habits and the longer story told by your library.</p></div>
         </header>
-        ${streaksMarkup}
-        ${insightsMarkup}
+        ${moduleVisible("readingHabits") ? streaksMarkup : ""}
+        ${moduleVisible("annualInsights") ? insightsMarkup : ""}
       </section>
+
+      <dialog class="dashboard-dialog dashboard-customize-dialog" id="dashboardCustomizeDialog" aria-labelledby="dashboardCustomizeTitle">
+        <form class="dashboard-dialog__shell" id="dashboardCustomizeForm">
+          <header class="dashboard-dialog__header">
+            <div><p class="eyebrow">MAKE THE READING ROOM YOURS</p><h2 id="dashboardCustomizeTitle">Customize dashboard</h2><p>Choose which sections appear. Hidden sections keep all their data and can be restored at any time.</p></div>
+            <button class="icon-button" type="button" data-dashboard-customize-close aria-label="Close">×</button>
+          </header>
+          <div class="dashboard-customize-list">
+            ${["Overview", "Reading", "Discover", "Insights"].map(group => `
+              <fieldset class="dashboard-customize-group">
+                <legend>${group}</legend>
+                ${dashboardModules.filter(module => module.group === group).map(module => `
+                  <label class="dashboard-customize-option">
+                    <span>${module.label}</span>
+                    <input type="checkbox" name="dashboardModule" value="${module.id}" data-dashboard-module="${module.id}" ${moduleVisible(module.id) ? "checked" : ""}>
+                  </label>
+                `).join("")}
+              </fieldset>
+            `).join("")}
+          </div>
+          <footer class="dashboard-customize-actions">
+            <button class="button button-quiet" type="button" data-dashboard-reset>Show all sections</button>
+            <div>
+              <button class="button button-quiet" type="button" data-dashboard-customize-close>Cancel</button>
+              <button class="button button-primary" type="submit" id="saveDashboardPreferencesBtn">Save changes</button>
+            </div>
+          </footer>
+        </form>
+      </dialog>
 
       <dialog class="dashboard-dialog annual-goal-dialog" id="annualGoalDialog" aria-labelledby="annualGoalDialogTitle">
         <div class="dashboard-dialog__shell">
@@ -751,6 +799,40 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
     const content = $("dashboardContent");
     const dialog = $("dashboardMetricDialog");
     const goalDialog = $("annualGoalDialog");
+    const customizeDialog = $("dashboardCustomizeDialog");
+    const customizeForm = $("dashboardCustomizeForm");
+
+    content.querySelector("[data-dashboard-customize]")?.addEventListener("click", () => {
+      customizeDialog.showModal();
+    });
+    content.querySelectorAll("[data-dashboard-customize-close]").forEach(button => {
+      button.addEventListener("click", () => customizeDialog.close());
+    });
+    content.querySelector("[data-dashboard-reset]")?.addEventListener("click", () => {
+      content.querySelectorAll("[data-dashboard-module]").forEach(input => { input.checked = true; });
+    });
+    customizeForm?.addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = $("saveDashboardPreferencesBtn");
+      const nextPreferences = Object.fromEntries(
+        dashboardModules.map(module => [
+          module.id,
+          Boolean(customizeForm.querySelector(`[data-dashboard-module="${module.id}"]`)?.checked)
+        ])
+      );
+      button.disabled = true;
+      button.textContent = "Saving…";
+      const result = await saveDashboardPreferences?.(nextPreferences);
+      button.disabled = false;
+      button.textContent = "Save changes";
+      if (!result || result.error) {
+        toast?.(result?.error?.message || "Dashboard preferences could not be saved.");
+        return;
+      }
+      customizeDialog.close();
+      toast?.("Dashboard preferences saved.");
+      render();
+    });
 
     function activateDashboardTab(tab, moveFocus = false) {
       const validTabs = ["overview", "reading", "discover", "insights"];
