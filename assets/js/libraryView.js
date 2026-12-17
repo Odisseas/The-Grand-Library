@@ -209,6 +209,7 @@ export function createLibraryView({
   function render() {
     const books = getBooks();
     const settings = getSettings();
+    const completedBookIds = getCompletedBookIds();
 
     const status = $("statusFilter").value;
     const genre = $("genreFilter").value;
