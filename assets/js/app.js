@@ -7,7 +7,7 @@ import {
 import {
   getEffectiveReadingStatus
 } from "./reading.js";
-import { deleteBookRecord, createAnnualReadingGoal, deleteAnnualReadingGoal } from "./data.js";
+import { deleteBookRecord, createAnnualReadingGoal, updateAnnualReadingGoal, deleteAnnualReadingGoal } from "./data.js";
 import { createCoverManager } from "./covers.js";
 import { createBookDetailsRenderer } from "./details.js";
 import { createReadingController } from "./readingController.js";
@@ -94,6 +94,11 @@ const dashboard = createDashboardRenderer({
   createAnnualReadingGoal: async (year, goal) => {
     const result = await createAnnualReadingGoal(supabaseClient, year, goal, activeUserId);
     if (!result.error) annualReadingGoals = [...annualReadingGoals, result.data];
+    return result;
+  },
+  updateAnnualReadingGoal: async (goalId, goal) => {
+    const result = await updateAnnualReadingGoal(supabaseClient, goalId, goal, activeUserId);
+    if (!result.error) annualReadingGoals = annualReadingGoals.map(item => item.id === goalId ? result.data : item);
     return result;
   },
   deleteAnnualReadingGoal: async goalId => {
