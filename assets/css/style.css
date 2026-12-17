@@ -2818,7 +2818,7 @@ body.has-custom-cursor.cursor-pressed .grand-cursor--ring {
   border-radius: 50%;
   background: radial-gradient(circle, var(--surface-input) 0 42%, var(--surface-raised) 43% 100%);
   color: var(--gold);
-  font: 42px var(--font-display);
+  font: 2.625rem var(--font-display);
   box-shadow: inset 0 0 0 7px rgba(255,253,248,.7);
 }
 .account-layout {
@@ -2879,7 +2879,7 @@ body.has-custom-cursor.cursor-pressed .grand-cursor--ring {
   object-fit: cover;
 }
 .account-avatar > span {
-  font: 42px var(--font-display);
+  font: 2.625rem var(--font-display);
 }
 .account-avatar-actions {
   display: flex;
@@ -2985,7 +2985,7 @@ body.has-custom-cursor.cursor-pressed .grand-cursor--ring {
     width: 72px;
     height: 72px;
     flex-basis: 72px;
-    font-size: 30px;
+    font-size: 1.875rem;
   }
   .account-layout {
     grid-template-columns: 1fr;
