@@ -223,7 +223,7 @@ function renderAnnualReadingGoals(goals, books, sessions, progressLogs, year) {
     `
   };
 }
-export function createDashboardRenderer({ $, getBooks, getSessions, getProgressLogs, getAnnualReadingGoals, createAnnualReadingGoal, updateAnnualReadingGoal, deleteAnnualReadingGoal, onOpenBook }) {
+export function createDashboardRenderer({ $, getBooks, getSessions, getProgressLogs, getAnnualReadingGoals, createAnnualReadingGoal, updateAnnualReadingGoal, deleteAnnualReadingGoal, confirmAction, onOpenBook }) {
   const currentYear = new Date().getFullYear();
   let selectedInsightYear = String(currentYear);
   let selectedActivityRange = "12m";
@@ -925,7 +925,13 @@ export function createDashboardRenderer({ $, getBooks, getSessions, getProgressL
       const removeGoalTrigger = event.target.closest("[data-remove-annual-goal-id]");
       if (removeGoalTrigger) {
         const goalId = removeGoalTrigger.dataset.removeAnnualGoalId;
-        if (!confirm("Remove this annual reading goal?")) return;
+        const confirmed = await confirmAction({
+          title: "Remove this reading goal?",
+          message: "This goal and its progress display will be removed. Your reading history will remain unchanged.",
+          confirmLabel: "Remove goal",
+          danger: true
+        });
+        if (!confirmed) return;
         const result = await deleteAnnualReadingGoal(goalId);
         if (result.error) {
           toast(result.error.message || "The goal could not be removed.");
