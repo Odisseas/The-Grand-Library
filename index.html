@@ -1,22 +1,35 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="archivist">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#292b35"><title>The Grand Library</title>
   <link rel="icon" type="image/png" sizes="64x64" href="assets/images/grand-library-favicon.png">
   <link rel="apple-touch-icon" href="assets/images/grand-library-crest.png">
+  <link rel="stylesheet" href="https://cdn.datatables.net/3.1.8/css/dataTables.dataTables.css">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#"><img class="brand-crest" src="assets/images/grand-library-crest.png" alt=""><span><strong>The Grand Library</strong><small>THE ROYAL ARCHIVE</small></span></a>
+    <a class="brand" href="#" data-app-page-link="library" aria-label="The Grand Library — open Library"><img class="brand-crest" src="assets/images/grand-library-crest.png" alt=""><span><strong>The Grand Library</strong><small>THE ROYAL ARCHIVE</small></span></a>
+    <nav class="primary-nav" id="primaryNav" aria-label="Main navigation" hidden>
+      <button class="primary-nav__link is-active" type="button" data-app-page-link="library" aria-current="page">Library</button>
+      <button class="primary-nav__link" type="button" data-app-page-link="dashboard">Dashboard</button>
+
+    </nav>
     <div class="top-actions" id="topActions" hidden>
-      <span id="signedInAs" class="signed-in-as"></span>
-      <button class="button button-quiet" id="exportBtn" type="button">Export JSON</button>
-      <button class="button button-quiet" id="signOutBtn" type="button">Sign out</button>
-      <button class="button button-primary" id="addBookBtn" type="button">＋ Add book</button>
+      <div class="user-menu" id="userMenu">
+        <button class="user-menu__trigger" id="userMenuToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="userMenuDropdown">
+          <span class="user-menu__avatar" id="navAvatar"><img id="navAvatarImage" alt="" hidden><span id="navAvatarFallback" aria-hidden="true">✦</span></span>
+          <span class="user-menu__identity"><strong id="navDisplayName">Reader</strong><small>My account</small></span>
+        </button>
+        <div class="user-menu__dropdown" id="userMenuDropdown" hidden>
+          <button type="button" class="user-menu__item" data-app-page-link="account"><span aria-hidden="true">◈</span> Account &amp; profile</button>
+          <button type="button" class="user-menu__item user-menu__item--signout" id="signOutMenuBtn"><span aria-hidden="true">↪</span> Sign out</button>
+        </div>
+      </div>
     </div>
   </header>
+  <button class="button button-primary floating-add-book" id="addBookBtn" type="button"><span aria-hidden="true">＋</span> Add book</button>
 
   <main class="shell">
     <section class="auth-panel" id="authPanel">
@@ -31,36 +44,211 @@
     </section>
 
     <div id="libraryApp" hidden>
-      <section class="welcome"><div><p class="eyebrow">A PRIVATE COLLECTION</p><h1><b>Valia's</b> library, <em>beautifully</em> catalogued.</h1><p class="intro">A home for stories, worlds and the books still waiting to be discovered.</p></div><div class="welcome-emblem" aria-hidden="true">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="#D69A83" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <circle class="seal-orbit" cx="50" cy="50" r="46" fill="none" stroke="#D69A83" stroke-width="2" stroke-dasharray="2 12" opacity=".6"></circle>
-          <circle cx="50" cy="50" r="39" fill="#B7A1E8"></circle>
-          <circle cx="50" cy="50" r="33"></circle>
-          <path d="M50 18L57 40L80 50L57 57L50 82L43 57L20 50L43 40Z"></path>
-          <path d="M50 29L55 45L71 50L55 55L50 71L45 55L29 50L45 45Z"></path>
-          <circle cx="50" cy="50" r="5" fill="#B7A1E8"></circle>
-          <path d="M50 4V11M50 89V96M4 50H11M89 50H96"></path>
-          <path d="M17 17L22 22M78 78L83 83M83 17L78 22M22 78L17 83"></path>
-          <circle cx="50" cy="4" r="2"></circle>
-          <circle cx="96" cy="50" r="2"></circle>
-          <circle cx="50" cy="96" r="2"></circle>
-          <circle cx="4" cy="50" r="2"></circle>
-        </svg>
-      </div></section>
+      <section class="app-page dashboard-page" id="dashboardPage" data-app-page="dashboard">
+        <div class="dashboard-content" id="dashboardContent"></div>
+      </section>
+      <section class="app-page account-page" id="accountPage" data-app-page="account" hidden>
+        <div class="account-page__heading">
+          <div>
+            <p class="eyebrow">YOUR PLACE IN THE ARCHIVE</p>
+            <h1>Account <em>&amp; profile.</em></h1>
+            <p class="intro">Manage your personal details and sign-in security.</p>
+          </div>
+        </div>
+
+        <div class="account-layout">
+          <section class="account-card account-profile-card">
+            <div class="account-card__heading">
+              <div><p class="eyebrow">PERSONAL PROFILE</p><h2>Your profile</h2></div>
+            </div>
+            <form id="profileForm" class="account-form">
+              <div class="account-avatar-editor">
+                <div class="account-avatar" id="accountAvatar" aria-label="Profile picture">
+                  <img id="accountAvatarImage" alt="Your profile picture" hidden>
+                  <span id="accountAvatarFallback" aria-hidden="true">✦</span>
+                </div>
+                <div class="account-avatar-actions">
+                  <label class="button button-quiet" for="avatarInput">Change photo</label>
+                  <input id="avatarInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+                  <button class="account-text-button" id="removeAvatarBtn" type="button" hidden>Remove photo</button>
+                  <small>JPG, PNG or WebP. Images are resized and stored privately.</small>
+                </div>
+              </div>
+              <label class="field" for="profileDisplayName">Display name
+                <input id="profileDisplayName" name="displayName" type="text" maxlength="60" autocomplete="nickname" required>
+                <small>This name belongs to your account, not the shared book collection.</small>
+              </label>
+              <div class="account-form__actions">
+                <button class="button button-primary" type="submit" id="saveProfileBtn">Save profile</button>
+                <p class="account-message" id="profileMessage" role="status" aria-live="polite"></p>
+              </div>
+            </form>
+          </section>
+
+          <section class="account-card account-security-card">
+            <div class="account-card__heading">
+              <div><p class="eyebrow">ACCOUNT SECURITY</p><h2>Sign-in details</h2></div>
+            </div>
+            <div class="account-current-email">
+              <div><span>Current email address</span><strong id="accountCurrentEmail">—</strong></div>
+              <button class="account-text-button" id="showEmailFormBtn" type="button">Change</button>
+            </div>
+            <div class="account-email-pending" id="emailPendingPanel" hidden>
+              <span class="account-email-pending__dot" aria-hidden="true"></span>
+              <div><strong>Confirmation pending</strong><small id="pendingEmailText"></small></div>
+            </div>
+            <form id="emailForm" class="account-form account-form--separated" hidden>
+              <label class="field" for="newEmail">New email address
+                <input id="newEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
+                <small>Supabase will send the required confirmation email(s). Your current address stays active until the change is confirmed.</small>
+              </label>
+              <div class="account-form__actions">
+                <button class="button button-primary" type="submit" id="updateEmailBtn">Send confirmation</button>
+                <button class="button button-quiet" id="cancelEmailChangeBtn" type="button">Cancel</button>
+              </div>
+              <p class="account-message" id="emailMessage" role="status" aria-live="polite"></p>
+            </form>
+            <form id="passwordForm" class="account-form account-form--separated">
+              <label class="field" for="newPassword">New password
+                <input id="newPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+              </label>
+              <label class="field" for="confirmPassword">Confirm new password
+                <input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Enter it again" required>
+              </label>
+              <button class="button button-quiet" type="submit" id="updatePasswordBtn">Change password</button>
+              <p class="account-message" id="passwordMessage" role="status" aria-live="polite"></p>
+            </form>
+          </section>
+
+          <section class="account-card account-preferences-card">
+            <div class="account-card__heading">
+              <div><p class="eyebrow">YOUR EXPERIENCE</p><h2>Preferences</h2></div>
+            </div>
+            <label class="account-preference">
+              <span><strong>Interface sounds</strong><small>Play the subtle sounds used when navigating the archive.</small></span>
+              <input id="interfaceSoundsToggle" type="checkbox">
+            </label>
+            <label class="account-preference">
+              <span><strong>Custom cursor</strong><small>Use the Grand Library cursor effect instead of your system cursor.</small></span>
+              <input id="customCursorToggle" type="checkbox">
+            </label>
+            <div class="theme-preference">
+              <div class="theme-preference__copy">
+                <strong>Library atmosphere</strong>
+                <small>Choose the colours used across your library. This setting is private to your account.</small>
+              </div>
+              <div class="theme-preference__controls">
+                <div class="theme-preview" id="themePreview" data-theme-preview="archivist" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+                <label class="visually-hidden" for="themePreferenceSelect">Library theme</label>
+                <select id="themePreferenceSelect" aria-label="Library theme">
+                  <option value="archivist">The Archivist</option>
+                  <option value="midnight">Midnight Library</option>
+                  <option value="forest">Enchanted Forest</option>
+                  <option value="rosewood">Rosewood</option>
+                  <option value="coastal">Coastal Archive</option>
+                  <option value="astral">Astral Scriptorium</option>
+                </select>
+              </div>
+            </div>
+            <div class="theme-preference typography-preference">
+              <div class="theme-preference__copy">
+                <strong>Cursor style</strong>
+                <small>Choose the original orbit, a compact precision dial, or an opening four-corner reticle. This setting is private to your account.</small>
+              </div>
+              <div class="theme-preference__controls">
+                <label class="visually-hidden" for="cursorStyleSelect">Cursor style</label>
+                <select id="cursorStyleSelect" aria-label="Cursor style">
+                  <option value="original">Original</option>
+                  <option value="precision">Precision</option>
+                  <option value="reticle">Reticle</option>
+                </select>
+              </div>
+            </div>
+            <div class="theme-preference typography-preference">
+              <div class="theme-preference__copy">
+                <strong>Typography</strong>
+                <small>Automatically follows your active theme, or choose a type style of your own. This setting is private to your account.</small>
+              </div>
+              <div class="theme-preference__controls">
+                <div class="typography-preview" id="typographyPreview" aria-hidden="true">
+                  <strong>Chapter One</strong><span>Every story has a place.</span>
+                </div>
+                <label class="visually-hidden" for="typographyPreferenceSelect">Typography style</label>
+                <select id="typographyPreferenceSelect" aria-label="Typography style">
+                  <option value="auto">Follow theme</option>
+                  <option value="literary">Literary</option>
+                  <option value="classical">Classical</option>
+                  <option value="editorial">Editorial</option>
+                  <option value="modern">Modern</option>
+                </select>
+              </div>
+            </div>
+            <p class="account-message" id="preferencesMessage" role="status" aria-live="polite"></p>
+          </section>
+        </div>
+        <section class="account-card account-export-card" id="accountExportCard" hidden>
+          <div><p class="eyebrow">YOUR DATA</p><h2>Library backup</h2><p>Download a JSON copy of the shared catalogue and its settings.</p></div>
+          <button class="button button-quiet" id="exportBtn" type="button">↓ Export JSON</button>
+        </section>
+      </section>
+      <section class="app-page library-page" id="libraryPage" data-app-page="library" hidden>
+      <section class="welcome"><div><p class="eyebrow">A PRIVATE COLLECTION</p><h1><b>Valia's</b> library, <em>beautifully</em> catalogued.</h1><p class="intro">A home for stories, worlds and the books still waiting to be discovered.</p></div></section>
       <section class="stats" aria-label="Library statistics">
         <article class="stat-card"><span>Total books</span><strong id="statTotal">0</strong></article>
-        <article class="stat-card"><span>Completed</span><strong id="statCompleted">0</strong></article>
-        <article class="stat-card"><span>Currently reading</span><strong id="statReading">0</strong></article>
-        <article class="stat-card"><span>Wishlist</span><strong id="statWishlist">0</strong></article>
+        <article class="stat-card stat-card--interactive" data-filter-card="completed">
+          <button class="stat-card__trigger" type="button" data-quick-filter="completed" aria-pressed="false"><span>Read</span><strong id="statCompleted">0</strong></button>
+          <button class="stat-card__clear" type="button" data-clear-quick-filter="completed" aria-label="Clear Read filter" hidden>× Clear</button>
+        </article>
+        <article class="stat-card stat-card--interactive" data-filter-card="reading">
+          <button class="stat-card__trigger" type="button" data-quick-filter="reading" aria-pressed="false"><span>Currently reading</span><strong id="statReading">0</strong></button>
+          <button class="stat-card__clear" type="button" data-clear-quick-filter="reading" aria-label="Clear Currently reading filter" hidden>× Clear</button>
+        </article>
+        <article class="stat-card stat-card--interactive" data-filter-card="wishlist">
+          <button class="stat-card__trigger" type="button" data-quick-filter="wishlist" aria-pressed="false"><span>Wishlist</span><strong id="statWishlist">0</strong></button>
+          <button class="stat-card__clear" type="button" data-clear-quick-filter="wishlist" aria-label="Clear Wishlist filter" hidden>× Clear</button>
+        </article>
       </section>
       <section class="library-panel">
-        <div class="panel-heading"><div><p class="eyebrow">THE COLLECTION</p><h2>Library catalogue</h2></div><span class="book-count" id="resultCount">0 books</span></div>        
+        <div class="panel-heading"><div><p class="eyebrow">THE COLLECTION</p><h2>Your Library</h2></div><span class="book-count" id="resultCount">0 books</span></div>
+        <div class="library-view-bar">
+          <div class="library-view-switch" role="group" aria-label="Choose library view">
+            <button class="library-view-option is-active" type="button" data-library-view="catalogue" aria-pressed="true">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5h9M7.5 10h9M7.5 15.5h9"/><circle cx="3.5" cy="4.5" r=".8"/><circle cx="3.5" cy="10" r=".8"/><circle cx="3.5" cy="15.5" r=".8"/></svg>
+              <span>Catalogue</span>
+            </button>
+            <button class="library-view-option" type="button" data-library-view="bookshelf" aria-pressed="false">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3" width="6" height="14" rx="1"/><rect x="11.5" y="3" width="6" height="14" rx="1"/></svg>
+              <span>Bookshelf</span>
+            </button>
+          </div>
+          <button class="clear-filters-button" id="clearAllFilters" type="button"
+            aria-hidden="true" tabindex="-1">Clear filters ×</button>
+        </div>
         <div class="toolbar" id="toolbar">
-          <label class="search-wrap">
+          <label class="search-wrap" for="librarySearch">
             <span aria-hidden="true">⌕</span>
-            <input id="searchInput" type="search" placeholder="Search title, author or series…" autocomplete="off">
+            <input id="librarySearch" type="search" aria-label="Search the entire library" placeholder="Search books, authors, series, themes…" autocomplete="off">
           </label>
-        
+
+          <div class="sort-control" role="group" aria-label="Library sorting">
+            <select id="sortBy" aria-label="Sort books by">
+              <option value="title">Sort: Title</option>
+              <option value="author">Sort: Author</option>
+              <option value="genre">Sort: Genre</option>
+              <option value="status">Sort: Reading status</option>
+              <option value="ownership">Sort: Ownership</option>
+              <option value="priority">Sort: Purchase priority</option>
+              <option value="publicationYear">Sort: Publication year</option>
+              <option value="added">Sort: Date added</option>
+            </select>
+            <button class="sort-direction-button" id="sortDirection" type="button" aria-label="Sort ascending">
+              <span id="sortDirectionIcon" aria-hidden="true">↑</span>
+              <span id="sortDirectionLabel">Ascending</span>
+            </button>
+          </div>
+
           <select id="statusFilter" aria-label="Filter by reading status">
             <option value="">All reading statuses</option>
           </select>
@@ -69,31 +257,22 @@
             <option value="">All genres</option>
           </select>
         
-          <details class="filter-dropdown" id="subgenreFilter">
-            <summary>All subgenres</summary>
-            <div class="filter-dropdown__menu">
-              <div class="filter-dropdown__actions">
-                <span>Select any</span>
-                <button type="button" data-clear-filter="subgenre">Clear</button>
-              </div>
-              <div class="filter-dropdown__list" id="subgenreFilterOptions" role="group" aria-label="Subgenre options"></div>
-            </div>
-          </details>
-        
-          <details class="filter-dropdown" id="themeFilter">
-            <summary>All themes</summary>
-            <div class="filter-dropdown__menu">
-              <div class="filter-dropdown__actions">
-                <span>Select any</span>
-                <button type="button" data-clear-filter="theme">Clear</button>
-              </div>
-              <div class="filter-dropdown__list" id="themeFilterOptions" role="group" aria-label="Theme options"></div>
-            </div>
-          </details>
+          <div class="filter-multi-field" id="subgenreFilter">
+            <div id="subgenreFilterOptions" aria-label="Filter by subgenre"></div>
+          </div>
+          <div class="filter-multi-field" id="themeFilter">
+            <div id="themeFilterOptions" aria-label="Filter by theme"></div>
+          </div>
         </div>
 
-        <div class="table-wrap"><table><thead><tr><th>Book</th><th>Genre</th><th>Reading status</th><th>Ownership</th><th>Priority</th><th></th></tr></thead><tbody id="bookRows"><tr><td colspan="6" class="empty">Loading your library…</td></tr></tbody></table></div>
-        <div class="empty-state" id="emptyState" hidden><div class="empty-icon">✧</div><h3>Your shelves are waiting</h3><p>Add the first book to begin building the collection.</p><button class="button button-primary" id="emptyAddBtn" type="button">Add your first book</button></div>
+        <div id="libraryContent">
+          <section class="library-view-panel" data-library-view-panel="catalogue">
+            <div class="table-wrap"><table id="libraryTable"><thead><tr><th>Book</th><th>Genre</th><th>Reading status</th><th>Ownership</th><th>Priority</th><th>Publication year</th><th>Added</th><th>Wishlist</th><th></th></tr></thead><tbody id="bookRows"></tbody></table></div>
+          </section>
+          <section class="library-view-panel bookshelf-view" id="bookshelfView" data-library-view-panel="bookshelf" hidden aria-label="Bookshelf view"></section>
+          <div class="empty-state" id="emptyState" hidden><div class="empty-icon">✧</div><h3>Your shelves are waiting</h3><p>Add the first book to begin building the collection.</p><button class="button button-primary" id="emptyAddBtn" type="button">Add your first book</button></div>
+        </div>
+      </section>
       </section>
       <footer><span>✦ THE GRAND LIBRARY</span><span>Every story has a place.</span></footer>
     </div>
@@ -106,7 +285,7 @@
       <label class="field field-wide">Book title *<input id="title" required maxlength="300" placeholder="The name of the book"></label>
       <label class="field">Author<input id="author" maxlength="300" placeholder="Author name"></label><label class="field">Series / Universe<input id="series" maxlength="300" placeholder="Series or universe"></label>
       <label class="field">Book number<input id="bookNumber" maxlength="50" placeholder="e.g. 1, 2.5"></label><label class="field">Genre<select id="genre"></select></label>
-      <label class="field">Subgenres<select id="subgenres" multiple size="5"></select><small>Use Ctrl (Windows) to select multiple options.</small></label><label class="field">Themes<select id="themes" multiple size="7"></select><small>Use Ctrl (Windows) to select multiple options.</small></label>
+      <label class="field">Subgenres<div id="subgenresPicker"></div></label><label class="field">Themes<div id="themesPicker"></div></label>
       <label class="field">Publication year<input id="publicationYear" inputmode="numeric" maxlength="10"></label>
       <label class="field">Total pages
         <input id="pages" type="number" min="1" step="1" inputmode="numeric" placeholder="Edition page count">
@@ -131,7 +310,7 @@
       <div class="details-main">
         <aside class="details-cover-wrap"><div class="details-cover-placeholder" id="detailCoverPlaceholder"><span>✦</span><small>THE GRAND LIBRARY</small></div><img id="detailCoverImage" class="details-cover" alt="" hidden></aside>
         <section class="details-content">
-          <p class="eyebrow">BOOK DETAILS</p><h2 id="detailTitle"></h2><p class="details-subtitle" id="detailSubtitle"></p>
+          <p class="eyebrow">BOOK DETAILS</p><h2 id="detailTitle"></h2><div id="detailTitleCorrection" class="metadata-correction-slot"></div><p class="details-subtitle" id="detailSubtitle"></p><div id="detailAuthorCorrection" class="metadata-correction-slot"></div>
           <p class="details-description" id="detailDescription" aria-live="polite"></p>
           <p class="details-source" id="detailSource"></p>
           <div class="detail-meta-grid" id="detailMetadata"></div>
@@ -143,7 +322,63 @@
       <div class="details-footer"><div class="detail-navigation"><button class="button button-quiet" id="detailPrevBtn" type="button">← Previous</button><button class="button button-quiet" id="detailNextBtn" type="button">Next →</button></div><div class="detail-footer-actions"><button class="button button-quiet" id="detailRefreshBtn" type="button">↻ Refresh info</button><button class="button button-primary" id="detailEditBtn" type="button">Edit library record</button></div></div>
     </div>
   </dialog>
+  <dialog id="historicalReadDialog" class="historical-read-dialog" aria-labelledby="historicalReadTitle">
+    <form id="historicalReadForm" method="dialog">
+      <div class="dialog-heading">
+        <div><p class="eyebrow">THE READING ARCHIVE</p><h2 id="historicalReadTitle">Add a past read</h2></div>
+        <button class="icon-button" type="button" id="historicalReadCloseBtn" aria-label="Close">×</button>
+      </div>
+      <div class="historical-read-dialog__book-identity">
+        <div class="historical-read-dialog__cover">
+          <img id="historicalReadBookCover" alt="" hidden>
+          <span id="historicalReadBookCoverPlaceholder" aria-hidden="true">✧</span>
+        </div>
+        <p class="historical-read-dialog__book" id="historicalReadBookTitle"></p>
+      </div>
+      <p class="historical-read-dialog__intro">When did she finish this book? An approximate year is perfectly fine. We won't invent an exact date.</p>
+      <div class="historical-read-dialog__fields">
+        <label class="field historical-read-dialog__field">
+          <span class="historical-read-dialog__field-label">Year completed</span>
+          <input id="historicalReadYear" type="number" min="1900" required inputmode="numeric" placeholder="e.g. 2014">
+        </label>
+        <label class="field historical-read-dialog__field">
+          <span class="historical-read-dialog__field-label">Month <span class="field-optional">(optional)</span></span>
+          <select id="historicalReadMonth">
+            <option value="">Year only</option>
+            <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+            <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+            <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+            <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+          </select>
+        </label>
+        <label class="field historical-read-dialog__field">
+          <span class="historical-read-dialog__field-label">Day <span class="field-optional">(optional)</span></span>
+          <input id="historicalReadDay" type="number" min="1" max="31" step="1" inputmode="numeric" placeholder="Exact day" disabled>
+        </label>
+      </div>
+      <p class="historical-read-dialog__precision" id="historicalReadPrecisionHint">Year only will be saved as 2014, not as an invented January 1st.</p>
+      <div class="dialog-actions">
+        <button class="button button-quiet" type="button" id="historicalReadCancelBtn">Cancel</button>
+        <button class="button button-primary" type="submit" id="saveHistoricalReadBtn">Add past read</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="confirmationDialog" class="confirmation-dialog" aria-labelledby="confirmationDialogTitle" aria-describedby="confirmationDialogMessage" aria-modal="true">
+    <div class="confirmation-dialog__content">
+      <p class="eyebrow">THE ROYAL ARCHIVE</p>
+      <div class="confirmation-dialog__mark" aria-hidden="true">✦</div>
+      <h2 id="confirmationDialogTitle">Are you sure?</h2>
+      <p id="confirmationDialogMessage">Please confirm this action.</p>
+      <div class="confirmation-dialog__actions">
+        <button class="button button-quiet" id="confirmationDialogCancel" type="button">Cancel</button>
+        <button class="button button-primary" id="confirmationDialogConfirm" type="button">Continue</button>
+      </div>
+    </div>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="assets/js/config.js"></script><script src="assets/js/app.js"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="https://cdn.datatables.net/3.1.8/js/dataTables.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script type="module" src="assets/js/app.js"></script>
 </body></html>

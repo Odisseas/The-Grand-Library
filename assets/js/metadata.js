@@ -1,0 +1,513 @@
+console.info("[Grand Library] metadata.js loaded");
+
+const metadataCachePrefix = "grandLibrary.metadata.v3.";
+const metadataRequests = new Map();
+export function metadataKey(book) { return metadataCachePrefix+`${book.title||""}|${book.author||""}`.toLowerCase().replace(/\s+/g," ").trim(); }
+export function readMetadataCache(book) { try { const raw=localStorage.getItem(metadataKey(book)); if(!raw)return null; const item=JSON.parse(raw); return Date.now()-item.savedAt<30*24*60*60*1000?item.data:null; } catch { return null; } }
+export function writeMetadataCache(book,data) { try { localStorage.setItem(metadataKey(book),JSON.stringify({savedAt:Date.now(),data})); } catch {} }
+function normaliseTitle(value) {
+  return String(value || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+export function getMetadataIdentitySuggestions(book, metadata) {
+  if (!book || !metadata) return {};
+
+  const normaliseIdentity = value => String(value || "")
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+
+  const editDistance = (left, right) => {
+    const previous = Array.from({ length: right.length + 1 }, (_, i) => i);
+
+    for (let i = 1; i <= left.length; i++) {
+      let diagonal = previous[0];
+      previous[0] = i;
+
+      for (let j = 1; j <= right.length; j++) {
+        const above = previous[j];
+        previous[j] = Math.min(
+          previous[j] + 1,
+          previous[j - 1] + 1,
+          diagonal + (left[i - 1] === right[j - 1] ? 0 : 1)
+        );
+        diagonal = above;
+      }
+    }
+
+    return previous[right.length];
+  };
+
+  // Damerau-Levenshtein variant: count one adjacent character swap
+  // (for example, "hrebert" -> "herbert") as a single typo.
+  const authorEditDistance = (left, right) => {
+    const rows = left.length + 1;
+    const columns = right.length + 1;
+    const matrix = Array.from({ length: rows }, () =>
+      Array(columns).fill(0)
+    );
+
+    for (let i = 0; i < rows; i++) matrix[i][0] = i;
+    for (let j = 0; j < columns; j++) matrix[0][j] = j;
+
+    for (let i = 1; i < rows; i++) {
+      for (let j = 1; j < columns; j++) {
+        const cost = left[i - 1] === right[j - 1] ? 0 : 1;
+
+        matrix[i][j] = Math.min(
+          matrix[i - 1][j] + 1,
+          matrix[i][j - 1] + 1,
+          matrix[i - 1][j - 1] + cost
+        );
+
+        if (
+          i > 1 &&
+          j > 1 &&
+          left[i - 1] === right[j - 2] &&
+          left[i - 2] === right[j - 1]
+        ) {
+          matrix[i][j] = Math.min(
+            matrix[i][j],
+            matrix[i - 2][j - 2] + 1
+          );
+        }
+      }
+    }
+
+    return matrix[left.length][right.length];
+  };
+
+  const titleWithoutArticle = value =>
+    value.replace(/^(the|a|an)\s+/, "");
+
+  const currentTitle = normaliseIdentity(book.title);
+  const suggestedTitle = normaliseIdentity(metadata.title);
+  const currentAuthor = normaliseIdentity(book.author);
+  const metadataAuthors = (metadata.authors || [])
+    .map(normaliseIdentity)
+    .filter(Boolean);
+
+  const authorMatches = Boolean(
+    currentAuthor && metadataAuthors.includes(currentAuthor)
+  );
+
+  const suggestions = {};
+  const displayTitle = String(metadata.title || "").trim();
+
+  if (currentTitle && suggestedTitle && displayTitle && book.title !== displayTitle) {
+    const currentComparable = titleWithoutArticle(currentTitle);
+    const suggestedComparable = titleWithoutArticle(suggestedTitle);
+    const distance = editDistance(currentComparable, suggestedComparable);
+    const longestLength = Math.max(currentComparable.length, suggestedComparable.length);
+    const similarity = longestLength
+      ? 1 - distance / longestLength
+      : 0;
+
+    const exactFormattingMatch = currentTitle === suggestedTitle;
+    const confidentSpellingMatch =
+      authorMatches &&
+      longestLength >= 6 &&
+      distance <= 2 &&
+      similarity >= 0.88;
+
+    if (exactFormattingMatch || confidentSpellingMatch) {
+      suggestions.title = displayTitle;
+    }
+  }
+
+  const currentAuthorDisplay = String(book.author || "").trim();
+  const currentAuthorNormalised = normaliseIdentity(currentAuthorDisplay);
+  const matchingAuthor = (metadata.authors || [])
+    .map(author => String(author || "").trim())
+    .find(author => {
+      if (!author || author === currentAuthorDisplay) return false;
+
+      const candidate = normaliseIdentity(author);
+      if (!candidate) return false;
+
+      // Preserve exact identity matches, including punctuation/spacing differences.
+      if (candidate === currentAuthorNormalised) return true;
+
+      const enteredWords = currentAuthorNormalised.split(/\s+/).filter(Boolean);
+      const candidateWords = candidate.split(/\s+/).filter(Boolean);
+
+      // A single entered surname may be expanded to the full catalogue name.
+      // Require an exact final-token match to avoid loose partial-name guesses.
+      if (
+        enteredWords.length === 1 &&
+        candidateWords.length > 1 &&
+        candidateWords[candidateWords.length - 1] === enteredWords[0]
+      ) {
+        return true;
+      }
+
+      // For a full name, allow small spelling mistakes anywhere in the name.
+      // Keep the number of name components fixed so initials/extra names are
+      // not guessed, and cap the total edit distance to avoid loose matches.
+      if (
+        enteredWords.length >= 2 &&
+        enteredWords.length === candidateWords.length
+      ) {
+        let totalDistance = 0;
+
+        for (let index = 0; index < enteredWords.length; index++) {
+          const enteredWord = enteredWords[index];
+          const candidateWord = candidateWords[index];
+
+          if (enteredWord === candidateWord) continue;
+
+          // Do not fuzzy-match initials or very short name components.
+          if (enteredWord.length < 4 || candidateWord.length < 4) {
+            return false;
+          }
+
+          const distance = authorEditDistance(enteredWord, candidateWord);
+          if (distance > 1) return false;
+
+          totalDistance += distance;
+          if (totalDistance > 2) return false;
+        }
+
+        return totalDistance > 0;
+      }
+
+      return false;
+    });
+
+  if (matchingAuthor) suggestions.author = matchingAuthor;
+
+  return suggestions;
+}
+
+function cleanDescription(value) {
+  const raw = typeof value === "string"
+    ? value
+    : (value && typeof value.value === "string"
+      ? value.value
+      : Array.isArray(value) ? value.join("\n") : "");
+
+  return raw
+    // Convert common HTML paragraph breaks before removing any remaining tags.
+    .replace(/<\/(p|div|li|h[1-6])\s*>/gi, "\n\n")
+    .replace(/<br\s*\/?\s*>/gi, "\n")
+    .replace(/<[^>]*>/g, "")
+    // Markdown images and links: retain their readable labels, not the URLs.
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\[([^\]]+)\]\((?:[^()]|\([^()]*\))*\)/g, "$1")
+    .replace(/^\s{0,3}#{1,6}\s*/gm, "")
+    .replace(/^\s*>\s?/gm, "")
+    .replace(/^\s*[-*_]{3,}\s*$/gm, "")
+    .replace(/^\s*[-+*]\s+/gm, "• ")
+    .replace(/^\s*\d+[.)]\s+/gm, "• ")
+    .replace(/```[\s\S]*?```/g, match => match.replace(/```/g, ""))
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\*\*(.*?)\*\*/gs, "$1")
+    .replace(/__(.*?)__/gs, "$1")
+    .replace(/\*(.*?)\*/gs, "$1")
+    .replace(/_(.*?)_/gs, "$1")
+    .replace(/~~(.*?)~~/gs, "$1")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&#x27;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n[ \t]+/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
+function scoreMatch(book, title, authors = []) {
+  const wanted = normaliseTitle(book.title);
+  const found = normaliseTitle(title);
+
+  let score = found === wanted ? 10 : (found.includes(wanted) || wanted.includes(found) ? 5 : 0);
+
+  const author = normaliseTitle(book.author);
+  if (author && authors.some(a => {
+    const candidate = normaliseTitle(a);
+    return candidate && (candidate.includes(author) || author.includes(candidate));
+  })) {
+    score += 3;
+  }
+
+  return score;
+}
+
+async function fetchJsonWithTimeout(url, timeoutMs = 9000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) throw new Error(`Request failed (${response.status})`);
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchGoogleBooks(book) {
+  async function search(includeAuthor) {
+    const params = new URLSearchParams({
+      q: `intitle:${book.title}${includeAuthor && book.author ? ` inauthor:${book.author}` : ""}`,
+      maxResults: "20",
+      printType: "books"
+    });
+
+    const cfg = window.GRAND_LIBRARY_CONFIG || {};
+    if (cfg.googleBooksApiKey) {
+      params.set("key", cfg.googleBooksApiKey.trim());
+    }
+
+    const data = await fetchJsonWithTimeout(`https://www.googleapis.com/books/v1/volumes?${params}`, 9000);
+    const items = (data.items || [])
+      .map(item => ({ item, info: item.volumeInfo || {} }))
+      .map(entry => ({
+        ...entry,
+        score: scoreMatch(book, entry.info.title, entry.info.authors || [])
+      }))
+      .filter(entry => entry.score > 0);
+
+    items.sort((a, b) =>
+      b.score - a.score ||
+      Number(Boolean(cleanDescription(b.info.description))) - Number(Boolean(cleanDescription(a.info.description)))
+    );
+
+    return items[0]?.info || null;
+  }
+
+  // The author is a useful ranking signal, but a typo must not block an
+  // otherwise exact title match. Retry with title alone when needed.
+  let info = await search(Boolean(book.author));
+  if (!info && book.author) info = await search(false);
+  if (!info) return null;
+
+  const ids = (info.industryIdentifiers || []).map(x => `${x.type}: ${x.identifier}`);
+
+  return {
+    source: "Google Books",
+    title: info.title || "",
+    subtitle: info.subtitle || "",
+    authors: info.authors || [],
+    description: cleanDescription(info.description),
+    publisher: info.publisher || "",
+    publishedDate: info.publishedDate || "",
+    pageCount: info.pageCount || "",
+    categories: info.categories || [],
+    language: info.language || "",
+    identifiers: ids,
+    cover: (info.imageLinks?.thumbnail || info.imageLinks?.smallThumbnail || "").replace(/^http:/, "https:"),
+    infoLink: info.infoLink || ""
+  };
+}
+
+async function fetchOpenLibrary(book) {
+  async function search(includeAuthor) {
+    const params = new URLSearchParams({
+      title: book.title,
+      limit: "20"
+    });
+
+    if (includeAuthor && book.author) params.set("author", book.author);
+
+    const data = await fetchJsonWithTimeout(`https://openlibrary.org/search.json?${params}`, 9000);
+    const docs = (data.docs || [])
+      .map(doc => ({
+        doc,
+        score: scoreMatch(book, doc.title, doc.author_name || [])
+      }))
+      .filter(entry => entry.score > 0)
+      .sort((a, b) => b.score - a.score);
+
+    return docs[0]?.doc || null;
+  }
+
+  // Retry without the author constraint if a misspelling excluded the record.
+  let doc = await search(Boolean(book.author));
+  if (!doc && book.author) doc = await search(false);
+  if (!doc) return null;
+
+  let description = "";
+
+  // Search results are mainly bibliographic records. The actual synopsis
+  // is usually attached to the book's Work record, referenced by doc.key.
+  if (doc.key && doc.key.startsWith("/works/")) {
+    try {
+      const work = await fetchJsonWithTimeout(`https://openlibrary.org${doc.key}.json`, 5000);
+      description = cleanDescription(work.description) ||
+        cleanDescription(work.first_sentence);
+    } catch {
+      // Continue with any synopsis included in the search result.
+    }
+  }
+
+  if (!description) {
+    description = cleanDescription(doc.first_sentence);
+  }
+
+  return {
+    source: "Open Library",
+    title: doc.title || "",
+    authors: doc.author_name || [],
+    description,
+    publisher: (doc.publisher || []).slice(0, 3).join(", "),
+    publishedDate: doc.first_publish_year ? String(doc.first_publish_year) : "",
+    pageCount: doc.number_of_pages_median || "",
+    categories: (doc.subject || []).slice(0, 8),
+    language: (doc.language || []).slice(0, 3).join(", "),
+    identifiers: (doc.isbn || []).slice(0, 3).map(x => `ISBN: ${x}`),
+    cover: doc.cover_i ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg` : "",
+    infoLink: doc.key ? `https://openlibrary.org${doc.key}` : ""
+  };
+}
+
+function mergeMetadata(first, second) {
+  if (!first) return second;
+  if (!second) return first;
+
+  const merged = { ...first };
+  const fieldsToFill = [
+    "title", "subtitle", "publisher", "publishedDate", "pageCount",
+    "language", "cover", "infoLink"
+  ];
+
+  fieldsToFill.forEach(field => {
+    if (!merged[field] && second[field]) merged[field] = second[field];
+  });
+
+  if (!merged.description && second.description) {
+    merged.description = second.description;
+  }
+
+  if (!merged.authors?.length && second.authors?.length) {
+    merged.authors = second.authors;
+  }
+
+  merged.categories = [...new Set([
+    ...(first.categories || []),
+    ...(second.categories || [])
+  ].filter(Boolean))];
+
+  if (!merged.identifiers?.length && second.identifiers?.length) {
+    merged.identifiers = second.identifiers;
+  }
+
+  const sources = [...new Set(
+    `${first.source || ""} + ${second.source || ""}`
+      .split(" + ")
+      .filter(Boolean)
+  )];
+  merged.source = sources.join(" + ");
+
+  return merged;
+}
+
+async function lookupBookMetadataOriginal(book, forceRefresh = false, onUpdate = null) {
+  if (forceRefresh) {
+    try { localStorage.removeItem(metadataKey(book)); } catch {}
+  } else {
+    const cached = readMetadataCache(book);
+    if (cached) {
+      if (onUpdate) onUpdate(cached, true);
+      return cached;
+    }
+  }
+
+  let result = null;
+  let completed = 0;
+
+  // Each catalogue reports its result as soon as it finishes. A failure or
+  // timeout in one source cannot hold back a successful result from the other.
+  const updateFromSource = (sourceName, promise) => promise
+    .then(metadata => {
+      if (metadata) {
+        result = mergeMetadata(result, metadata);
+        writeMetadataCache(book, result);
+        if (onUpdate) onUpdate(result, false);
+      }
+      return metadata;
+    })
+    .catch(error => {
+      console.warn(`${sourceName} lookup failed:`, error);
+      return null;
+    })
+    .finally(() => {
+      completed += 1;
+    });
+
+  const googleTask = updateFromSource("Google Books", fetchGoogleBooks(book));
+  const openLibraryTask = updateFromSource("Open Library", fetchOpenLibrary(book));
+
+  await Promise.all([googleTask, openLibraryTask]);
+
+  writeMetadataCache(book, result);
+  return result;
+}
+
+// Share one metadata request between row covers and the details modal.
+export function lookupBookMetadata(book, forceRefresh = false, onUpdate = null) {
+  const key = metadataKey(book);
+  const existing = metadataRequests.get(key);
+
+  if (existing) {
+    if (forceRefresh) {
+      return existing.promise.then(() =>
+        lookupBookMetadata(book, true, onUpdate)
+      );
+    }
+
+    if (onUpdate) {
+      existing.listeners.add(onUpdate);
+
+      if (existing.latest) {
+        try {
+          onUpdate(existing.latest, false);
+        } catch (error) {
+          console.warn("Metadata callback failed:", error);
+        }
+      }
+    }
+
+    return existing.promise;
+  }
+
+  const request = {
+    listeners: new Set(onUpdate ? [onUpdate] : []),
+    latest: null,
+    promise: null
+  };
+
+  const notify = (metadata, fromCache = false) => {
+    request.latest = metadata;
+
+    request.listeners.forEach(listener => {
+      try {
+        listener(metadata, fromCache);
+      } catch (error) {
+        console.warn("Metadata callback failed:", error);
+      }
+    });
+  };
+
+  request.promise = lookupBookMetadataOriginal(
+    book,
+    forceRefresh,
+    notify
+  );
+
+  metadataRequests.set(key, request);
+
+  const cleanup = () => {
+    if (metadataRequests.get(key) === request) {
+      metadataRequests.delete(key);
+    }
+  };
+
+  request.promise.then(cleanup, cleanup);
+
+  return request.promise;
+}
