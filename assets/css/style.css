@@ -6398,3 +6398,12 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
 .book-suggestion__copy small{overflow:hidden;color:var(--text-muted);font-size:10px;text-overflow:ellipsis;white-space:nowrap}
 .book-suggestion__source{margin-left:auto;flex:0 0 auto;color:var(--text-quiet);font-size:9px}
 @media(max-width:600px){.book-suggestions{max-height:38vh}.book-suggestion__source{display:none}}
+
+
+/* Author autocomplete shares the catalogue suggestion language. */
+.author-autocomplete{position:relative}
+.author-suggestions{top:calc(100% - 1.35rem)}
+.author-suggestion{display:flex;width:100%;align-items:center;gap:11px;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.author-suggestion:last-child{border-bottom:0}
+.author-suggestion:hover,.author-suggestion[aria-selected="true"]{background:var(--surface-raised,rgba(89,68,166,.08))}
+.author-suggestion__icon{display:grid;flex:0 0 34px;width:34px;height:34px;place-items:center;border-radius:50%;background:var(--surface-raised);color:var(--gold);font-size:14px}
