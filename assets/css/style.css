@@ -454,6 +454,7 @@ footer{display:flex;justify-content:space-between;color:var(--text-quiet);font-s
   position: sticky;
   top: 0;
   z-index: 5;
+  background: var(--card);
   display: grid;
   grid-template-columns: 5.25rem minmax(0, 1fr);
   align-items: center;
