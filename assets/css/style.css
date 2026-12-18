@@ -6594,3 +6594,71 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
 .stat-card__content strong {
   margin-top: 0;
 }
+
+
+/* Statistic-card heading chips: theme-aware accents and readable icon treatment. */
+.stat-card--total { --stat-accent: var(--gold); }
+.stat-card--completed { --stat-accent: var(--green); }
+.stat-card--reading { --stat-accent: var(--reading-title, var(--gold)); }
+.stat-card--wishlist { --stat-accent: var(--blue); }
+
+.stat-card__heading {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  color: var(--stat-accent);
+}
+
+.stat-card .stat-card__icon {
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--stat-accent);
+}
+
+.stat-card__icon svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stat-card__heading > span:last-child {
+  display: inline;
+  color: var(--stat-accent);
+}
+
+.stat-card--reading .stat-card__icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  --a: transparent;
+  --b: color-mix(in oklch, var(--stat-accent) 25%, transparent);
+  background-image: linear-gradient(
+    135deg,
+    var(--a) 25%, var(--b) 25% 50%,
+    var(--a) 50% 75%, var(--b) 75%
+  );
+  background-size: 16px 16px;
+  animation: stat-reading-stripes 1s linear infinite;
+}
+
+@keyframes stat-reading-stripes {
+  to { background-position: 16px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stat-card--reading .stat-card__icon::after {
+    animation: none;
+  }
+}
