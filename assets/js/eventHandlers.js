@@ -181,6 +181,20 @@ export function wireAppEventHandlers({
   $("detailRefreshBtn").addEventListener("click", bookDetails.refreshBookDetails);
 
   $("detailsDialog").addEventListener("click", event => {
+    const tab = event.target.closest("[data-details-tab]");
+    if (tab) {
+      const selected = tab.dataset.detailsTab;
+      $("detailsDialog").querySelectorAll("[data-details-tab]").forEach(button => {
+        const active = button.dataset.detailsTab === selected;
+        button.setAttribute("aria-selected", String(active));
+        button.tabIndex = active ? 0 : -1;
+      });
+      $("detailsDialog").querySelectorAll(".details-tab-panel").forEach(panel => {
+        panel.hidden = panel.id !== `detailsPanel${selected[0].toUpperCase()}${selected.slice(1)}`;
+      });
+      return;
+    }
+
     if (event.target.closest("[data-apply-classification]")) {
       bookDetails.applyClassificationSuggestions();
       return;
@@ -197,6 +211,22 @@ export function wireAppEventHandlers({
 
     if (event.target === $("detailsDialog")) bookDetails.closeDetails();
   });
+  $("detailsDialog").addEventListener("keydown", event => {
+    const current = event.target.closest("[data-details-tab]");
+    if (!current) return;
+    const tabs = [...$("detailsDialog").querySelectorAll("[data-details-tab]")];
+    const index = tabs.indexOf(current);
+    let nextIndex = index;
+    if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+    else if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
+    else if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = tabs.length - 1;
+    else return;
+    event.preventDefault();
+    tabs[nextIndex].click();
+    tabs[nextIndex].focus();
+  });
+
 
   $("historicalReadForm").addEventListener("submit", event => readingController.saveHistoricalRead(event));
   $("historicalReadMonth").addEventListener("change", event => {
@@ -207,7 +237,7 @@ export function wireAppEventHandlers({
   $("historicalReadCancelBtn").addEventListener("click", () => $("historicalReadDialog").close());
   $("historicalReadCloseBtn").addEventListener("click", () => $("historicalReadDialog").close());
 
-  $("detailPersonal").addEventListener("click", event => {
+  $("detailReading").addEventListener("click", event => {
     if (event.target.closest("#addHistoricalReadBtn")) {
       readingController.openHistoricalReadDialog();
       return;
