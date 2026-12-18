@@ -6587,7 +6587,8 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
   font-size: var(--type-small-plus);
   line-height: 1.2;
 }
-.stat-card__icon {
+.stat-card .stat-card__icon {
+  display: grid;
   position: relative;
   isolation: isolate;
   display: grid;
