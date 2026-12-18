@@ -334,7 +334,6 @@ h1 em{color:var(--wine);font-weight:500}
 }
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-4);margin-bottom:var(--space-6)}
 .stat-card{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:1.0625rem 1.1875rem;box-shadow:0 3px 12px rgba(41,43,53,.025)}
-.stat-card span{display:block;color:var(--text-soft);font-size:var(--type-small-plus)}
 .stat-card strong{display:block;margin-top:var(--space-2);font:600 var(--type-heading-xl) var(--font-display);color:var(--wine)}
 .library-panel{background:var(--card);border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow);overflow:visible}
 .panel-heading{display:flex;justify-content:space-between;align-items:end;padding:var(--space-6) 1.5625rem 1.0625rem}
@@ -1615,11 +1614,6 @@ details[open] > summary .collapse-toggle-icon__vertical {
   font: inherit;
   text-align: left;
   cursor: pointer;
-}
-.stat-card__trigger span {
-  display: block;
-  color: var(--text-soft);
-  font-size: 13px;
 }
 .stat-card__trigger strong {
   display: block;
