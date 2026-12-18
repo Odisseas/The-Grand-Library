@@ -506,6 +506,11 @@ footer{display:flex;justify-content:space-between;color:var(--text-quiet);font-s
 .details-tab-panel { min-width: 0; padding-top: 0.25rem; animation: dashboard-panel-enter .2s ease both; }
 .details-tab-panel[hidden] { display: none !important; }
 .details-personal, .details-reading { min-width: 0; }
+.details-catalogue { padding: 0.75rem 0 1.25rem; }
+.details-catalogue > h3 { margin: 0 0 1.125rem; color: var(--ink); font: 600 var(--type-heading-md) var(--font-display); }
+.details-catalogue .detail-meta-grid { max-width: 720px; gap: 1.125rem 1.5rem; }
+.details-catalogue .detail-categories { margin-top: 1.5rem; }
+
 .details-reading > h3 { margin: 0.5rem 0 1rem; color: var(--ink); font: 600 var(--type-heading-md) var(--font-display); }
 .details-personal > h3 { margin-top: 0.5rem; }
 @media (max-width: 640px) {
