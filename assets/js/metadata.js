@@ -414,13 +414,40 @@ function openLibrarySuggestion(doc) {
 // Search both catalogues independently. One provider failing must not suppress
 // suggestions returned by the other.
 
-function authorSuggestionScore(query, name) {
+function authorSuggestionScore(query, name, popularity = 0) {
   const wanted = normaliseTitle(query), found = normaliseTitle(name);
   if (!wanted || !found) return 0;
-  if (found === wanted) return 100;
-  if (found.startsWith(wanted)) return 80;
-  if (found.includes(wanted)) return 55;
-  return 0;
+  const popularityBoost = Math.min(12, Math.log10(Math.max(1, popularity)) * 3);
+  if (found === wanted) return 120 + popularityBoost;
+  if (found.startsWith(wanted)) return 100 + popularityBoost;
+  if (found.includes(wanted)) return 80 + popularityBoost;
+
+  // Match a surname even when the query contains a small typo:
+  // "sanders" can therefore find "Brandon Sanderson".
+  const distance = (left, right) => {
+    const row = Array.from({ length: right.length + 1 }, (_, index) => index);
+    for (let i = 1; i <= left.length; i++) {
+      let diagonal = row[0];
+      row[0] = i;
+      for (let j = 1; j <= right.length; j++) {
+        const above = row[j];
+        row[j] = Math.min(row[j] + 1, row[j - 1] + 1,
+          diagonal + (left[i - 1] === right[j - 1] ? 0 : 1));
+        diagonal = above;
+      }
+    }
+    return row[right.length];
+  };
+
+  const words = found.split(/\s+/);
+  const candidates = words.map(word => distance(wanted, word));
+  if (words.length > 1) candidates.push(distance(wanted, found));
+  const bestDistance = Math.min(...candidates);
+  const maxDistance = wanted.length >= 7 ? 2 : wanted.length >= 5 ? 1 : 0;
+  if (bestDistance > maxDistance) return 0;
+
+  // Popularity is a modest tie-breaker, not a replacement for name relevance.
+  return Math.max(25, 55 - bestDistance * 10) + popularityBoost;
 }
 
 export async function searchAuthorSuggestions(query) {
@@ -437,6 +464,7 @@ export async function searchAuthorSuggestions(query) {
         Number.isFinite(author.work_count) ? `${author.work_count} works` : "",
         author.top_work ? `Known for ${author.top_work}` : ""
       ].filter(Boolean).join(" · "),
+      popularity: Number(author.work_count) || 0,
       source: "Open Library"
     }));
   };
@@ -460,6 +488,7 @@ export async function searchAuthorSuggestions(query) {
     return [...authors.values()].map(author => ({
       name: author.name,
       detail: author.titles.size ? `Books include ${[...author.titles].slice(0, 2).join(", ")}` : "",
+      popularity: author.titles.size,
       source: "Google Books"
     }));
   };
@@ -469,7 +498,7 @@ export async function searchAuthorSuggestions(query) {
   results.forEach(result => {
     if (result.status !== "fulfilled") return;
     result.value.forEach(item => {
-      const score = authorSuggestionScore(term, item.name);
+      const score = authorSuggestionScore(term, item.name, item.popularity);
       if (!score) return;
       const key = normaliseTitle(item.name), existing = unique.get(key);
       if (!existing) unique.set(key, { ...item, score });
@@ -477,6 +506,7 @@ export async function searchAuthorSuggestions(query) {
         ...existing,
         detail: existing.detail || item.detail,
         source: existing.source === item.source ? existing.source : "Google Books + Open Library",
+        popularity: Math.max(existing.popularity || 0, item.popularity || 0),
         score: Math.max(existing.score, score)
       });
     });
@@ -484,13 +514,14 @@ export async function searchAuthorSuggestions(query) {
   return [...unique.values()].sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name)).slice(0,8);
 }
 
-export async function searchBookSuggestions(query) {
+export async function searchBookSuggestions(query, author = "") {
   const term = String(query || "").trim();
+  const authorTerm = String(author || "").trim();
   if (term.length < 3) return [];
 
   const googleSearch = async () => {
     const params = new URLSearchParams({
-      q: `intitle:${term}`,
+      q: `intitle:${term}${authorTerm ? ` inauthor:${authorTerm}` : ""}`,
       maxResults: "8",
       printType: "books"
     });
@@ -507,6 +538,7 @@ export async function searchBookSuggestions(query) {
 
   const openLibrarySearch = async () => {
     const params = new URLSearchParams({ title: term, limit: "8" });
+    if (authorTerm) params.set("author", authorTerm);
     const data = await fetchJsonWithTimeout(
       `https://openlibrary.org/search.json?${params}`,
       7000
@@ -517,7 +549,18 @@ export async function searchBookSuggestions(query) {
   const results = await Promise.allSettled([googleSearch(), openLibrarySearch()]);
   const candidates = results.flatMap(result =>
     result.status === "fulfilled" ? result.value : []
-  );
+  ).filter(item => {
+    if (!authorTerm) return true;
+    const wantedAuthor = normaliseTitle(authorTerm);
+    return (item.authors || []).some(name => {
+      const foundAuthor = normaliseTitle(name);
+      return foundAuthor && (
+        foundAuthor === wantedAuthor ||
+        foundAuthor.includes(wantedAuthor) ||
+        wantedAuthor.includes(foundAuthor)
+      );
+    });
+  });
 
   const unique = new Map();
   candidates.forEach(item => {
