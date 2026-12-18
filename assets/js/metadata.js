@@ -420,6 +420,11 @@ function authorSuggestionScore(query, name, popularity = 0) {
   const popularityBoost = Math.min(12, Math.log10(Math.max(1, popularity)) * 3);
   if (found === wanted) return 120 + popularityBoost;
   if (found.startsWith(wanted)) return 100 + popularityBoost;
+
+  const nameParts = found.split(/\\s+/);
+  // Match a query against any name component, not only the full name.
+  // This is the important case for "sanders" -> "Brandon Sanderson".
+  if (nameParts.some(part => part.startsWith(wanted))) return 95 + popularityBoost;
   if (found.includes(wanted)) return 80 + popularityBoost;
 
   // Match a surname even when the query contains a small typo:
@@ -455,9 +460,28 @@ export async function searchAuthorSuggestions(query) {
   if (term.length < 2) return [];
 
   const openLibrarySearch = async () => {
-    const params = new URLSearchParams({ q: term, limit: "12" });
-    const data = await fetchJsonWithTimeout(`https://openlibrary.org/search/authors.json?${params}`, 7000);
-    return (data.docs || []).map(author => ({
+    // Search both the literal term and its prefix form. The latter helps
+    // retrieve longer surnames such as "Sanderson" for the input "sanders".
+    const queries = [term, `${term}*`];
+    const responses = await Promise.allSettled(queries.map(async query => {
+      const params = new URLSearchParams({ q: query, limit: "40" });
+      return fetchJsonWithTimeout(`https://openlibrary.org/search/authors.json?${params}`, 7000);
+    }));
+
+    const authors = new Map();
+    responses.forEach(response => {
+      if (response.status !== "fulfilled") return;
+      (response.value.docs || []).forEach(author => {
+        if (!author.name) return;
+        const key = normaliseTitle(author.name);
+        const existing = authors.get(key);
+        if (!existing || (Number(author.work_count) || 0) > (existing.work_count || 0)) {
+          authors.set(key, author);
+        }
+      });
+    });
+
+    return [...authors.values()].map(author => ({
       name: author.name || "",
       detail: [
         author.birth_date ? `b. ${author.birth_date}` : "",
