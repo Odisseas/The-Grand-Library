@@ -250,7 +250,9 @@ export function createBookFormController({
         event.preventDefault();
         if (!currentAuthorSuggestions.length) return;
         const direction = event.key === "ArrowDown" ? 1 : -1;
-        activeAuthorSuggestionIndex = (activeAuthorSuggestionIndex + direction + currentAuthorSuggestions.length) % currentAuthorSuggestions.length;
+        activeAuthorSuggestionIndex = activeAuthorSuggestionIndex < 0
+          ? (direction > 0 ? 0 : currentAuthorSuggestions.length - 1)
+          : (activeAuthorSuggestionIndex + direction + currentAuthorSuggestions.length) % currentAuthorSuggestions.length;
         host.querySelectorAll("[data-author-suggestion-index]").forEach((button,index)=>button.setAttribute("aria-selected",String(index===activeAuthorSuggestionIndex)));
       } else if (event.key === "Enter" && activeAuthorSuggestionIndex >= 0) {
         event.preventDefault();
@@ -260,6 +262,10 @@ export function createBookFormController({
     host.addEventListener("click", event => {
       const button = event.target.closest("[data-author-suggestion-index]");
       if (button) selectAuthorSuggestion(Number(button.dataset.authorSuggestionIndex));
+    });
+
+    document.addEventListener("click", event => {
+      if (!event.target.closest(".author-autocomplete")) hideAuthorSuggestions();
     });
   }
 
