@@ -6560,100 +6560,113 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
 .author-suggestion__icon{display:grid;flex:0 0 34px;width:34px;height:34px;place-items:center;border-radius:50%;background:var(--surface-raised);color:var(--gold);font-size:14px}
 
 
-/* Library statistic cards: small illustrated identities, shared across themes. */
-.stat-card {
-  min-height: 112px;
-}
-.stat-card__content,
-.stat-card__trigger {
+/* Compact library statistics using the existing semantic chip language. */
+.stats {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 7px;
-}
-.stat-card__content {
-  height: 100%;
-}
-.stat-card__trigger {
-  gap: 7px;
-}
-.stat-card__heading {
-  display: inline-flex !important;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 9px;
-  min-height: 28px;
-  color: var(--text-soft);
-  font-size: var(--type-small-plus);
-  line-height: 1.2;
+  gap: 10px;
+  margin-bottom: var(--space-6);
 }
-.stat-card .stat-card__icon {
-  display: grid;
+.stats .stat-card {
   position: relative;
-  isolation: isolate;
-  display: grid;
-  width: 30px;
-  height: 30px;
-  flex: 0 0 30px;
-  place-items: center;
-  overflow: hidden;
-  border: 1px solid color-mix(in oklch, var(--stat-accent) 24%, var(--line));
-  border-radius: 9px;
-  background: color-mix(in oklch, var(--stat-accent) 9%, var(--card));
-  color: var(--stat-accent);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
 }
-.stat-card__icon svg {
-  position: relative;
-  z-index: 1;
-  width: 17px;
-  height: 17px;
+.stats .stat-card--interactive:hover,
+.stats .stat-card--interactive.is-active {
+  border: 0;
+  background: transparent;
+}
+.stats .stat-card__chip,
+.stats .stat-card__trigger {
+  display: inline-flex;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  padding: 7px 11px;
+  border: 1px solid color-mix(in oklch, var(--chip-color) var(--chip-border-mix), var(--line));
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--chip-color) var(--chip-bg-mix), var(--card));
+  color: var(--chip-color);
+  font: 650 var(--type-micro)/1.2 var(--font-body);
+  text-align: left;
+  white-space: nowrap;
+  box-shadow: none;
+}
+.stats .stat-card__trigger {
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.stats .stat-card__trigger:hover {
+  border-color: color-mix(in oklch, var(--chip-color) 48%, var(--line));
+  background: color-mix(in oklch, var(--chip-color) calc(var(--chip-bg-mix) + 7%), var(--card));
+  transform: translateY(-1px);
+}
+.stats .stat-card__trigger:focus-visible {
+  outline: 2px solid color-mix(in oklch, var(--chip-color) 55%, transparent);
+  outline-offset: 2px;
+}
+.stats .stat-card__icon {
+  display: block;
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.65;
+  stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.stat-card--total { --stat-accent: var(--gold); }
-.stat-card--completed { --stat-accent: var(--green); }
-.stat-card--reading { --stat-accent: var(--reading-title); }
-.stat-card--wishlist { --stat-accent: var(--wine); }
-
-.stat-card__trigger .stat-card__heading > span:last-child {
-  color: var(--text-soft);
-  font-size: var(--type-small-plus);
+.stats .stat-card__trigger span,
+.stats .stat-card__chip span {
+  display: inline;
+  color: inherit;
+  font-size: inherit;
 }
-.stat-card__trigger strong,
-.stat-card__content strong {
-  margin-top: 0;
-  font: 600 var(--type-heading-xl) var(--font-display);
-  color: var(--wine);
+.stats .stat-card__trigger strong,
+.stats .stat-card__chip strong {
+  display: inline;
+  margin: 0 0 0 1px;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
 }
-.stat-card--reading .stat-card__icon::after {
-  content: "";
+.stats .stat-card--total .stat-card__chip { --chip-hue: 38; }
+.stats .stat-card--completed .stat-card__trigger { --chip-text-lightness: 34%; --chip-hue: 145; --chip-bg-mix: 18%; --chip-border-mix: 34%; }
+.stats .stat-card--reading .stat-card__trigger { --chip-hue: 278; }
+.stats .stat-card--wishlist .stat-card__trigger { --chip-hue: 195; }
+.stats .stat-card--interactive.is-active .stat-card__trigger {
+  border-color: color-mix(in oklch, var(--chip-color) 58%, var(--line));
+  background: color-mix(in oklch, var(--chip-color) 24%, var(--card));
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--chip-color) 10%, transparent);
+}
+.stats .stat-card__clear {
   position: absolute;
-  z-index: 0;
-  inset: -35%;
-  background: repeating-linear-gradient(
-    135deg,
-    transparent 0 7px,
-    color-mix(in oklch, var(--stat-accent) 19%, transparent) 7px 11px
-  );
-  transform: translateX(-45%);
-  animation: stat-reading-shimmer 2.8s linear infinite;
+  top: -6px;
+  right: -5px;
+  display: grid;
+  width: 17px;
+  height: 17px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--card);
+  border-radius: 50%;
+  background: var(--text-muted);
+  color: var(--card);
+  font: 700 11px/1 var(--font-body);
+  cursor: pointer;
 }
-@keyframes stat-reading-shimmer {
-  to { transform: translateX(45%); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .stat-card--reading .stat-card__icon::after {
-    animation: none;
-    transform: none;
-  }
-}
+.stats .stat-card__clear[hidden] { display: none; }
 @media (max-width: 760px) {
-  .stat-card { min-height: 98px; }
-  .stat-card__trigger { padding: 13px; }
-  .stat-card__heading { gap: 7px; font-size: var(--type-small); }
-  .stat-card__icon { width: 27px; height: 27px; flex-basis: 27px; }
-  .stat-card__icon svg { width: 16px; height: 16px; }
+  .stats { gap: 8px; }
+  .stats .stat-card__chip,
+  .stats .stat-card__trigger { padding: 7px 9px; }
 }
