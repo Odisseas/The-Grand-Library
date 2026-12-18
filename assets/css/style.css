@@ -451,6 +451,9 @@ footer{display:flex;justify-content:space-between;color:var(--text-quiet);font-s
 
 /* Persistent book identity shared by every details tab. */
 .details-identity-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   display: grid;
   grid-template-columns: 5.25rem minmax(0, 1fr);
   align-items: center;
