@@ -131,33 +131,50 @@ export function createBookFormController({
     $("author").focus();
   }
 
+  function scheduleBookSuggestions() {
+    const titleInput = $("title");
+    const authorInput = $("author");
+    const query = titleInput?.value.trim() || "";
+    const author = authorInput?.value.trim() || "";
+    clearTimeout(suggestionTimer);
+    const requestId = ++suggestionRequest;
+
+    if (query.length < 3 || $("bookId").value) {
+      hideSuggestions();
+      return;
+    }
+
+    renderSuggestions([], author
+      ? `Searching ${author}'s books…`
+      : "Searching Google Books and Open Library…");
+
+    suggestionTimer = setTimeout(async () => {
+      try {
+        const items = await searchBookSuggestions(query, author);
+        if (
+          requestId !== suggestionRequest ||
+          $("bookId").value ||
+          titleInput.value.trim() !== query ||
+          authorInput.value.trim() !== author
+        ) return;
+        renderSuggestions(items);
+      } catch (error) {
+        console.warn("Book autocomplete failed:", error);
+        if (requestId === suggestionRequest) hideSuggestions();
+      }
+    }, 500);
+  }
+
   function bindAutocomplete() {
     const titleInput = $("title");
+    const authorInput = $("author");
     const host = $("bookSuggestions");
     if (!titleInput || !host || titleInput.dataset.autocompleteBound) return;
     titleInput.dataset.autocompleteBound = "true";
 
-    titleInput.addEventListener("input", () => {
-      clearTimeout(suggestionTimer);
-      const query = titleInput.value.trim();
-      const requestId = ++suggestionRequest;
-
-      if (query.length < 3 || $("bookId").value) {
-        hideSuggestions();
-        return;
-      }
-
-      renderSuggestions([], "Searching Google Books and Open Library…");
-      suggestionTimer = setTimeout(async () => {
-        try {
-          const items = await searchBookSuggestions(query);
-          if (requestId !== suggestionRequest || $("bookId").value || titleInput.value.trim() !== query) return;
-          renderSuggestions(items);
-        } catch (error) {
-          console.warn("Book autocomplete failed:", error);
-          if (requestId === suggestionRequest) hideSuggestions();
-        }
-      }, 500);
+    titleInput.addEventListener("input", scheduleBookSuggestions);
+    authorInput?.addEventListener("input", () => {
+      if (titleInput.value.trim().length >= 3) scheduleBookSuggestions();
     });
 
     titleInput.addEventListener("keydown", event => {
@@ -187,7 +204,6 @@ export function createBookFormController({
       if (!event.target.closest(".book-title-autocomplete")) hideSuggestions();
     });
   }
-
 
   function hideAuthorSuggestions() {
     const host = $("authorSuggestions");
@@ -221,6 +237,7 @@ export function createBookFormController({
     if (!item) return;
     $("author").value = item.name;
     hideAuthorSuggestions();
+    if ($("title").value.trim().length >= 3) scheduleBookSuggestions();
     $("series").focus();
   }
 
