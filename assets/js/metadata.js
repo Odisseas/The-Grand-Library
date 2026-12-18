@@ -421,7 +421,7 @@ function authorSuggestionScore(query, name, popularity = 0) {
   if (found === wanted) return 120 + popularityBoost;
   if (found.startsWith(wanted)) return 100 + popularityBoost;
 
-  const nameParts = found.split(/\\s+/);
+  const nameParts = found.split(/\s+/);
   // Match a query against any name component, not only the full name.
   // This is the important case for "sanders" -> "Brandon Sanderson".
   if (nameParts.some(part => part.startsWith(wanted))) return 95 + popularityBoost;
