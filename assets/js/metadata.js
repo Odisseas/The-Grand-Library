@@ -438,7 +438,7 @@ function authorSuggestionScore(query, name, popularity = 0) {
     return row[right.length];
   };
 
-  const words = found.split(/\\s+/);
+  const words = found.split(/\s+/);
   const candidates = words.map(word => distance(wanted, word));
   if (words.length > 1) candidates.push(distance(wanted, found));
   const bestDistance = Math.min(...candidates);
