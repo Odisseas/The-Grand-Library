@@ -308,12 +308,23 @@
     <div class="details-shell">
       <div class="details-topbar"><span class="eyebrow">THE ROYAL ARCHIVE · BOOK ENTRY</span><button class="icon-button" id="detailCloseBtn" type="button" aria-label="Close details">×</button></div>
 
+      <section class="details-identity-header" aria-label="Selected book">
+        <div class="details-identity-header__cover">
+          <div class="details-cover-placeholder" id="detailCoverPlaceholder"><span>✦</span><small>THE GRAND LIBRARY</small></div>
+          <img id="detailCoverImage" class="details-cover" alt="" hidden>
+        </div>
+        <div class="details-identity-header__copy">
+          <p class="eyebrow">BOOK DETAILS</p>
+          <h2 id="detailTitle"></h2>
+          <div id="detailTitleCorrection" class="metadata-correction-slot"></div>
+          <p class="details-subtitle" id="detailSubtitle"></p>
+          <div id="detailAuthorCorrection" class="metadata-correction-slot"></div>
+        </div>
+      </section>
+
       <nav class="details-tabs" role="tablist" aria-label="Book details sections">
         <button class="details-tab" id="detailsTabOverview" type="button" role="tab" aria-selected="true" aria-controls="detailsPanelOverview" tabindex="0" data-details-tab="overview">
-          <span class="details-tab__label">Overview</span><span class="details-tab__meta">The book</span>
-        </button>
-        <button class="details-tab" id="detailsTabCatalogue" type="button" role="tab" aria-selected="false" aria-controls="detailsPanelCatalogue" tabindex="-1" data-details-tab="catalogue">
-          <span class="details-tab__label">Catalogue</span><span class="details-tab__meta">Publication info</span>
+          <span class="details-tab__label">Book</span><span class="details-tab__meta">Synopsis & catalogue</span>
         </button>
         <button class="details-tab" id="detailsTabLibrary" type="button" role="tab" aria-selected="false" aria-controls="detailsPanelLibrary" tabindex="-1" data-details-tab="library">
           <span class="details-tab__label">Library</span><span class="details-tab__meta">Your record</span>
@@ -324,17 +335,10 @@
       </nav>
 
       <section class="details-tab-panel" id="detailsPanelOverview" role="tabpanel" aria-labelledby="detailsTabOverview">
-        <div class="details-main">
-          <aside class="details-cover-wrap"><div class="details-cover-placeholder" id="detailCoverPlaceholder"><span>✦</span><small>THE GRAND LIBRARY</small></div><img id="detailCoverImage" class="details-cover" alt="" hidden></aside>
-          <section class="details-content">
-            <p class="eyebrow">BOOK DETAILS</p><h2 id="detailTitle"></h2><div id="detailTitleCorrection" class="metadata-correction-slot"></div><p class="details-subtitle" id="detailSubtitle"></p><div id="detailAuthorCorrection" class="metadata-correction-slot"></div>
-            <p class="details-description" id="detailDescription" aria-live="polite"></p>
-            <p class="details-source" id="detailSource"></p>
-          </section>
-        </div>
-      </section>
-
-      <section class="details-tab-panel" id="detailsPanelCatalogue" role="tabpanel" aria-labelledby="detailsTabCatalogue" hidden>
+        <section class="details-book-overview">
+          <p class="details-description" id="detailDescription" aria-live="polite"></p>
+          <p class="details-source" id="detailSource"></p>
+        </section>
         <section class="details-catalogue">
           <h3>Catalogue information</h3>
           <div class="detail-meta-grid" id="detailMetadata"></div>
