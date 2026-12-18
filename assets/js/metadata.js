@@ -417,9 +417,10 @@ function openLibrarySuggestion(doc) {
 function authorSuggestionScore(query, name, popularity = 0) {
   const wanted = normaliseTitle(query), found = normaliseTitle(name);
   if (!wanted || !found) return 0;
-  if (found === wanted) return 120;
-  if (found.startsWith(wanted)) return 100;
-  if (found.includes(wanted)) return 80;
+  const popularityBoost = Math.min(12, Math.log10(Math.max(1, popularity)) * 3);
+  if (found === wanted) return 120 + popularityBoost;
+  if (found.startsWith(wanted)) return 100 + popularityBoost;
+  if (found.includes(wanted)) return 80 + popularityBoost;
 
   // Match a surname even when the query contains a small typo:
   // "sanders" can therefore find "Brandon Sanderson".
@@ -446,7 +447,6 @@ function authorSuggestionScore(query, name, popularity = 0) {
   if (bestDistance > maxDistance) return 0;
 
   // Popularity is a modest tie-breaker, not a replacement for name relevance.
-  const popularityBoost = Math.min(12, Math.log10(Math.max(1, popularity)) * 3);
   return Math.max(25, 55 - bestDistance * 10) + popularityBoost;
 }
 
