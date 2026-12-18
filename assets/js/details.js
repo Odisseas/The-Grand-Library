@@ -108,6 +108,16 @@ export function createBookDetailsRenderer({ $, getSettings, statusHues }) {
         ${detailMeta("Our edition", hasTotalPages ? `${totalPages} pages` : "")}
       </div>
   
+      ${book.notes ? `
+        <div class="detail-notes">
+          <span>Our notes</span>
+          <p>${escapeHtml(book.notes).replace(/\n/g, "<br>")}</p>
+        </div>
+      ` : ""}
+`;
+
+    $("detailReading").innerHTML = `
+      <h3>Reading journey</h3>
       <div class="reading-progress ${isComplete ? "is-complete" : ""}">
         <div class="reading-progress__heading">
           <div>
@@ -223,13 +233,7 @@ export function createBookDetailsRenderer({ $, getSettings, statusHues }) {
         </div>
       </div>
   
-      ${book.notes ? `
-        <div class="detail-notes">
-          <span>Our notes</span>
-          <p>${escapeHtml(book.notes).replace(/\n/g, "<br>")}</p>
-        </div>
-      ` : ""}
-    `;
+`;
   }
   
   
