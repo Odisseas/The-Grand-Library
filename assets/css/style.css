@@ -6639,10 +6639,10 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
   font: inherit;
   font-variant-numeric: tabular-nums;
 }
-.stats .stat-card--total { --chip-hue: 38; }
-.stats .stat-card--completed { --chip-text-lightness: 34%; --chip-hue: 145; --chip-bg-mix: 18%; --chip-border-mix: 34%; }
-.stats .stat-card--reading { --chip-hue: 278; }
-.stats .stat-card--wishlist { --chip-hue: 195; }
+.stats .stat-card--total .stat-card__chip { --chip-hue: 38; }
+.stats .stat-card--completed .stat-card__trigger { --chip-text-lightness: 34%; --chip-hue: 145; --chip-bg-mix: 18%; --chip-border-mix: 34%; }
+.stats .stat-card--reading .stat-card__trigger { --chip-hue: 278; }
+.stats .stat-card--wishlist .stat-card__trigger { --chip-hue: 195; }
 .stats .stat-card--interactive.is-active .stat-card__trigger {
   border-color: color-mix(in oklch, var(--chip-color) 58%, var(--line));
   background: color-mix(in oklch, var(--chip-color) 24%, var(--card));
