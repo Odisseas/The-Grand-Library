@@ -6591,6 +6591,7 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
   overflow: hidden;
   border-radius: 50%;
   background: color-mix(in oklch, currentColor 12%, var(--card));
+  box-shadow: none;
   color: inherit;
 }
 
@@ -6607,15 +6608,6 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
   stroke-linejoin: round;
 }
 
-.stat-card__heading > span:last-child {
-  display: inline;
-  margin: 0;
-  color: inherit;
-  font-size: var(--type-micro);
-  font-weight: 650;
-  line-height: 1.2;
-  white-space: nowrap;
-}
 
 .stat-card__trigger {
   display: flex;
