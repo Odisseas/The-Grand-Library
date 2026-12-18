@@ -413,6 +413,77 @@ function openLibrarySuggestion(doc) {
 
 // Search both catalogues independently. One provider failing must not suppress
 // suggestions returned by the other.
+
+function authorSuggestionScore(query, name) {
+  const wanted = normaliseTitle(query), found = normaliseTitle(name);
+  if (!wanted || !found) return 0;
+  if (found === wanted) return 100;
+  if (found.startsWith(wanted)) return 80;
+  if (found.includes(wanted)) return 55;
+  return 0;
+}
+
+export async function searchAuthorSuggestions(query) {
+  const term = String(query || "").trim();
+  if (term.length < 2) return [];
+
+  const openLibrarySearch = async () => {
+    const params = new URLSearchParams({ q: term, limit: "12" });
+    const data = await fetchJsonWithTimeout(`https://openlibrary.org/search/authors.json?${params}`, 7000);
+    return (data.docs || []).map(author => ({
+      name: author.name || "",
+      detail: [
+        author.birth_date ? `b. ${author.birth_date}` : "",
+        Number.isFinite(author.work_count) ? `${author.work_count} works` : "",
+        author.top_work ? `Known for ${author.top_work}` : ""
+      ].filter(Boolean).join(" · "),
+      source: "Open Library"
+    }));
+  };
+
+  const googleSearch = async () => {
+    const params = new URLSearchParams({ q: `inauthor:${term}`, maxResults: "20", printType: "books", orderBy: "relevance" });
+    const cfg = window.GRAND_LIBRARY_CONFIG || {};
+    if (cfg.googleBooksApiKey) params.set("key", cfg.googleBooksApiKey.trim());
+    const data = await fetchJsonWithTimeout(`https://www.googleapis.com/books/v1/volumes?${params}`, 7000);
+    const authors = new Map();
+    (data.items || []).forEach(item => {
+      const info = item.volumeInfo || {};
+      (info.authors || []).forEach(name => {
+        if (!name) return;
+        const key = normaliseTitle(name);
+        const existing = authors.get(key) || { name, titles: new Set() };
+        if (info.title) existing.titles.add(info.title);
+        authors.set(key, existing);
+      });
+    });
+    return [...authors.values()].map(author => ({
+      name: author.name,
+      detail: author.titles.size ? `Books include ${[...author.titles].slice(0, 2).join(", ")}` : "",
+      source: "Google Books"
+    }));
+  };
+
+  const results = await Promise.allSettled([openLibrarySearch(), googleSearch()]);
+  const unique = new Map();
+  results.forEach(result => {
+    if (result.status !== "fulfilled") return;
+    result.value.forEach(item => {
+      const score = authorSuggestionScore(term, item.name);
+      if (!score) return;
+      const key = normaliseTitle(item.name), existing = unique.get(key);
+      if (!existing) unique.set(key, { ...item, score });
+      else unique.set(key, {
+        ...existing,
+        detail: existing.detail || item.detail,
+        source: existing.source === item.source ? existing.source : "Google Books + Open Library",
+        score: Math.max(existing.score, score)
+      });
+    });
+  });
+  return [...unique.values()].sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name)).slice(0,8);
+}
+
 export async function searchBookSuggestions(query) {
   const term = String(query || "").trim();
   if (term.length < 3) return [];

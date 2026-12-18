@@ -1,7 +1,7 @@
 console.info("[Grand Library] bookForm.js loaded");
 
 import { saveBookRecord } from "./data.js";
-import { searchBookSuggestions, writeMetadataCache } from "./metadata.js";
+import { searchBookSuggestions, searchAuthorSuggestions, writeMetadataCache } from "./metadata.js";
 import { escapeHtml, optionsFrom } from "./utils.js";
 import { createSearchableMultiSelect } from "./searchableMultiSelect.js";
 
@@ -19,6 +19,10 @@ export function createBookFormController({
   let suggestionRequest = 0;
   let currentSuggestions = [];
   let activeSuggestionIndex = -1;
+  let authorSuggestionTimer = null;
+  let authorSuggestionRequest = 0;
+  let currentAuthorSuggestions = [];
+  let activeAuthorSuggestionIndex = -1;
 
   const fields = [
     "title", "author", "series", "bookNumber", "genre",
@@ -184,12 +188,97 @@ export function createBookFormController({
     });
   }
 
+
+  function hideAuthorSuggestions() {
+    const host = $("authorSuggestions");
+    if (host) { host.hidden = true; host.innerHTML = ""; }
+    currentAuthorSuggestions = [];
+    activeAuthorSuggestionIndex = -1;
+  }
+
+  function renderAuthorSuggestions(items, message = "") {
+    const host = $("authorSuggestions");
+    if (!host) return;
+    currentAuthorSuggestions = items;
+    activeAuthorSuggestionIndex = -1;
+    if (message) {
+      host.innerHTML = `<div class="book-suggestions__status">${escapeHtml(message)}</div>`;
+      host.hidden = false;
+      return;
+    }
+    if (!items.length) { hideAuthorSuggestions(); return; }
+    host.innerHTML = items.map((item,index)=>`
+      <button class="author-suggestion" type="button" role="option" aria-selected="false" data-author-suggestion-index="${index}">
+        <span class="author-suggestion__icon" aria-hidden="true">✦</span>
+        <span class="book-suggestion__copy"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.detail || "Author")}</small></span>
+        <span class="book-suggestion__source">${escapeHtml(item.source)}</span>
+      </button>`).join("");
+    host.hidden = false;
+  }
+
+  function selectAuthorSuggestion(index) {
+    const item = currentAuthorSuggestions[index];
+    if (!item) return;
+    $("author").value = item.name;
+    hideAuthorSuggestions();
+    $("series").focus();
+  }
+
+  function bindAuthorAutocomplete() {
+    const authorInput = $("author"), host = $("authorSuggestions");
+    if (!authorInput || !host || authorInput.dataset.autocompleteBound) return;
+    authorInput.dataset.autocompleteBound = "true";
+    authorInput.addEventListener("input", () => {
+      clearTimeout(authorSuggestionTimer);
+      const query = authorInput.value.trim(), requestId = ++authorSuggestionRequest;
+      if (query.length < 2) { hideAuthorSuggestions(); return; }
+      renderAuthorSuggestions([], "Searching author catalogues…");
+      authorSuggestionTimer = setTimeout(async () => {
+        try {
+          const items = await searchAuthorSuggestions(query);
+          if (requestId !== authorSuggestionRequest || authorInput.value.trim() !== query) return;
+          renderAuthorSuggestions(items);
+        } catch (error) {
+          console.warn("Author autocomplete failed:", error);
+          if (requestId === authorSuggestionRequest) hideAuthorSuggestions();
+        }
+      }, 450);
+    });
+    authorInput.addEventListener("keydown", event => {
+      if (host.hidden) return;
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        if (!currentAuthorSuggestions.length) return;
+        const direction = event.key === "ArrowDown" ? 1 : -1;
+        activeAuthorSuggestionIndex = activeAuthorSuggestionIndex < 0
+          ? (direction > 0 ? 0 : currentAuthorSuggestions.length - 1)
+          : (activeAuthorSuggestionIndex + direction + currentAuthorSuggestions.length) % currentAuthorSuggestions.length;
+        host.querySelectorAll("[data-author-suggestion-index]").forEach((button,index)=>button.setAttribute("aria-selected",String(index===activeAuthorSuggestionIndex)));
+      } else if (event.key === "Enter" && activeAuthorSuggestionIndex >= 0) {
+        event.preventDefault();
+        selectAuthorSuggestion(activeAuthorSuggestionIndex);
+      } else if (event.key === "Escape") hideAuthorSuggestions();
+    });
+    host.addEventListener("click", event => {
+      const button = event.target.closest("[data-author-suggestion-index]");
+      if (button) selectAuthorSuggestion(Number(button.dataset.authorSuggestionIndex));
+    });
+
+    document.addEventListener("click", event => {
+      if (!event.target.closest(".author-autocomplete")) hideAuthorSuggestions();
+    });
+  }
+
   function openDialog(book = null, focusField = null) {
     $("bookForm").reset();
     clearTimeout(suggestionTimer);
+    clearTimeout(authorSuggestionTimer);
     suggestionRequest += 1;
+    authorSuggestionRequest += 1;
     hideSuggestions();
+    hideAuthorSuggestions();
     bindAutocomplete();
+    bindAuthorAutocomplete();
     $("bookId").value = book?.id || "";
     $("dialogTitle").textContent = book ? "Edit book" : "Add a book";
     fields.forEach(id => { $(id).value = book?.[id] ?? ""; });
@@ -208,7 +297,7 @@ export function createBookFormController({
     target.focus();
     if (target instanceof HTMLInputElement) target.select();
   }
-  function closeDialog(){ clearTimeout(suggestionTimer); suggestionRequest += 1; hideSuggestions(); if($("bookDialog").open) $("bookDialog").close(); }
+  function closeDialog(){ clearTimeout(suggestionTimer); clearTimeout(authorSuggestionTimer); suggestionRequest += 1; authorSuggestionRequest += 1; hideSuggestions(); hideAuthorSuggestions(); if($("bookDialog").open) $("bookDialog").close(); }
 
   async function saveBook(event) {
     event.preventDefault();
