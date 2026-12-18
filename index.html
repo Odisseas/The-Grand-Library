@@ -312,6 +312,9 @@
         <button class="details-tab" id="detailsTabOverview" type="button" role="tab" aria-selected="true" aria-controls="detailsPanelOverview" tabindex="0" data-details-tab="overview">
           <span class="details-tab__label">Overview</span><span class="details-tab__meta">The book</span>
         </button>
+        <button class="details-tab" id="detailsTabCatalogue" type="button" role="tab" aria-selected="false" aria-controls="detailsPanelCatalogue" tabindex="-1" data-details-tab="catalogue">
+          <span class="details-tab__label">Catalogue</span><span class="details-tab__meta">Publication info</span>
+        </button>
         <button class="details-tab" id="detailsTabLibrary" type="button" role="tab" aria-selected="false" aria-controls="detailsPanelLibrary" tabindex="-1" data-details-tab="library">
           <span class="details-tab__label">Library</span><span class="details-tab__meta">Your record</span>
         </button>
@@ -327,11 +330,17 @@
             <p class="eyebrow">BOOK DETAILS</p><h2 id="detailTitle"></h2><div id="detailTitleCorrection" class="metadata-correction-slot"></div><p class="details-subtitle" id="detailSubtitle"></p><div id="detailAuthorCorrection" class="metadata-correction-slot"></div>
             <p class="details-description" id="detailDescription" aria-live="polite"></p>
             <p class="details-source" id="detailSource"></p>
-            <div class="detail-meta-grid" id="detailMetadata"></div>
-            <div class="detail-categories" id="detailCategories"></div>
-            <a class="detail-external-link" id="detailExternalLink" target="_blank" rel="noopener noreferrer" hidden>View catalogue entry ↗</a>
           </section>
         </div>
+      </section>
+
+      <section class="details-tab-panel" id="detailsPanelCatalogue" role="tabpanel" aria-labelledby="detailsTabCatalogue" hidden>
+        <section class="details-catalogue">
+          <h3>Catalogue information</h3>
+          <div class="detail-meta-grid" id="detailMetadata"></div>
+          <div class="detail-categories" id="detailCategories"></div>
+          <a class="detail-external-link" id="detailExternalLink" target="_blank" rel="noopener noreferrer" hidden>View catalogue entry ↗</a>
+        </section>
       </section>
 
       <section class="details-tab-panel" id="detailsPanelLibrary" role="tabpanel" aria-labelledby="detailsTabLibrary" hidden>
