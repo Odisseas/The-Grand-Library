@@ -6562,10 +6562,11 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
 
 
 /* Statistic headings reuse the shared chip system, with an icon in place of its dot. */
-.stat-card--total { --chip-hue: 38; }
-.stat-card--completed { --chip-hue: 145; --chip-text-lightness: 34%; --chip-bg-mix: 18%; --chip-border-mix: 34%; }
-.stat-card--reading { --chip-hue: 278; }
-.stat-card--wishlist { --chip-hue: 195; }
+.chip--soft {
+  --chip-text-lightness: 42%;
+  --chip-bg-mix: 13%;
+  --chip-border-mix: 28%;
+}
 
 .stat-card__heading.chip {
   display: flex;
