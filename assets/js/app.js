@@ -260,6 +260,13 @@ const appController = createAppController({
     void interaction.prepareSounds();
     await account.load(user);
   },
+  onReady: () => {
+    const splash = $("appSplash");
+    if (splash) {
+      splash.classList.add("is-hidden");
+      splash.setAttribute("aria-hidden", "true");
+    }
+  },
   onUnauthenticated: () => {
     interaction.setEnabled(false);
     document.documentElement.dataset.theme = "archivist";
