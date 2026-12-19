@@ -13,7 +13,8 @@ export function createAppController({
   render,
   toast,
   onAuthenticated = () => {},
-  onUnauthenticated = () => {}
+  onUnauthenticated = () => {},
+  onReady = () => {}
 }) {
   function showAuth(message = "") {
     onUnauthenticated();
@@ -33,6 +34,7 @@ export function createAppController({
   }
 
   async function initialise() {
+    try {
     const cfg = window.GRAND_LIBRARY_CONFIG || {};
 
     if (
@@ -81,6 +83,9 @@ export function createAppController({
         enterLibrary(newSession.user);
       }
     });
+    } finally {
+      onReady();
+    }
   }
 
   async function enterLibrary(user) {
