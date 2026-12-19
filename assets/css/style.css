@@ -288,6 +288,99 @@
 *{box-sizing:border-box}
 html{overflow-y:scroll}
 body{margin:0;background:var(--page-bg);color:var(--ink);font-family:var(--font-body);font-size:var(--type-body)}
+
+/* Initial app splash — covers auth and application startup until data is ready. */
+.app-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background:
+    radial-gradient(ellipse at 50% 42%, color-mix(in oklch, var(--gold) 9%, var(--page-bg)), var(--page-bg) 68%);
+  color: var(--ink);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .45s ease, visibility .45s ease;
+}
+.app-splash.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.app-splash__content {
+  width: min(100%, 390px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: splash-arrive .7s ease both;
+}
+.app-splash__crest { width: 132px; margin-bottom: 1.2rem; }
+.app-splash__crest svg { display: block; width: 100%; height: auto; overflow: visible; }
+.splash-book-shadow { fill: color-mix(in oklch, var(--gold) 8%, var(--card)); }
+.splash-book-line {
+  stroke: var(--gold);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.splash-spine { stroke: var(--wine); stroke-width: 2.4; stroke-linecap: round; }
+.splash-star { fill: var(--gold); transform-origin: 60px 17px; animation: splash-star-glow 2.8s ease-in-out infinite; }
+.splash-spark { fill: var(--wine); opacity: .8; }
+.app-splash__eyebrow {
+  margin: 0 0 .55rem;
+  color: var(--gold);
+  font-size: .68rem;
+  font-weight: 750;
+  letter-spacing: .24em;
+}
+.app-splash__title {
+  margin: 0;
+  color: var(--ink);
+  font: 500 clamp(2rem, 6vw, 2.75rem)/1.12 var(--font-display);
+  letter-spacing: -.035em;
+}
+.app-splash__title em { color: var(--wine); font-weight: 500; }
+.app-splash__message {
+  margin: 1rem 0 1.35rem;
+  color: var(--text-soft);
+  font-size: var(--type-small-plus);
+  letter-spacing: .015em;
+}
+.app-splash__progress {
+  width: 118px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in oklch, var(--gold) 18%, transparent);
+}
+.app-splash__progress span {
+  display: block;
+  width: 42%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gold);
+  animation: splash-progress 1.45s ease-in-out infinite;
+}
+@keyframes splash-arrive {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes splash-star-glow {
+  0%, 100% { opacity: .7; transform: scale(.92); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+@keyframes splash-progress {
+  0% { transform: translateX(-115%); }
+  100% { transform: translateX(255%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-splash__content, .splash-star, .app-splash__progress span { animation: none; }
+  .app-splash { transition-duration: .01ms; }
+}
+
 button,input,select,textarea{font:inherit}
 .topbar{height:76px;background:var(--chrome);color:var(--chrome-text);display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,24px);border-bottom:2px solid var(--gold)}
 .brand{display:flex;align-items:center;gap:var(--space-3);color:inherit;text-decoration:none}
