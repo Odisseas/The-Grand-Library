@@ -2,7 +2,9 @@ import { escapeHtml, optionsFrom } from "./utils.js";
 import {
   metadataKey,
   readMetadataCache,
-  lookupBookMetadata
+  lookupBookMetadata,
+  lookupBookByIsbn,
+  writeMetadataCache
 } from "./metadata.js";
 import {
   getEffectiveReadingStatus,
@@ -14,6 +16,7 @@ import { createBookDetailsRenderer } from "./details.js";
 import { createReadingController } from "./readingController.js";
 import { createBookFormController } from "./bookForm.js";
 import { createBookshelfImportController } from "./bookshelfImport.js";
+import { createIsbnScannerController } from "./isbnScanner.js";
 import { createFilterController } from "./filters.js";
 import { createBookDetailsController } from "./bookDetailsController.js";
 import { createLibraryView } from "./libraryView.js";
@@ -193,6 +196,47 @@ const bookForm = createBookFormController({
   toast
 });
 
+const isbnScanner = createIsbnScannerController({
+  $,
+  toast,
+  onOpen: () => { interaction.syncCursorLayer(); syncToastLayer(); },
+  onClose: () => { interaction.syncCursorLayer(); syncToastLayer(); },
+  onScan: async isbn => {
+    const existing = books.find(book =>
+      String(book.isbn || "").replace(/[^0-9X]/gi, "").toUpperCase() === isbn
+    );
+    if (existing) {
+      toast(`Already in your library: ${existing.title}`);
+      openBookForm(existing);
+      return;
+    }
+
+    let metadata = null;
+    try {
+      metadata = await lookupBookByIsbn(isbn);
+    } catch (error) {
+      console.warn("ISBN catalogue lookup failed:", error);
+      toast("The ISBN was read, but the catalogue lookup failed. You can complete the record manually.");
+    }
+
+    if (metadata?.title) {
+      const author = (metadata.authors || []).join(", ");
+      writeMetadataCache({ title: metadata.title, author }, metadata);
+      openBookForm({
+        title: metadata.title,
+        author,
+        isbn,
+        publicationYear: String(metadata.publishedDate || "").slice(0, 4),
+        pages: metadata.pageCount || ""
+      });
+      toast("Edition found. Review the details before saving.");
+    } else {
+      openBookForm({ isbn });
+      toast("ISBN captured. No exact catalogue record was found; complete the details manually.");
+    }
+  }
+});
+
 const bookshelfImport = createBookshelfImportController({
   $,
   getSettings: () => settings,
@@ -367,6 +411,7 @@ wireAppEventHandlers({
   openBookForm,
   openAddBookChooser,
   bookshelfImport,
+  isbnScanner,
   openBookDetails,
   deleteBook,
   exportJson,
