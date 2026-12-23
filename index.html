@@ -311,6 +311,73 @@
     </div>
   </main>
 
+  <dialog id="addBookChoiceDialog" class="add-book-choice-dialog" aria-labelledby="addBookChoiceTitle">
+    <div class="add-book-choice-dialog__content">
+      <div class="add-book-choice-dialog__heading">
+        <div><p class="eyebrow">THE ROYAL ARCHIVE</p><h2 id="addBookChoiceTitle">Add to your library</h2><p>Choose how you would like to add your books.</p></div>
+        <button class="icon-button" id="closeAddBookChoice" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="add-book-choice-dialog__options">
+        <button class="add-book-choice" id="chooseManualBookBtn" type="button">
+          <span class="add-book-choice__icon" aria-hidden="true">✎</span>
+          <span class="add-book-choice__copy"><strong>Manual entry</strong><small>Add one book and enter its details yourself.</small></span>
+          <span class="add-book-choice__arrow" aria-hidden="true">→</span>
+        </button>
+        <button class="add-book-choice" id="choosePhotoImportBtn" type="button">
+          <span class="add-book-choice__icon" aria-hidden="true">▧</span>
+          <span class="add-book-choice__copy"><strong>Photo import</strong><small>Photograph one or more shelves and identify several books at once.</small></span>
+          <span class="add-book-choice__arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="bookshelfImportDialog" class="bookshelf-import-dialog" aria-labelledby="bookshelfImportTitle">
+    <div class="bookshelf-import__shell">
+      <header class="bookshelf-import__header">
+        <div><p class="eyebrow">THE ROYAL ARCHIVE · BULK ADD</p><h2 id="bookshelfImportTitle">Import from photos</h2><p>Let Gemini identify the books. You review every record before anything enters the library.</p></div>
+        <button class="icon-button" id="bookshelfImportClose" type="button" aria-label="Close photo import">×</button>
+      </header>
+
+      <div class="bookshelf-import__body">
+        <section class="bookshelf-import__setup">
+          <div class="bookshelf-import__section-heading"><span class="bookshelf-import__step">01</span><div><h3>Connect to Gemini</h3><p>Your key is sent directly to Google from this browser. It is never sent to Supabase or stored in this repository.</p></div></div>
+          <label class="bookshelf-import__field" for="bookshelfGeminiKey"><span>Gemini API key</span><input id="bookshelfGeminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your Google AI Studio API key"></label>
+          <label class="bookshelf-import__check"><input id="bookshelfRememberKey" type="checkbox"><span><strong>Remember on this device</strong><small>Stores the key in this browser, scoped to your library account. Do not enable this on a shared device.</small></span></label>
+          <label class="bookshelf-import__check"><input id="bookshelfFreeConfirm" type="checkbox"><span><strong>Confirm free-tier use</strong><small>I have confirmed this Google project has billing disabled. I will not enable billing for this feature.</small></span></label>
+          <p class="bookshelf-import__notice"><strong>Zero-cost rule:</strong> this app cannot verify Google billing status. Use a free-tier project only. If Google asks you to enable billing or upgrade, stop. Photos are sent to Gemini for analysis; review Google's data-use terms before uploading private images.</p>
+        </section>
+
+        <section class="bookshelf-import__photos-section">
+          <div class="bookshelf-import__section-heading"><span class="bookshelf-import__step">02</span><div><h3>Choose bookshelf photos</h3><p>Use the phone camera or select existing photos. Up to six images can be analysed together.</p></div></div>
+          <div class="bookshelf-import__photo-actions">
+            <label class="bookshelf-import__photo-action bookshelf-import__photo-action--camera" for="bookshelfImportCameraInput"><span aria-hidden="true">◎</span><strong>Take a photo</strong><small>Use your phone camera</small></label>
+            <label class="bookshelf-import__photo-action" for="bookshelfImportFilesInput"><span aria-hidden="true">▧</span><strong>Choose photos</strong><small>Camera roll or files</small></label>
+          </div>
+          <input id="bookshelfImportCameraInput" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" capture="environment">
+          <input id="bookshelfImportFilesInput" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple>
+          <div class="bookshelf-import__photo-summary"><span id="bookshelfImportPhotoCount">0 of 6 photos</span><small>JPEG, PNG, WebP, HEIC or HEIF · 15 MB each · 35 MB total</small></div>
+          <div class="bookshelf-import__photos" id="bookshelfImportPhotos"></div>
+          <div class="bookshelf-import__actions">
+            <button class="button button-primary" id="bookshelfImportAnalyse" type="button" disabled>Analyse bookshelf</button>
+            <p class="bookshelf-import__status" id="bookshelfImportStatus" role="status" aria-live="polite">Enter your API key and choose one or more photos.</p>
+          </div>
+          <div class="bookshelf-import__progress" id="bookshelfImportProgress" hidden><span></span></div>
+        </section>
+
+        <section class="bookshelf-import__results" id="bookshelfImportResults" hidden>
+          <div class="bookshelf-import__section-heading"><span class="bookshelf-import__step">03</span><div><h3>Review identified books</h3><p>Correct titles and classifications, then choose which records to add.</p></div></div>
+          <div class="bookshelf-import__results-toolbar"><strong id="bookshelfImportCount"></strong><button class="button button-quiet" id="bookshelfImportEnrich" type="button">Find catalogue details</button></div>
+          <p class="bookshelf-import__catalogue-note">Google Books and Open Library will be used for edition details such as publication year and page count. AI does not invent these fields.</p>
+          <div class="bookshelf-import__book-list" id="bookshelfImportBookList"></div>
+          <div class="bookshelf-import__unknown" id="bookshelfImportUnknown"></div>
+          <p class="bookshelf-import__image-notes" id="bookshelfImportImageNotes"></p>
+          <div class="bookshelf-import__save-row"><button class="button button-primary" id="bookshelfImportSave" type="button" disabled>Select books to add</button><span>Nothing is saved until you approve it.</span></div>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
   <dialog id="bookDialog" class="book-dialog"><form id="bookForm" method="dialog">
     <div class="dialog-heading"><div><p class="eyebrow">LIBRARY RECORD</p><h2 id="dialogTitle">Add a book</h2></div><button class="icon-button" type="button" id="closeDialog" aria-label="Close">×</button></div>
     <input type="hidden" id="bookId">
