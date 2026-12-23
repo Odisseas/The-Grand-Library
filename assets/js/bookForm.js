@@ -23,6 +23,14 @@ function isValidIsbn10(value) {
   return sum % 11 === 0;
 }
 
+function canonicalIsbn(value) {
+  if (value.length !== 10) return value;
+  const base = `978${value.slice(0, 9)}`;
+  const sum = base.split("").reduce((total, digit, index) =>
+    total + Number(digit) * (index % 2 === 0 ? 1 : 3), 0);
+  return base + String((10 - (sum % 10)) % 10);
+}
+
 export function createBookFormController({
   $,
   getSupabaseClient,
@@ -360,6 +368,7 @@ export function createBookFormController({
       toast("Enter a valid ISBN-10 or ISBN-13.");
       return;
     }
+    if (book.isbn) book.isbn = canonicalIsbn(book.isbn);
 
     const totalPages = Number(book.pages);
   
