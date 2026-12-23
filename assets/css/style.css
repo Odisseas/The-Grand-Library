@@ -6947,6 +6947,13 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
   font-size: var(--type-body);
   font-weight: 400;
 }
+.bookshelf-import__model-note {
+  display: block;
+  margin-top: -7px;
+  color: var(--text-muted);
+  font-size: var(--type-small);
+  line-height: var(--leading-relaxed);
+}
 .bookshelf-import__field input:focus,
 .bookshelf-import__field select:focus {
   outline: 2px solid color-mix(in oklch, var(--gold) 48%, transparent);
