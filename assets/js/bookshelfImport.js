@@ -36,6 +36,14 @@ export function createBookshelfImportController({
     return userId ? `grandLibrary.geminiApiKey.${userId}` : "";
   }
 
+  function showStage(stage) {
+    $("bookshelfImportInputStage").hidden = stage !== "input";
+    $("bookshelfImportResults").hidden = stage !== "review";
+    $("bookshelfImportSuccess").hidden = stage !== "success";
+    $("bookshelfImportBody").scrollTop = 0;
+    state.stage = stage;
+  }
+
   function setStatus(message, kind = "") {
     const status = $("bookshelfImportStatus");
     status.textContent = message;
@@ -45,6 +53,10 @@ export function createBookshelfImportController({
   function setBusy(value) {
     state.busy = value;
     $("bookshelfImportClose").disabled = value;
+    $("bookshelfImportBack").disabled = value;
+    $("bookshelfImportBackToPhotos").disabled = value;
+    $("bookshelfImportAnother").disabled = value;
+    $("bookshelfImportDone").disabled = value;
     $("bookshelfImportCameraInput").disabled = value;
     $("bookshelfImportFilesInput").disabled = value;
     $("bookshelfImportAnalyse").disabled = value || !state.photos.length;
@@ -395,7 +407,7 @@ export function createBookshelfImportController({
       state.unknown = parsed.unidentified_books || [];
       state.imageNotes = String(parsed.image_notes || "");
       renderResults();
-      $("bookshelfImportResults").hidden = false;
+      showStage("review");
       setStatus(
         state.books.length + " book(s) identified. Review the titles and classifications before importing.",
         "success"
@@ -728,12 +740,31 @@ export function createBookshelfImportController({
       clearPhotos();
       state.unknown = [];
       state.imageNotes = "";
-      $("bookshelfImportResults").hidden = true;
       $("bookshelfImportUnknown").replaceChildren();
       $("bookshelfImportImageNotes").textContent = "";
-      setStatus(saved + " book(s) added. Choose another set of photos whenever you're ready.", "success");
+      $("bookshelfImportSuccessCount").textContent = saved;
+      showStage("success");
       toast(saved + " book(s) added to the library.");
     }
+  }
+
+  function startAnotherBatch() {
+    state.books.forEach(destroyBookPickers);
+    state.books = [];
+    state.unknown = [];
+    state.imageNotes = "";
+    clearPhotos();
+    $("bookshelfImportBookList").replaceChildren();
+    $("bookshelfImportUnknown").replaceChildren();
+    $("bookshelfImportImageNotes").textContent = "";
+    $("bookshelfImportProgress").hidden = true;
+    showStage("input");
+    setStatus("Choose another set of bookshelf photos whenever you're ready.", "success");
+  }
+
+  function backToPhotos() {
+    if (state.busy || !state.books.length) return;
+    showStage("input");
   }
 
   function clearPhotos() {
@@ -751,6 +782,7 @@ export function createBookshelfImportController({
     state.unknown = [];
     state.imageNotes = "";
     $("bookshelfImportResults").hidden = true;
+    $("bookshelfImportSuccess").hidden = true;
     $("bookshelfImportBookList").replaceChildren();
     $("bookshelfImportUnknown").replaceChildren();
     $("bookshelfImportImageNotes").textContent = "";
@@ -767,6 +799,7 @@ export function createBookshelfImportController({
     setStatus(savedKey
       ? "Your key is available on this device. Confirm free-tier status and choose photos."
       : "Enter your Gemini API key, then choose one or more photos.");
+    showStage("input");
     $("bookshelfImportDialog").showModal();
     onOpen();
   }
@@ -778,7 +811,7 @@ export function createBookshelfImportController({
     state.books = [];
     state.unknown = [];
     state.imageNotes = "";
-    $("bookshelfImportResults").hidden = true;
+    showStage("input");
     $("bookshelfGeminiKey").value = "";
     if ($("bookshelfImportDialog").open) $("bookshelfImportDialog").close();
     onClose();
@@ -812,6 +845,9 @@ export function createBookshelfImportController({
   }));
   dropzone.addEventListener("drop", event => addFiles(event.dataTransfer.files));
   $("bookshelfImportAnalyse").addEventListener("click", analysePhotos);
+  $("bookshelfImportBackToPhotos").addEventListener("click", backToPhotos);
+  $("bookshelfImportAnother").addEventListener("click", startAnotherBatch);
+  $("bookshelfImportDone").addEventListener("click", close);
   $("bookshelfImportEnrich").addEventListener("click", enrichCatalogueDetails);
   $("bookshelfImportSave").addEventListener("click", saveSelectedBooks);
   $("bookshelfRememberKey").addEventListener("change", () => {
