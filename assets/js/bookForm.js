@@ -25,7 +25,7 @@ export function createBookFormController({
   let activeAuthorSuggestionIndex = -1;
 
   const fields = [
-    "title", "author", "series", "bookNumber", "genre",
+    "title", "author", "isbn", "series", "bookNumber", "genre",
     "publicationYear", "pages", "pages_read",
     "readingStatus", "ownershipStatus", "purchasePriority",
     "rating", "notes"
@@ -119,6 +119,9 @@ export function createBookFormController({
     $("author").value = (item.authors || []).join(", ");
     $("publicationYear").value = String(item.publishedDate || "").slice(0, 4);
     $("pages").value = item.pageCount || "";
+    const isbnIdentifier = (item.identifiers || []).find(value => /ISBN_13|ISBN-13|ISBN:/i.test(value)) ||
+      (item.identifiers || []).find(value => /ISBN_10|ISBN-10/i.test(value));
+    $("isbn").value = isbnIdentifier ? isbnIdentifier.split(":").pop().trim() : "";
 
     if (item.title) {
       writeMetadataCache(
@@ -297,7 +300,7 @@ export function createBookFormController({
     bindAutocomplete();
     bindAuthorAutocomplete();
     $("bookId").value = book?.id || "";
-    $("dialogTitle").textContent = book ? "Edit book" : "Add a book";
+    $("dialogTitle").textContent = book?.id ? "Edit book" : "Add a book";
     fields.forEach(id => { $(id).value = book?.[id] ?? ""; });
     $("wishlistOverride").checked = Boolean(book?.wishlist_override);
     setSelected("subgenres", book?.subgenres || []);
