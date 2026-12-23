@@ -6822,7 +6822,7 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
 .isbn-catalogue-preview__facts span,
 .isbn-catalogue-preview__categories > span {
   color: var(--text-muted);
-  font-size: var(--type-xs);
+  font-size: var(--type-small);
 }
 .isbn-catalogue-preview__facts strong { overflow-wrap: anywhere; font-size: var(--type-small); }
 .isbn-catalogue-preview__categories { margin: 10px 0 0; font-size: var(--type-small); }
