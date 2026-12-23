@@ -6,7 +6,12 @@ export function metadataKey(book) { return metadataCachePrefix+`${book.title||""
 export function readMetadataCache(book) { try { const raw=localStorage.getItem(metadataKey(book)); if(!raw)return null; const item=JSON.parse(raw); return Date.now()-item.savedAt<30*24*60*60*1000?item.data:null; } catch { return null; } }
 export function writeMetadataCache(book,data) { try { localStorage.setItem(metadataKey(book),JSON.stringify({savedAt:Date.now(),data})); } catch {} }
 function normaliseTitle(value) {
-  return String(value || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  return String(value || "")
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
 }
 
 export function getMetadataIdentitySuggestions(book, metadata) {
