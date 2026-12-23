@@ -763,7 +763,7 @@ export function createBookshelfImportController({
   }
 
   function backToPhotos() {
-    if (state.busy || !state.books.length) return;
+    if (state.busy) return;
     showStage("input");
   }
 
