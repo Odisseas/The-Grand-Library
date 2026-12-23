@@ -96,6 +96,10 @@ export function wireAppEventHandlers({
   $("addBookBtn").addEventListener("click", openAddBookChooser);
   $("emptyAddBtn").addEventListener("click", openAddBookChooser);
   $("closeAddBookChoice").addEventListener("click", () => $("addBookChoiceDialog").close());
+  $("bookshelfImportBack").addEventListener("click", () => {
+    bookshelfImport.close();
+    openAddBookChooser();
+  });
   $("chooseManualBookBtn").addEventListener("click", () => {
     $("addBookChoiceDialog").close();
     openBookForm();
