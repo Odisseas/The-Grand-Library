@@ -83,6 +83,7 @@ export function createIsbnScannerController({ $, onScan, toast, onOpen, onClose 
 
     try {
       const formats = await window.BarcodeDetector.getSupportedFormats();
+      if (!dialog.open) return;
       if (!formats.includes("ean_13")) {
         setStatus("This browser does not support EAN-13 scanning. Enter the ISBN manually below.");
         return;
