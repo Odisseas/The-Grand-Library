@@ -686,8 +686,8 @@ export function createBookshelfImportController({
         failed.push({ title: "Untitled entry", message: "A title is required." });
         continue;
       }
-      if (record.pages && (!/^\d+$/.test(record.pages) || Number(record.pages) < 1)) {
-        failed.push({ title: record.title, message: "Page count must be a positive whole number." });
+      if (record.pages && (!/^\d+$/.test(record.pages) || !Number.isSafeInteger(Number(record.pages)) || Number(record.pages) < 1 || Number(record.pages) > 2147483647)) {
+        failed.push({ title: record.title, message: "Page count must be a positive whole number within the supported range." });
         continue;
       }
 
