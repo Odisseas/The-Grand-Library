@@ -372,13 +372,40 @@ export async function lookupBookByIsbn(value) {
     };
   };
 
-  const results = await Promise.allSettled([googleSearch(), openLibrarySearch()]);
-  const matches = results.filter(result => result.status === "fulfilled" && result.value)
+  const providers = [
+    { name: "Google Books", lookup: googleSearch },
+    { name: "Open Library", lookup: openLibrarySearch }
+  ];
+  const results = await Promise.allSettled(
+    providers.map(async provider => ({
+      source: provider.name,
+      metadata: await provider.lookup()
+    }))
+  );
+  const matches = results
+    .filter(result => result.status === "fulfilled" && result.value.metadata)
     .map(result => result.value);
-  if (!matches.length) return null;
-  const google = matches.find(item => item.source === "Google Books");
-  const openLibrary = matches.find(item => item.source === "Open Library");
-  return google && openLibrary ? mergeMetadata(google, openLibrary) : (google || openLibrary);
+  const failedProviders = results
+    .map((result, index) => result.status === "rejected" ? providers[index].name : "")
+    .filter(Boolean);
+
+  if (!matches.length) {
+    if (failedProviders.length) {
+      throw new Error(`Catalogue lookup failed for: ${failedProviders.join(", ")}.`);
+    }
+    return null;
+  }
+
+  const google = matches.find(item => item.source === "Google Books")?.metadata;
+  const openLibrary = matches.find(item => item.source === "Open Library")?.metadata;
+  const metadata = google && openLibrary
+    ? mergeMetadata(google, openLibrary)
+    : (google || openLibrary);
+
+  metadata.lookupProviders = matches.map(item => item.source);
+  metadata.lookupWarnings = failedProviders;
+  metadata.isbnVerified = true;
+  return metadata;
 }
 
 async function fetchGoogleBooks(book) {
