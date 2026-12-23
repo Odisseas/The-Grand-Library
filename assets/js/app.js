@@ -258,7 +258,7 @@ function fillSelect(id, items, placeholder="— Select —") { const el=$(id), v
 
 
 function activeDialog() {
-  return [$("detailsDialog"), $("bookDialog"), $("addBookChoiceDialog"), $("bookshelfImportDialog"), $("historicalReadDialog"), $("confirmationDialog")].filter(dialog => dialog.open).pop() || null;
+  return [$("detailsDialog"), $("bookDialog"), $("addBookChoiceDialog"), $("isbnScannerDialog"), $("bookshelfImportDialog"), $("historicalReadDialog"), $("confirmationDialog")].filter(dialog => dialog.open).pop() || null;
 }
 
 function syncToastLayer() {
