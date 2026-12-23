@@ -29,7 +29,21 @@ export function createBookshelfImportController({
   const maxFileSize = 13 * 1024 * 1024;
   const maxTotalSize = 13 * 1024 * 1024;
   const maxPhotos = 6;
-  const modelId = "gemini-3.8-flash";
+  const defaultModelId = "gemini-3.8-flash";
+  const availableModels = [
+    { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash (recommended)" },
+    { id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash-Lite (alternative)" }
+  ];
+
+  function modelStorageName() {
+    const userId = getActiveUserId();
+    return userId ? `grandLibrary.geminiModel.${userId}` : "";
+  }
+
+  function selectedModelId() {
+    const selected = $("bookshelfGeminiModel").value;
+    return availableModels.some(model => model.id === selected) ? selected : defaultModelId;
+  }
 
   function keyStorageName() {
     const userId = getActiveUserId();
@@ -59,6 +73,7 @@ export function createBookshelfImportController({
     $("bookshelfImportDone").disabled = value;
     $("bookshelfImportCameraInput").disabled = value;
     $("bookshelfImportFilesInput").disabled = value;
+    $("bookshelfGeminiModel").disabled = value;
     $("bookshelfImportAnalyse").disabled = value || !state.photos.length;
     $("bookshelfImportEnrich").disabled = value || !state.books.length;
     $("bookshelfImportSave").disabled = value || !state.books.some(book => book._selected);
@@ -282,6 +297,32 @@ export function createBookshelfImportController({
     return result;
   }
 
+  async function fetchGeminiResponse(modelId, key, requestBody) {
+    const maxAttempts = 3;
+
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      const response = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelId) + ":generateContent",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": key
+          },
+          body: JSON.stringify(requestBody)
+        }
+      );
+
+      if (response.status !== 503 || attempt === maxAttempts - 1) {
+        return response;
+      }
+
+      const delay = 1000 * (2 ** attempt);
+      setStatus("Google is temporarily overloaded. Retrying in " + Math.round(delay / 1000) + " second(s)…", "warning");
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
+
   function deduplicateBooks(items) {
     const unique = new Map();
     items.forEach(item => {
@@ -341,26 +382,17 @@ export function createBookshelfImportController({
         });
       }
 
-      setStatus("Gemini is identifying the books and suggesting classifications…");
-      const response = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelId) + ":generateContent",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": key
-          },
-          body: JSON.stringify({
-            contents: [{ role: "user", parts }],
-            generationConfig: {
-              temperature: 0.15,
-              maxOutputTokens: 8192,
-              responseMimeType: "application/json",
-              responseSchema
-            }
-          })
+      const modelId = selectedModelId();
+      setStatus("Gemini is identifying the books using " + modelId + "…");
+      const response = await fetchGeminiResponse(modelId, key, {
+        contents: [{ role: "user", parts }],
+        generationConfig: {
+          temperature: 0.15,
+          maxOutputTokens: 8192,
+          responseMimeType: "application/json",
+          responseSchema
         }
-      );
+      });
 
       const raw = await response.text();
       let data;
@@ -368,8 +400,14 @@ export function createBookshelfImportController({
       catch { throw new Error("Gemini returned a non-JSON response (HTTP " + response.status + ")."); }
 
       if (!response.ok) {
+        if (response.status === 503) {
+          throw new Error("Google is still overloaded after three attempts. Your photos are still loaded. Select the alternative model above and try again. Do not enable billing.");
+        }
+        if (response.status === 429) {
+          throw new Error("This model has reached a rate limit or quota. Your photos are still loaded. Check the free-tier limits or try the alternative model. Do not enable billing.");
+        }
         const detail = data?.error?.message || ("HTTP " + response.status);
-        throw new Error(detail + ". Check the model, key permissions and free-tier availability. Do not enable billing to resolve this.");
+        throw new Error(detail + ". Check model access and key permissions. Do not enable billing to resolve this.");
       }
 
       let parsed;
@@ -798,6 +836,15 @@ export function createBookshelfImportController({
     }
     $("bookshelfGeminiKey").value = savedKey;
     $("bookshelfRememberKey").checked = Boolean(savedKey);
+
+    const savedModelName = modelStorageName();
+    let savedModel = defaultModelId;
+    if (savedModelName) {
+      try { savedModel = localStorage.getItem(savedModelName) || defaultModelId; } catch {}
+    }
+    $("bookshelfGeminiModel").value = availableModels.some(model => model.id === savedModel)
+      ? savedModel
+      : defaultModelId;
     setStatus(savedKey
       ? "Your key is available on this device. Confirm free-tier status and choose photos."
       : "Enter your Gemini API key, then choose one or more photos.");
@@ -846,6 +893,11 @@ export function createBookshelfImportController({
     dropzone.classList.remove("is-dragging");
   }));
   dropzone.addEventListener("drop", event => addFiles(event.dataTransfer.files));
+  $("bookshelfGeminiModel").addEventListener("change", () => {
+    const storageName = modelStorageName();
+    if (!storageName) return;
+    try { localStorage.setItem(storageName, selectedModelId()); } catch {}
+  });
   $("bookshelfImportAnalyse").addEventListener("click", analysePhotos);
   $("bookshelfImportBackToPhotos").addEventListener("click", backToPhotos);
   $("bookshelfImportAnother").addEventListener("click", startAnotherBatch);
