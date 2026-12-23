@@ -73,6 +73,7 @@ export function createBookshelfImportController({
     $("bookshelfImportDone").disabled = value;
     $("bookshelfImportCameraInput").disabled = value;
     $("bookshelfImportFilesInput").disabled = value;
+    $("bookshelfGeminiModel").disabled = value;
     $("bookshelfImportAnalyse").disabled = value || !state.photos.length;
     $("bookshelfImportEnrich").disabled = value || !state.books.length;
     $("bookshelfImportSave").disabled = value || !state.books.some(book => book._selected);
