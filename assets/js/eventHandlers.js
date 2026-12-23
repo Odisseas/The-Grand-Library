@@ -15,13 +15,15 @@ export function wireAppEventHandlers({
   account,
   render,
   openBookForm,
+  openAddBookChooser,
+  bookshelfImport,
   openBookDetails,
   deleteBook,
   exportJson,
   toast,
   syncToastLayer
 }) {
-  ["bookDialog", "detailsDialog", "historicalReadDialog"].forEach(id => {
+  ["bookDialog", "detailsDialog", "historicalReadDialog", "addBookChoiceDialog", "bookshelfImportDialog"].forEach(id => {
     $(id).addEventListener("close", syncToastLayer);
   });
 
@@ -91,8 +93,20 @@ export function wireAppEventHandlers({
     if (event.key === "Escape") closeUserMenu();
   });
 
-  $("addBookBtn").addEventListener("click", () => openBookForm());
-  $("emptyAddBtn").addEventListener("click", () => openBookForm());
+  $("addBookBtn").addEventListener("click", openAddBookChooser);
+  $("emptyAddBtn").addEventListener("click", openAddBookChooser);
+  $("closeAddBookChoice").addEventListener("click", () => $("addBookChoiceDialog").close());
+  $("chooseManualBookBtn").addEventListener("click", () => {
+    $("addBookChoiceDialog").close();
+    openBookForm();
+  });
+  $("choosePhotoImportBtn").addEventListener("click", () => {
+    $("addBookChoiceDialog").close();
+    bookshelfImport.open();
+  });
+  $("addBookChoiceDialog").addEventListener("click", event => {
+    if (event.target === $("addBookChoiceDialog")) $("addBookChoiceDialog").close();
+  });
   $("closeDialog").addEventListener("click", () => bookForm.closeDialog());
   $("cancelDialog").addEventListener("click", () => bookForm.closeDialog());
 
