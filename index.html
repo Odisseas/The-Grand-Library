@@ -336,10 +336,14 @@
     <div class="bookshelf-import__shell">
       <header class="bookshelf-import__header">
         <div><p class="eyebrow">THE ROYAL ARCHIVE · BULK ADD</p><h2 id="bookshelfImportTitle">Import from photos</h2><p>Let Gemini identify the books. You review every record before anything enters the library.</p></div>
-        <button class="icon-button" id="bookshelfImportClose" type="button" aria-label="Close photo import">×</button>
+        <div class="bookshelf-import__header-actions">
+          <button class="button button-quiet bookshelf-import__back" id="bookshelfImportBack" type="button">← Add options</button>
+          <button class="icon-button" id="bookshelfImportClose" type="button" aria-label="Close photo import">×</button>
+        </div>
       </header>
 
-      <div class="bookshelf-import__body">
+      <div class="bookshelf-import__body" id="bookshelfImportBody">
+        <div id="bookshelfImportInputStage">
         <section class="bookshelf-import__setup">
           <div class="bookshelf-import__section-heading"><span class="bookshelf-import__step">01</span><div><h3>Connect to Gemini</h3><p>Your key is sent directly to Google from this browser. It is never sent to Supabase or stored in this repository.</p></div></div>
           <label class="bookshelf-import__field" for="bookshelfGeminiKey"><span>Gemini API key</span><input id="bookshelfGeminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your Google AI Studio API key"></label>
@@ -365,15 +369,30 @@
           </div>
           <div class="bookshelf-import__progress" id="bookshelfImportProgress" hidden><span></span></div>
         </section>
+        </div>
 
         <section class="bookshelf-import__results" id="bookshelfImportResults" hidden>
-          <div class="bookshelf-import__section-heading"><span class="bookshelf-import__step">03</span><div><h3>Review identified books</h3><p>Correct titles and classifications, then choose which records to add.</p></div></div>
+          <div class="bookshelf-import__review-heading">
+            <div class="bookshelf-import__section-heading"><span class="bookshelf-import__step">03</span><div><h3>Review identified books</h3><p>Correct titles and classifications, then choose which records to add.</p></div></div>
+            <button class="button button-quiet" id="bookshelfImportBackToPhotos" type="button">← Back to photos</button>
+          </div>
           <div class="bookshelf-import__results-toolbar"><strong id="bookshelfImportCount"></strong><button class="button button-quiet" id="bookshelfImportEnrich" type="button">Find catalogue details</button></div>
           <p class="bookshelf-import__catalogue-note">Google Books and Open Library will be used for edition details such as publication year and page count. AI does not invent these fields.</p>
           <div class="bookshelf-import__book-list" id="bookshelfImportBookList"></div>
           <div class="bookshelf-import__unknown" id="bookshelfImportUnknown"></div>
           <p class="bookshelf-import__image-notes" id="bookshelfImportImageNotes"></p>
           <div class="bookshelf-import__save-row"><button class="button button-primary" id="bookshelfImportSave" type="button" disabled>Select books to add</button><span>Nothing is saved until you approve it.</span></div>
+        </section>
+
+        <section class="bookshelf-import__success" id="bookshelfImportSuccess" hidden>
+          <div class="bookshelf-import__success-mark" aria-hidden="true">✓</div>
+          <p class="eyebrow">THE SHELVES HAVE GROWN</p>
+          <h3>Books added successfully</h3>
+          <p><strong id="bookshelfImportSuccessCount">0</strong> books have been added to the library.</p>
+          <div class="bookshelf-import__success-actions">
+            <button class="button button-primary" id="bookshelfImportAnother" type="button">Import another batch</button>
+            <button class="button button-quiet" id="bookshelfImportDone" type="button">Return to library</button>
+          </div>
         </section>
       </div>
     </div>
