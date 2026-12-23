@@ -343,9 +343,9 @@
         <section class="bookshelf-import__setup">
           <div class="bookshelf-import__section-heading"><span class="bookshelf-import__step">01</span><div><h3>Connect to Gemini</h3><p>Your key is sent directly to Google from this browser. It is never sent to Supabase or stored in this repository.</p></div></div>
           <label class="bookshelf-import__field" for="bookshelfGeminiKey"><span>Gemini API key</span><input id="bookshelfGeminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your Google AI Studio API key"></label>
-          <label class="bookshelf-import__check"><input id="bookshelfRememberKey" type="checkbox"><span><strong>Remember on this device</strong><small>Stores the key in this browser, scoped to your library account. Do not enable this on a shared device.</small></span></label>
+          <label class="bookshelf-import__check"><input id="bookshelfRememberKey" type="checkbox"><span><strong>Remember on this device</strong><small>Stores the key in this browser's local storage, scoped to your library account. It is not encrypted; do not enable this on a shared device.</small></span></label>
           <label class="bookshelf-import__check"><input id="bookshelfFreeConfirm" type="checkbox"><span><strong>Confirm free-tier use</strong><small>I have confirmed this Google project has billing disabled. I will not enable billing for this feature.</small></span></label>
-          <p class="bookshelf-import__notice"><strong>Zero-cost rule:</strong> this app cannot verify Google billing status. Use a free-tier project only. If Google asks you to enable billing or upgrade, stop. Photos are sent to Gemini for analysis; review Google's data-use terms before uploading private images.</p>
+          <p class="bookshelf-import__notice"><strong>Zero-cost rule:</strong> this app cannot verify Google billing status. Use a free-tier project only. If Google asks you to enable billing or upgrade, stop. Restrict the key to the Gemini API and this site's web origin where possible. Photos are sent to Gemini for analysis; review Google's data-use terms before uploading private images.</p>
         </section>
 
         <section class="bookshelf-import__photos-section">
@@ -356,7 +356,7 @@
           </div>
           <input id="bookshelfImportCameraInput" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" capture="environment">
           <input id="bookshelfImportFilesInput" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple>
-          <div class="bookshelf-import__photo-summary"><span id="bookshelfImportPhotoCount">0 of 6 photos</span><small>JPEG, PNG, WebP, HEIC or HEIF · 15 MB each · 35 MB total</small></div>
+          <div class="bookshelf-import__photo-summary"><span id="bookshelfImportPhotoCount">0 of 6 photos</span><small>JPEG, PNG, WebP, HEIC or HEIF · 13 MB per photo and combined</small></div>
           <div class="bookshelf-import__photos" id="bookshelfImportPhotos"></div>
           <div class="bookshelf-import__actions">
             <button class="button button-primary" id="bookshelfImportAnalyse" type="button" disabled>Analyse bookshelf</button>
