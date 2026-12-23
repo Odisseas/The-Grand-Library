@@ -6740,6 +6740,18 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
 
 /* Add Book entry point and responsive bookshelf import workflow */
 .add-book-choice-dialog,
+.bookshelf-import-dialog {
+  width: min(520px, calc(100vw - 28px));
+  max-width: 520px;
+  max-height: 92dvh;
+  overflow: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 28px 100px rgba(0,0,0,.38);
+}
 .isbn-scanner-dialog {
   width: min(520px, calc(100vw - 28px));
   max-width: 520px;
