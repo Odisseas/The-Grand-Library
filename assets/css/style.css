@@ -7414,3 +7414,94 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
   pointer-events: none;
   opacity: .68;
 }
+
+
+/* Guided stages for bookshelf import. */
+.bookshelf-import__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+.bookshelf-import__back {
+  min-height: 36px;
+  padding-inline: 10px;
+  white-space: nowrap;
+}
+.bookshelf-import__review-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.bookshelf-import__review-heading > .button {
+  flex: 0 0 auto;
+}
+.bookshelf-import__success {
+  min-height: 360px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: clamp(24px, 6vw, 56px) 18px;
+  text-align: center;
+}
+.bookshelf-import__success-mark {
+  display: grid;
+  width: 66px;
+  height: 66px;
+  place-items: center;
+  border: 1px solid color-mix(in oklch, var(--green, #43865b) 45%, var(--line));
+  border-radius: 50%;
+  background: color-mix(in oklch, var(--green, #43865b) 12%, var(--card));
+  color: var(--green, var(--text-soft));
+  font-size: 32px;
+}
+.bookshelf-import__success .eyebrow {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+}
+.bookshelf-import__success h3 {
+  margin: 0;
+  color: var(--wine);
+  font: 600 var(--type-heading-lg) / var(--leading-tight) var(--font-display);
+}
+.bookshelf-import__success > p:last-of-type {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: var(--type-base);
+}
+.bookshelf-import__success > p:last-of-type strong {
+  color: var(--ink);
+  font-size: 1.35em;
+}
+.bookshelf-import__success-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.bookshelf-import__success-actions .button {
+  min-height: 44px;
+}
+@media (max-width: 700px) {
+  .bookshelf-import__header-actions {
+    gap: 6px;
+  }
+  .bookshelf-import__back {
+    min-height: 34px;
+    padding-inline: 7px;
+    font-size: var(--type-micro);
+  }
+  .bookshelf-import__success {
+    min-height: 55dvh;
+  }
+  .bookshelf-import__success-actions {
+    width: 100%;
+  }
+  .bookshelf-import__success-actions .button {
+    width: 100%;
+  }
+}
