@@ -105,11 +105,23 @@ export function createCatalogueView({ $, coverManager, statusHues, onDraw = () =
     });
   }
 
-  function render(books, settings, isLibraryEmpty = false, completedBookIds = new Set()) {
+  function render(books, settings, isLibraryEmpty = false, completedBookIds = new Set(), options = {}) {
     initialise();
+
+    const currentPage = options.preservePage ? dataTable.page() : 0;
+    const pageLength = dataTable.page.len();
+
     dataTable.clear();
     dataTable.rows.add(books.map(book => createBookRow(book, settings, completedBookIds)));
-    dataTable.draw();
+
+    if (options.preservePage) {
+      const lastPage = pageLength > 0
+        ? Math.max(0, Math.ceil(books.length / pageLength) - 1)
+        : 0;
+      dataTable.page(Math.min(currentPage, lastPage)).draw(false);
+    } else {
+      dataTable.draw();
+    }
   }
 
   return { render };
