@@ -76,7 +76,7 @@ export function createBookDetailsController({
       if (!data) throw new Error("Catalogue publication date was not saved.");
 
       updateBook(data);
-      renderLibrary();
+      renderLibrary({ preservePage: true });
     } catch (error) {
       console.warn("Could not save catalogue publication date:", error);
     }
@@ -121,7 +121,7 @@ export function createBookDetailsController({
       if (getActiveDetailBookId() === book.id && $("detailsDialog").open) {
         renderBookIdentity(data);
       }
-      renderLibrary();
+      renderLibrary({ preservePage: true });
       toast(`${field === "title" ? "Title" : "Author"} corrected and saved.`);
     } catch (error) {
       console.warn("Book identity correction failed:", error);
@@ -302,7 +302,7 @@ export function createBookDetailsController({
       detailUI.renderPersonalDetails(data);
       detailUI.renderClassificationSuggestions(data, activeMetadata);
       readingController.loadReadingHistory(book.id);
-      renderLibrary();
+      renderLibrary({ preservePage: true });
       toast("Classification saved to the shared library.");
     } catch (error) {
       console.warn("Book classification update failed:", error);

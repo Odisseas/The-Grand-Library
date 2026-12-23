@@ -298,8 +298,8 @@ const appController = createAppController({
   }
 });
 
-function render() {
-  libraryView.render();
+function render(options = {}) {
+  libraryView.render(options);
   if (!$("dashboardPage").hidden) dashboard.render();
 }
 

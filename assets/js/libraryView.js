@@ -206,7 +206,7 @@ export function createLibraryView({
     $("sortDirectionLabel").textContent = ascending ? "Ascending" : "Descending";
   }
 
-  function render() {
+  function render(options = {}) {
     const books = getBooks();
     const settings = getSettings();
     const completedBookIds = getCompletedBookIds();
@@ -248,7 +248,7 @@ export function createLibraryView({
     $("emptyState").hidden = filtered.length !== 0 || books.length !== 0;
 
     setVisibleBooks(filtered);
-    viewCoordinator.render(filtered, settings, books.length === 0, completedBookIds);
+    viewCoordinator.render(filtered, settings, books.length === 0, completedBookIds, options);
     updateClearFiltersVisibility();
     persistState();
   }
