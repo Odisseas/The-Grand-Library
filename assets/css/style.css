@@ -7408,3 +7408,9 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
     display: grid;
   }
 }
+
+.bookshelf-import-dialog.is-busy .bookshelf-import__dropzone,
+.bookshelf-import-dialog.is-busy .bookshelf-import__book-list {
+  pointer-events: none;
+  opacity: .68;
+}
