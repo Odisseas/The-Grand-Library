@@ -297,31 +297,6 @@ export function createBookshelfImportController({
     return result;
   }
 
-  async function fetchGeminiResponse(modelId, key, requestBody) {
-    const maxAttempts = 3;
-
-    for (let attempt = 0; attempt < maxAttempts; attempt++) {
-      const response = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelId) + ":generateContent",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": key
-          },
-          body: JSON.stringify(requestBody)
-        }
-      );
-
-      if (response.status !== 503 || attempt === maxAttempts - 1) {
-        return response;
-      }
-
-      const delay = 1000 * (2 ** attempt);
-      setStatus("Google is temporarily overloaded. Retrying in " + Math.round(delay / 1000) + " second(s)…", "warning");
-      await new Promise(resolve => setTimeout(resolve, delay));
-    }
-  }
 
   function deduplicateBooks(items) {
     const unique = new Map();
@@ -384,15 +359,25 @@ export function createBookshelfImportController({
 
       const modelId = selectedModelId();
       setStatus("Gemini is identifying the books using " + modelId + "…");
-      const response = await fetchGeminiResponse(modelId, key, {
-        contents: [{ role: "user", parts }],
-        generationConfig: {
-          temperature: 0.15,
-          maxOutputTokens: 8192,
-          responseMimeType: "application/json",
-          responseSchema
+      const response = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelId) + ":generateContent",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": key
+          },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts }],
+            generationConfig: {
+              temperature: 0.15,
+              maxOutputTokens: 8192,
+              responseMimeType: "application/json",
+              responseSchema
+            }
+          })
         }
-      });
+      );
 
       const raw = await response.text();
       let data;
@@ -401,7 +386,7 @@ export function createBookshelfImportController({
 
       if (!response.ok) {
         if (response.status === 503) {
-          throw new Error("Google is still overloaded after three attempts. Your photos are still loaded. Select the alternative model above and try again. Do not enable billing.");
+          throw new Error("Google is temporarily overloaded. This request was attempted once; repeated 503 retries can consume your daily request allowance. Your photos are still loaded. Wait before trying again, or switch to the alternative model if it has available quota. Do not enable billing.");
         }
         if (response.status === 429) {
           throw new Error("This model has reached a rate limit or quota. Your photos are still loaded. Check the free-tier limits or try the alternative model. Do not enable billing.");
