@@ -26,8 +26,8 @@ export function createBookshelfImportController({
   const acceptedTypes = new Set([
     "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"
   ]);
-  const maxFileSize = 15 * 1024 * 1024;
-  const maxTotalSize = 35 * 1024 * 1024;
+  const maxFileSize = 13 * 1024 * 1024;
+  const maxTotalSize = 13 * 1024 * 1024;
   const maxPhotos = 6;
   const modelId = "gemini-3.8-flash";
 
@@ -94,7 +94,7 @@ export function createBookshelfImportController({
 
     renderPhotos();
     if (rejected) {
-      setStatus(`${rejected} photo(s) were skipped. Each photo must be under 15 MB; the batch limit is 35 MB and six photos.`, "warning");
+      setStatus(`${rejected} photo(s) were skipped. Each photo must be under 13 MB; the combined batch limit is 13 MB and six photos.`, "warning");
     } else if (state.photos.length) {
       setStatus(`${state.photos.length} photo(s) ready for analysis.`, "success");
     }
@@ -356,7 +356,12 @@ export function createBookshelfImportController({
         throw new Error(detail + ". Check the model, key permissions and free-tier availability. Do not enable billing to resolve this.");
       }
 
-      const parsed = JSON.parse(extractResponseText(data));
+      let parsed;
+      try {
+        parsed = JSON.parse(extractResponseText(data));
+      } catch {
+        throw new Error("Gemini's response was incomplete or invalid. Try fewer photos in one batch.");
+      }
       if (!Array.isArray(parsed.books) || !Array.isArray(parsed.unidentified_books)) {
         throw new Error("The response did not contain the expected book list.");
       }
@@ -438,12 +443,16 @@ export function createBookshelfImportController({
     return { label, input };
   }
 
+  function destroyBookPickers(book) {
+    book._subgenrePicker?.destroy();
+    book._themePicker?.destroy();
+    book._subgenrePicker = null;
+    book._themePicker = null;
+  }
+
   function renderResults() {
     const host = $("bookshelfImportBookList");
-    state.books.forEach(book => {
-      book._subgenrePicker?.destroy();
-      book._themePicker?.destroy();
-    });
+    state.books.forEach(destroyBookPickers);
     host.replaceChildren();
     const taxonomy = taxonomyLists();
 
@@ -548,7 +557,9 @@ export function createBookshelfImportController({
       remove.className = "bookshelf-import__text-button";
       remove.textContent = "Remove";
       remove.addEventListener("click", () => {
-        state.books.splice(index, 1);
+        destroyBookPickers(book);
+        const currentIndex = state.books.indexOf(book);
+        if (currentIndex >= 0) state.books.splice(currentIndex, 1);
         renderResults();
       });
       footer.append(position, remove);
@@ -692,6 +703,7 @@ export function createBookshelfImportController({
       if (original) original._saved = true;
     }
 
+    state.books.filter(book => book._saved).forEach(destroyBookPickers);
     state.books = state.books.filter(book => !book._saved);
     renderResults();
     renderLibrary();
