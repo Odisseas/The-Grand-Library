@@ -233,7 +233,7 @@ function scoreMatch(book, title, authors = []) {
 
   // Do not match recordings, soundtracks, study guides or other companion
   // products merely because their titles contain the name of the book.
-  const nonBookProduct = /\\b(recordings?|soundtracks?|audiobooks?|audio books?|study guides?|companions?|summaries|book summaries)\\b/i;
+  const nonBookProduct = /\b(recordings?|soundtracks?|audiobooks?|audio books?|study guides?|companions?|summaries|book summaries)\b/i;
   if (nonBookProduct.test(found)) return 0;
 
   const author = normaliseTitle(book.author);
