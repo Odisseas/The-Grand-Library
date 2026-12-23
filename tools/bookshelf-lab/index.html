@@ -33,7 +33,7 @@ button.danger{background:#39282b;border-color:#684047;color:#f0b5b5}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .preview-wrap{display:none;margin-top:14px;align-items:center;gap:15px}.preview-wrap.visible{display:flex}
 .preview{width:132px;height:104px;object-fit:contain;background:#0d1017;border:1px solid var(--line);border-radius:9px}
-.preview-meta{min-width:0;color:var(--muted);font-size:.82rem;overflow-wrap:anywhere}
+.preview-meta{min-width:0;color:var(--muted);font-size:.82rem;overflow-wrap:anywhere}.preview-unavailable{width:132px;height:104px;display:grid;place-items:center;text-align:center;padding:10px;background:#0d1017;border:1px dashed var(--line);border-radius:9px;color:var(--gold);font-size:.8rem}
 .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:17px}
 .status{color:var(--muted);font-size:.84rem;min-height:1.4em}.status.error{color:var(--red)}.status.success{color:var(--green)}
 .progress{height:3px;background:#30394a;border-radius:9px;overflow:hidden;margin-top:12px;display:none}.progress.visible{display:block}.progress i{display:block;height:100%;width:35%;background:var(--gold);animation:move 1.2s ease-in-out infinite alternate}
@@ -81,10 +81,10 @@ footer{color:#747d90;font-size:.75rem;text-align:center;margin-top:26px}
 
 <section class="panel" aria-labelledby="photo-title">
   <h2 id="photo-title">2. Choose a bookshelf photo</h2>
-  <p class="sub">Start with one original photo. JPEG, PNG and WebP are supported; the image is sent directly to Google's Gemini API and is not uploaded to this repository.</p>
-  <label class="dropzone" for="photo"><strong>Choose image or drop it here</strong><span>One image · up to 15 MB · original resolution is preserved</span></label>
-  <input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
-  <div class="preview-wrap" id="previewWrap"><img class="preview" id="preview" alt="Selected bookshelf preview"><div class="preview-meta" id="fileMeta"></div></div>
+  <p class="sub">Start with one original photo. JPEG, PNG, WebP, HEIC and HEIF are supported; the original file is sent directly to Gemini.</p>
+  <label class="dropzone" for="photo"><strong>Choose image or drop it here</strong><span>One image · JPEG, PNG, WebP, HEIC or HEIF · up to 15 MB</span></label>
+  <input id="photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
+  <div class="preview-wrap" id="previewWrap"><img class="preview" id="preview" alt="Selected bookshelf preview"><div class="preview-unavailable" id="previewUnavailable" hidden>HEIC / HEIF<br>Preview unavailable</div><div class="preview-meta" id="fileMeta"></div></div>
   <div class="actions"><button id="analyze" type="button" disabled>Analyse bookshelf</button><span class="status" id="status" role="status" aria-live="polite">Add your API key, confirm free-tier status and choose a photo.</span></div>
   <div class="progress" id="progress"><i></i></div>
 </section>
@@ -102,7 +102,7 @@ footer{color:#747d90;font-size:.75rem;text-align:center;margin-top:26px}
 (function(){
 "use strict";
 const $ = id => document.getElementById(id);
-const state = { file:null, imageUrl:null, result:null, busy:false };
+const state = { file:null, mimeType:null, imageUrl:null, result:null, busy:false };
 const promptText = [
 "Analyse this photograph of a bookshelf. Identify individual physical books visible in the image.",
 "Work from left to right across the photograph. Identify individual books, not just series.",
@@ -139,15 +139,26 @@ $("freeConfirm").addEventListener("change",updateReady);
 $("toggleKey").addEventListener("click",function(){
   const field=$("apiKey");field.type=field.type==="password"?"text":"password";this.textContent=field.type==="password"?"Show":"Hide";
 });
+function getImageMimeType(file){
+  const extension=(file.name.split(".").pop()||"").toLowerCase();
+  const byExtension={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",heic:"image/heic",heif:"image/heif"};
+  const supported=["image/jpeg","image/png","image/webp","image/heic","image/heif"];
+  if(supported.includes(file.type))return file.type;
+  return byExtension[extension]||null;
+}
 function acceptFile(file){
   if(!file)return;
-  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){setStatus("Please choose a JPEG, PNG or WebP image.","error");return;}
+  const mimeType=getImageMimeType(file);
+  if(!mimeType){setStatus("Please choose a JPEG, PNG, WebP, HEIC or HEIF image.","error");return;}
   if(file.size>15*1024*1024){setStatus("This image is over 15 MB. Choose a smaller original or export a resized copy.","error");return;}
-  state.file=file;
+  state.file=file;state.mimeType=mimeType;
   if(state.imageUrl)URL.revokeObjectURL(state.imageUrl);
-  state.imageUrl=URL.createObjectURL(file);
-  $("preview").src=state.imageUrl;
-  $("fileMeta").textContent=file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB · "+file.type;
+  const canPreview=["image/jpeg","image/png","image/webp"].includes(mimeType);
+  $("preview").hidden=!canPreview;
+  $("previewUnavailable").hidden=canPreview;
+  if(canPreview){state.imageUrl=URL.createObjectURL(file);$("preview").src=state.imageUrl;}
+  else{state.imageUrl=null;$("preview").removeAttribute("src");}
+  $("fileMeta").textContent=file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB · "+mimeType+(canPreview?"":" · original HEIC/HEIF will be sent without conversion");
   $("previewWrap").classList.add("visible");
   setStatus("Photo ready. Check your key and free-tier confirmation, then analyse.","success");
   updateReady();
@@ -189,7 +200,7 @@ async function analyse(){
       body:JSON.stringify({
         contents:[{role:"user",parts:[
           {text:promptText},
-          {inlineData:{mimeType:state.file.type,data:base64}}
+          {inlineData:{mimeType:state.mimeType,data:base64}}
         ]}],
         generationConfig:{temperature:0.15,maxOutputTokens:8192,responseMimeType:"application/json",responseSchema:responseSchema}
       })
