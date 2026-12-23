@@ -300,14 +300,20 @@ function canonicalIsbn(value) {
   return base + String((10 - (sum % 10)) % 10);
 }
 
+function isbnIdentifierMatches(value, isbn) {
+  const candidate = normaliseIsbn(value);
+  return candidate === isbn ||
+    (isValidIsbn10(candidate) && canonicalIsbn(candidate) === isbn);
+}
+
 function googleIsbnMatches(info, isbn) {
   return (info.industryIdentifiers || []).some(item =>
-    normaliseIsbn(item.identifier) === isbn
+    isbnIdentifierMatches(item.identifier, isbn)
   );
 }
 
 function openLibraryIsbnMatches(doc, isbn) {
-  return (doc.isbn || []).some(value => normaliseIsbn(value) === isbn);
+  return (doc.isbn || []).some(value => isbnIdentifierMatches(value, isbn));
 }
 
 // ISBN lookups are edition-specific: accept only records that explicitly
