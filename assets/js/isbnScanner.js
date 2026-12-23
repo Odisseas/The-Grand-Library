@@ -89,10 +89,15 @@ export function createIsbnScannerController({ $, onScan, toast, onOpen, onClose 
       }
 
       detector = new window.BarcodeDetector({ formats: ["ean_13"] });
-      stream = await navigator.mediaDevices.getUserMedia({
+      const cameraStream = await navigator.mediaDevices.getUserMedia({
         audio: false,
         video: { facingMode: { ideal: "environment" } }
       });
+      if (!dialog.open) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        return;
+      }
+      stream = cameraStream;
       video.srcObject = stream;
       await video.play();
       setStatus("Camera ready. Hold the book barcode inside the frame.");
