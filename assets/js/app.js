@@ -212,11 +212,12 @@ const isbnScanner = createIsbnScannerController({
     }
 
     let metadata = null;
+    let lookupError = null;
     try {
       metadata = await lookupBookByIsbn(isbn);
     } catch (error) {
+      lookupError = error;
       console.warn("ISBN catalogue lookup failed:", error);
-      toast("The ISBN was read, but the catalogue lookup failed. You can complete the record manually.");
     }
 
     if (metadata?.title) {
@@ -229,10 +230,14 @@ const isbnScanner = createIsbnScannerController({
         publicationYear: String(metadata.publishedDate || "").slice(0, 4),
         pages: metadata.pageCount || ""
       });
-      toast("Edition found. Review the details before saving.");
+      renderIsbnCataloguePreview(metadata, isbn);
+      toast("Edition found. Catalogue details have been loaded for review.");
     } else {
       openBookForm({ isbn });
-      toast("ISBN captured. No exact catalogue record was found; complete the details manually.");
+      renderIsbnCataloguePreview(null, isbn, lookupError);
+      toast(lookupError
+        ? "ISBN captured, but catalogue lookup was unsuccessful. You can still add the book manually."
+        : "ISBN captured, but neither catalogue has an exact record. You can still add the book manually.");
     }
   }
 });
@@ -277,6 +282,59 @@ function toast(message) {
   toast.timer = setTimeout(() => el.classList.remove("show"), 2600);
 }
 
+function renderIsbnCataloguePreview(metadata, isbn, lookupError = null) {
+  const host = $("isbnCataloguePreview");
+  if (!host) return;
+
+  if (!metadata?.title) {
+    host.innerHTML = `
+      <div class="isbn-catalogue-preview__heading">
+        <strong>ISBN captured: ${escapeHtml(isbn)}</strong>
+        <span class="isbn-catalogue-preview__status">No exact catalogue record loaded</span>
+      </div>
+      <p>${lookupError
+        ? "The catalogue services could not complete the lookup. The ISBN is saved in the form; you can fill in the remaining details manually."
+        : "Neither catalogue returned an exact edition match. The ISBN is saved in the form; you can fill in the remaining details manually."}</p>
+    `;
+    host.hidden = false;
+    return;
+  }
+
+  const cover = /^https:\/\//i.test(metadata.cover || "")
+    ? `<img class="isbn-catalogue-preview__cover" src="${escapeHtml(metadata.cover)}" alt="Cover of ${escapeHtml(metadata.title)}">`
+    : "";
+  const metaItems = [
+    ["Publisher", metadata.publisher],
+    ["Published", metadata.publishedDate],
+    ["Pages", metadata.pageCount],
+    ["Language", metadata.language],
+    ["ISBN", isbn]
+  ].filter(([, value]) => value).map(([label, value]) =>
+    `<div><span>${escapeHtml(label)}</span><strong>${escapeHtml(String(value))}</strong></div>`
+  ).join("");
+  const categories = (metadata.categories || []).filter(Boolean);
+  const sources = metadata.lookupProviders?.join(" + ") || metadata.source || "Book catalogue";
+  const warnings = metadata.lookupWarnings?.length
+    ? `<p class="isbn-catalogue-preview__warning">One catalogue was unavailable: ${escapeHtml(metadata.lookupWarnings.join(", "))}. Details shown are from the successful lookup.</p>`
+    : "";
+  const synopsis = metadata.description
+    ? `<details class="isbn-catalogue-preview__synopsis"><summary>Read synopsis</summary><p>${escapeHtml(metadata.description)}</p></details>`
+    : "";
+
+  host.innerHTML = `
+    <div class="isbn-catalogue-preview__heading">
+      ${cover}
+      <div><span class="eyebrow">EXACT ISBN MATCH</span><strong>${escapeHtml(metadata.title)}</strong><small>Found in ${escapeHtml(sources)}</small></div>
+    </div>
+    <div class="isbn-catalogue-preview__facts">${metaItems}</div>
+    ${categories.length ? `<p class="isbn-catalogue-preview__categories"><span>Catalogue categories</span>${escapeHtml(categories.join(" · "))}</p>` : ""}
+    ${synopsis}
+    ${warnings}
+    <p class="isbn-catalogue-preview__note">These are catalogue details for review. The title, author, publication year, page count and ISBN have been filled into the form; the remaining catalogue information will remain available in the book's details.</p>
+  `;
+  host.hidden = false;
+}
+
 function openAddBookChooser() {
   interaction.playSound("open");
   $("addBookChoiceDialog").showModal();
@@ -286,6 +344,11 @@ function openAddBookChooser() {
 
 function openBookForm(book, focusField = null) {
   interaction.playSound("open");
+  const preview = $("isbnCataloguePreview");
+  if (preview) {
+    preview.hidden = true;
+    preview.innerHTML = "";
+  }
   bookForm.openDialog(book, focusField);
   interaction.syncCursorLayer();
   syncToastLayer();
