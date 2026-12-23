@@ -206,6 +206,8 @@ export function createBookshelfImportController({
       "Analyse all attached bookshelf photographs and identify individual physical books.",
       "The photos may show overlapping parts of the same shelf. Work left to right in each photo, and do not list the same physical book twice if it appears in more than one photo.",
       "For each identifiable book return its title, author, series, volume, genre, subgenres, themes, confidence and brief visual evidence.",
+      "CRITICAL TITLE RULE: reproduce each book's title exactly as printed on the physical book, preserving its original language, alphabet, spelling and diacritics. Do NOT translate, transliterate, romanise, anglicise or replace the printed title with a better-known international title, even when you recognise the work.",
+      "If a title is partly obscured or difficult to read, transcribe only what is visibly supported and lower confidence. Never guess a translated title to fill gaps. Keep the title in the script shown on the book cover or spine.",
       "Classify using ONLY the exact existing values supplied below. Do not invent, paraphrase or create new taxonomy labels. If no existing value fits, use null for genre and an empty array for subgenres or themes.",
       "Genre must be one existing genre. Select up to three existing subgenres and up to five existing themes. Themes should be meaningful subject or narrative themes, not plot summaries.",
       "Do not provide summaries, descriptions of the plot, character lists, ISBNs, page counts, publishers or publication dates. Those will be looked up separately from book catalogues.",

@@ -229,18 +229,37 @@ function cleanDescription(value) {
 function scoreMatch(book, title, authors = []) {
   const wanted = normaliseTitle(book.title);
   const found = normaliseTitle(title);
+  if (!wanted || !found) return 0;
 
-  let score = found === wanted ? 10 : (found.includes(wanted) || wanted.includes(found) ? 5 : 0);
+  // Do not match recordings, soundtracks, study guides or other companion
+  // products merely because their titles contain the name of the book.
+  const nonBookProduct = /\b(recordings?|soundtracks?|audiobooks?|audio books?|study guides?|companions?|summaries|book summaries)\b/i;
+  if (nonBookProduct.test(found)) return 0;
 
   const author = normaliseTitle(book.author);
-  if (author && authors.some(a => {
-    const candidate = normaliseTitle(a);
-    return candidate && (candidate.includes(author) || author.includes(candidate));
-  })) {
-    score += 3;
+  const authorMatches = !author || authors.some(name => {
+    const candidate = normaliseTitle(name);
+    return candidate && (candidate === author ||
+      candidate.includes(author) || author.includes(candidate));
+  });
+
+  // When the scanned book has an author, require the catalogue record to
+  // agree. A title-only fallback search is useful for discovery, but must
+  // never make an unrelated author/product acceptable.
+  if (!authorMatches) return 0;
+
+  if (found === wanted) return author ? 13 : 10;
+
+  // Permit a modest subtitle/edition suffix only when the author also agrees.
+  // Reject broad substring matches where the catalogue title is substantially
+  // longer or shorter than the title read from the physical book.
+  const containsTitle = found.includes(wanted) || wanted.includes(found);
+  const lengthRatio = Math.min(found.length, wanted.length) / Math.max(found.length, wanted.length);
+  if (containsTitle && authorMatches && lengthRatio >= 0.72) {
+    return author ? 8 : 5;
   }
 
-  return score;
+  return 0;
 }
 
 async function fetchJsonWithTimeout(url, timeoutMs = 9000) {
