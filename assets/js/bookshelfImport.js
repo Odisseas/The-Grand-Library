@@ -45,6 +45,8 @@ export function createBookshelfImportController({
   function setBusy(value) {
     state.busy = value;
     $("bookshelfImportClose").disabled = value;
+    $("bookshelfImportCameraInput").disabled = value;
+    $("bookshelfImportFilesInput").disabled = value;
     $("bookshelfImportAnalyse").disabled = value || !state.photos.length;
     $("bookshelfImportEnrich").disabled = value || !state.books.length;
     $("bookshelfImportSave").disabled = value || !state.books.some(book => book._selected);
