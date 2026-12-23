@@ -428,6 +428,7 @@
   <dialog id="bookDialog" class="book-dialog"><form id="bookForm" method="dialog">
     <div class="dialog-heading"><div><p class="eyebrow">LIBRARY RECORD</p><h2 id="dialogTitle">Add a book</h2></div><button class="icon-button" type="button" id="closeDialog" aria-label="Close">×</button></div>
     <input type="hidden" id="bookId">
+    <section id="isbnCataloguePreview" class="isbn-catalogue-preview" hidden aria-live="polite"></section>
     <div class="form-grid">
       <label class="field field-wide book-title-autocomplete">Book title *<input id="title" required maxlength="300" placeholder="Start typing a title…" autocomplete="off" aria-autocomplete="list" aria-controls="bookSuggestions"><div id="bookSuggestions" class="book-suggestions" role="listbox" aria-label="Book suggestions" hidden></div><small class="book-autocomplete-hint">Suggestions from Google Books and Open Library · choose an author first to narrow the results.</small></label>
       <label class="field">ISBN<input id="isbn" maxlength="17" inputmode="text" placeholder="ISBN-13 or ISBN-10"><small>Identifies this specific edition.</small></label>
