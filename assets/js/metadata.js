@@ -299,7 +299,7 @@ function openLibraryIsbnMatches(doc, isbn) {
 // contain the requested identifier, never a title-similarity substitute.
 export async function lookupBookByIsbn(value) {
   const isbn = normaliseIsbn(value);
-  if (!/^\\d{10}$/.test(isbn) && !isValidIsbn13(isbn)) {
+  if (!/^\d{10}$/.test(isbn) && !isValidIsbn13(isbn)) {
     throw new Error("Enter a valid ISBN-10 or ISBN-13.");
   }
 
