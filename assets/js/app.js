@@ -13,6 +13,7 @@ import { createCoverManager } from "./covers.js";
 import { createBookDetailsRenderer } from "./details.js";
 import { createReadingController } from "./readingController.js";
 import { createBookFormController } from "./bookForm.js";
+import { createBookshelfImportController } from "./bookshelfImport.js";
 import { createFilterController } from "./filters.js";
 import { createBookDetailsController } from "./bookDetailsController.js";
 import { createLibraryView } from "./libraryView.js";
@@ -192,12 +193,28 @@ const bookForm = createBookFormController({
   toast
 });
 
+const bookshelfImport = createBookshelfImportController({
+  $,
+  getSettings: () => settings,
+  getBooks: () => books,
+  getSupabaseClient: () => supabaseClient,
+  getActiveUserId: () => activeUserId,
+  onSaved: (data, existingIndex) => {
+    if (existingIndex >= 0) books[existingIndex] = data;
+    else books.push(data);
+  },
+  renderLibrary: render,
+  toast,
+  onOpen: () => { interaction.syncCursorLayer(); syncToastLayer(); },
+  onClose: () => { interaction.syncCursorLayer(); syncToastLayer(); }
+});
+
 
 function fillSelect(id, items, placeholder="— Select —") { const el=$(id), values=optionsFrom(items); el.innerHTML=`<option value="">${escapeHtml(placeholder)}</option>`+values.map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join(""); }
 
 
 function activeDialog() {
-  return [$("detailsDialog"), $("bookDialog"), $("historicalReadDialog"), $("confirmationDialog")].filter(dialog => dialog.open).pop() || null;
+  return [$("detailsDialog"), $("bookDialog"), $("addBookChoiceDialog"), $("bookshelfImportDialog"), $("historicalReadDialog"), $("confirmationDialog")].filter(dialog => dialog.open).pop() || null;
 }
 
 function syncToastLayer() {
@@ -214,6 +231,13 @@ function toast(message) {
   el.classList.add("show");
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function openAddBookChooser() {
+  interaction.playSound("open");
+  $("addBookChoiceDialog").showModal();
+  interaction.syncCursorLayer();
+  syncToastLayer();
 }
 
 function openBookForm(book, focusField = null) {
@@ -341,6 +365,8 @@ wireAppEventHandlers({
   account,
   render,
   openBookForm,
+  openAddBookChooser,
+  bookshelfImport,
   openBookDetails,
   deleteBook,
   exportJson,
