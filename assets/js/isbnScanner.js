@@ -43,9 +43,25 @@ export function createIsbnScannerController({ $, onScan, toast, onOpen, onClose 
     detecting = false;
   }
 
+  function updateLookupAvailability() {
+    const isbn = normaliseIsbn($("isbnManualInput").value);
+    const valid = isValidIsbn13(isbn) || isValidIsbn10(isbn);
+    $("isbnManualLookup").disabled = !valid;
+    return { isbn, valid };
+  }
+
+  function updateInputStatus() {
+    const { isbn, valid } = updateLookupAvailability();
+    if (!isbn) setStatus("Scan a barcode or enter an ISBN manually.");
+    else if (valid) setStatus("ISBN checksum is valid. Check the digits, then look up this edition.");
+    else if (isbn.length === 13) setStatus("The ISBN-13 checksum is invalid. Check the digits against the printed number.");
+    else if (isbn.length === 10) setStatus("The ISBN-10 checksum is invalid. Check the digits against the printed number.");
+    else setStatus(`Enter a complete ISBN-13 (13 digits) or ISBN-10 (10 characters). Currently: ${isbn.length}.`);
+  }
+
   async function scanFrame() {
-    if (!dialog.open || !detector || !video.videoWidth) {
-      if (dialog.open) animationFrame = requestAnimationFrame(scanFrame);
+    if (!dialog.open || !detector || !video.videoWidth || handlingResult) {
+      if (dialog.open && !handlingResult) animationFrame = requestAnimationFrame(scanFrame);
       return;
     }
 
@@ -57,8 +73,11 @@ export function createIsbnScannerController({ $, onScan, toast, onOpen, onClose 
         if (isbn && !handlingResult) {
           handlingResult = true;
           stopCamera();
-          dialog.close();
-          await onScan(isbn);
+          $("isbnManualInput").value = isbn;
+          updateLookupAvailability();
+          setStatus("Barcode detected. Check every digit against the printed ISBN; correct any mistakes before lookup.");
+          $("isbnManualInput").focus();
+          $("isbnManualInput").select();
           return;
         }
       } catch (error) {
@@ -69,7 +88,7 @@ export function createIsbnScannerController({ $, onScan, toast, onOpen, onClose 
       }
     }
 
-    if (dialog.open) animationFrame = requestAnimationFrame(scanFrame);
+    if (dialog.open && !handlingResult) animationFrame = requestAnimationFrame(scanFrame);
   }
 
   async function startCamera() {
@@ -113,9 +132,11 @@ export function createIsbnScannerController({ $, onScan, toast, onOpen, onClose 
   }
 
   async function lookupManualIsbn() {
-    const isbn = normaliseIsbn($("isbnManualInput").value);
-    if (!isValidIsbn13(isbn) && !isValidIsbn10(isbn)) {
-      toast("Enter a valid ISBN-10 or ISBN-13.");
+    const { isbn, valid } = updateLookupAvailability();
+    if (!valid) {
+      updateInputStatus();
+      toast("Enter a complete ISBN with a valid checksum.");
+      $("isbnManualInput").focus();
       return;
     }
     handlingResult = true;
@@ -127,6 +148,7 @@ export function createIsbnScannerController({ $, onScan, toast, onOpen, onClose 
   function open() {
     if (dialog.open) return;
     $("isbnManualInput").value = "";
+    $("isbnManualLookup").disabled = true;
     setStatus("Starting camera…");
     handlingResult = false;
     dialog.showModal();
@@ -141,6 +163,13 @@ export function createIsbnScannerController({ $, onScan, toast, onOpen, onClose 
 
   $("isbnScannerClose").addEventListener("click", close);
   $("isbnManualLookup").addEventListener("click", lookupManualIsbn);
+  $("isbnManualInput").addEventListener("input", () => {
+    if (stream) {
+      stopCamera();
+      handlingResult = true;
+    }
+    updateInputStatus();
+  });
   $("isbnManualInput").addEventListener("keydown", event => {
     if (event.key === "Enter") {
       event.preventDefault();
@@ -156,7 +185,7 @@ export function createIsbnScannerController({ $, onScan, toast, onOpen, onClose 
     if (document.hidden && dialog.open) {
       stopCamera();
       setStatus("Camera paused while the page is in the background.");
-    } else if (!document.hidden && dialog.open && !stream) {
+    } else if (!document.hidden && dialog.open && !stream && !handlingResult) {
       void startCamera();
     }
   });
