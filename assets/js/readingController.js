@@ -289,7 +289,7 @@ export function createReadingController({
       loadReadingHistory(data.id);
     }
   
-    renderLibrary();
+    renderLibrary({ preservePage: true });
     if (document.body.dataset.activePage === "dashboard") refreshDashboard();
     toast("Book completed! Reading session saved.");
   }
@@ -341,7 +341,7 @@ export function createReadingController({
       loadReadingHistory(data.id);
     }
   
-    renderLibrary();
+    renderLibrary({ preservePage: true });
     if (document.body.dataset.activePage === "dashboard") refreshDashboard();
   
     toast(data.readingStatus === "Completed"
@@ -389,7 +389,7 @@ export function createReadingController({
       await loadReadingHistory(data.id);
     }
   
-    renderLibrary();
+    renderLibrary({ preservePage: true });
   
     toast(action === "hold"
       ? "Book put on hold."
@@ -428,7 +428,7 @@ export function createReadingController({
       await loadReadingHistory(data.id);
     }
     
-    renderLibrary();
+    renderLibrary({ preservePage: true });
     toast("Re-reading started!");
   }
 
