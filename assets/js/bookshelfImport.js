@@ -783,6 +783,13 @@ export function createBookshelfImportController({
   $("bookshelfImportAnalyse").addEventListener("click", analysePhotos);
   $("bookshelfImportEnrich").addEventListener("click", enrichCatalogueDetails);
   $("bookshelfImportSave").addEventListener("click", saveSelectedBooks);
+  $("bookshelfRememberKey").addEventListener("change", () => {
+    if ($("bookshelfRememberKey").checked) return;
+    const storageName = keyStorageName();
+    if (storageName) {
+      try { localStorage.removeItem(storageName); } catch {}
+    }
+  });
 
   return { open, close };
 }
