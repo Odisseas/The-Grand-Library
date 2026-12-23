@@ -746,6 +746,7 @@ export function createBookshelfImportController({
 
   function open() {
     clearPhotos();
+    state.books.forEach(destroyBookPickers);
     state.books = [];
     state.unknown = [];
     state.imageNotes = "";
@@ -773,6 +774,11 @@ export function createBookshelfImportController({
   function close() {
     if (state.busy) return;
     clearPhotos();
+    state.books.forEach(destroyBookPickers);
+    state.books = [];
+    state.unknown = [];
+    state.imageNotes = "";
+    $("bookshelfImportResults").hidden = true;
     $("bookshelfGeminiKey").value = "";
     if ($("bookshelfImportDialog").open) $("bookshelfImportDialog").close();
     onClose();
