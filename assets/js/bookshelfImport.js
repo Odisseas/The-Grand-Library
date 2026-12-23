@@ -503,14 +503,16 @@ export function createBookshelfImportController({
       book._subgenrePicker = createSearchableMultiSelect({
         host: subgenreHost,
         placeholder: "Search subgenres…",
-        clearLabel: "Clear selection"
+        clearLabel: "Clear selection",
+        onChange: values => { book.subgenres = values; }
       });
       book._subgenrePicker.setOptions(taxonomy.subgenres);
       book._subgenrePicker.setValues(book.subgenres);
       book._themePicker = createSearchableMultiSelect({
         host: themeHost,
         placeholder: "Search themes…",
-        clearLabel: "Clear selection"
+        clearLabel: "Clear selection",
+        onChange: values => { book.themes = values; }
       });
       book._themePicker.setOptions(taxonomy.themes);
       book._themePicker.setValues(book.themes);
@@ -751,7 +753,8 @@ export function createBookshelfImportController({
 
   $("bookshelfImportClose").addEventListener("click", close);
   $("bookshelfImportDialog").addEventListener("cancel", event => {
-    if (state.busy) event.preventDefault();
+    event.preventDefault();
+    if (!state.busy) close();
   });
   $("bookshelfImportDialog").addEventListener("click", event => {
     if (event.target === $("bookshelfImportDialog") && !state.busy) close();
