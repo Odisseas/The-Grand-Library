@@ -179,9 +179,10 @@ export function createSearchableMultiSelect({
     search.focus();
   });
 
-  document.addEventListener("pointerdown", event => {
+  function handleDocumentPointerDown(event) {
     if (isOpen && !root.contains(event.target)) close();
-  });
+  }
+  document.addEventListener("pointerdown", handleDocumentPointerDown);
 
   root.addEventListener("keydown", event => {
     if (event.key === "Escape" && isOpen && event.target !== search) {
@@ -212,6 +213,12 @@ export function createSearchableMultiSelect({
     if (notify) onChange([]);
   }
 
+  function destroy() {
+    close();
+    document.removeEventListener("pointerdown", handleDocumentPointerDown);
+    root.remove();
+  }
+
   render();
-  return { setOptions, setValues, getValues, clear, close };
+  return { setOptions, setValues, getValues, clear, close, destroy };
 }
