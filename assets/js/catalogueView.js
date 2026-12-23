@@ -99,17 +99,6 @@ export function createCatalogueView({ $, coverManager, statusHues, onDraw = () =
         zeroRecords: "No books match your search or selected filters."
       },
       drawCallback: function () {
-        const api = this.api();
-        const pageInfo = api.page.info();
-
-        console.debug("[LIBRARY PAGINATION DIAGNOSTIC] DataTables draw", {
-          page: pageInfo.page + 1,
-          start: pageInfo.start,
-          end: pageInfo.end,
-          pageLength: pageInfo.length,
-          totalRows: pageInfo.recordsDisplay
-        });
-
         coverManager.observe($("bookRows"));
         onDraw();
       }
@@ -119,22 +108,8 @@ export function createCatalogueView({ $, coverManager, statusHues, onDraw = () =
   function render(books, settings, isLibraryEmpty = false, completedBookIds = new Set(), options = {}) {
     initialise();
 
-    const before = dataTable.page.info();
     const currentPage = options.preservePage ? dataTable.page() : 0;
     const pageLength = dataTable.page.len();
-
-    console.groupCollapsed("[LIBRARY PAGINATION DIAGNOSTIC] Catalogue render");
-    console.log("Requested page preservation:", Boolean(options.preservePage));
-    console.log("Before redraw:", {
-      page: before.page + 1,
-      start: before.start,
-      end: before.end,
-      pageLength: before.length,
-      totalRows: before.recordsDisplay
-    });
-    console.log("Incoming rows:", books.length);
-    console.log("Render call stack:", new Error().stack);
-    console.groupEnd();
 
     dataTable.clear();
     dataTable.rows.add(books.map(book => createBookRow(book, settings, completedBookIds)));
@@ -143,20 +118,15 @@ export function createCatalogueView({ $, coverManager, statusHues, onDraw = () =
       const lastPage = pageLength > 0
         ? Math.max(0, Math.ceil(books.length / pageLength) - 1)
         : 0;
-      dataTable.page(Math.min(currentPage, lastPage)).draw(false);
+      const targetPage = Math.min(currentPage, lastPage);
+
+      // clear() resets DataTables' paging when its row count temporarily reaches zero.
+      // Draw the refreshed rows first, then restore the saved page in a page-only draw.
+      dataTable.draw(false);
+      dataTable.page(targetPage).draw("page");
     } else {
       dataTable.draw();
     }
-
-    const after = dataTable.page.info();
-    console.debug("[LIBRARY PAGINATION DIAGNOSTIC] Render completed", {
-      preservePage: Boolean(options.preservePage),
-      page: after.page + 1,
-      start: after.start,
-      end: after.end,
-      pageLength: after.length,
-      totalRows: after.recordsDisplay
-    });
   }
 
   return { render };
