@@ -752,7 +752,7 @@ export function createBookshelfImportController({
     $("bookshelfImportUnknown").replaceChildren();
     $("bookshelfImportImageNotes").textContent = "";
     $("bookshelfImportProgress").hidden = true;
-    $("bookshelfImportFreeConfirm").checked = false;
+    $("bookshelfFreeConfirm").checked = false;
 
     const storageName = keyStorageName();
     let savedKey = "";
