@@ -285,6 +285,21 @@ function isValidIsbn13(value) {
   return (10 - (sum % 10)) % 10 === Number(value[12]);
 }
 
+function isValidIsbn10(value) {
+  if (!/^\d{9}[\dX]$/.test(value)) return false;
+  const sum = value.split("").reduce((total, digit, index) =>
+    total + (digit === "X" ? 10 : Number(digit)) * (10 - index), 0);
+  return sum % 11 === 0;
+}
+
+function canonicalIsbn(value) {
+  if (value.length !== 10) return value;
+  const base = `978${value.slice(0, 9)}`;
+  const sum = base.split("").reduce((total, digit, index) =>
+    total + Number(digit) * (index % 2 === 0 ? 1 : 3), 0);
+  return base + String((10 - (sum % 10)) % 10);
+}
+
 function googleIsbnMatches(info, isbn) {
   return (info.industryIdentifiers || []).some(item =>
     normaliseIsbn(item.identifier) === isbn
@@ -298,10 +313,11 @@ function openLibraryIsbnMatches(doc, isbn) {
 // ISBN lookups are edition-specific: accept only records that explicitly
 // contain the requested identifier, never a title-similarity substitute.
 export async function lookupBookByIsbn(value) {
-  const isbn = normaliseIsbn(value);
-  if (!/^\d{10}$/.test(isbn) && !isValidIsbn13(isbn)) {
+  let isbn = normaliseIsbn(value);
+  if (!isValidIsbn13(isbn) && !isValidIsbn10(isbn)) {
     throw new Error("Enter a valid ISBN-10 or ISBN-13.");
   }
+  isbn = canonicalIsbn(isbn);
 
   const googleSearch = async () => {
     const params = new URLSearchParams({ q: `isbn:${isbn}`, maxResults: "10", printType: "books" });
