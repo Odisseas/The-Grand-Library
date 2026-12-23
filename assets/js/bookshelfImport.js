@@ -374,8 +374,8 @@ export function createBookshelfImportController({
         series: String(book.series || "").trim(),
         volume: String(book.volume || "").trim(),
         genre: taxonomyMatch(book.genre, taxonomy.genres),
-        subgenres: [...new Set((book.subgenres || []).map(value => taxonomyMatch(value, taxonomy.subgenres)).filter(Boolean))],
-        themes: [...new Set((book.themes || []).map(value => taxonomyMatch(value, taxonomy.themes)).filter(Boolean))],
+        subgenres: [...new Set((book.subgenres || []).map(value => taxonomyMatch(value, taxonomy.subgenres)).filter(Boolean))].slice(0, 3),
+        themes: [...new Set((book.themes || []).map(value => taxonomyMatch(value, taxonomy.themes)).filter(Boolean))].slice(0, 5),
         confidence: ["high", "medium", "low"].includes(book.confidence) ? book.confidence : "low",
         evidence: String(book.evidence || ""),
         publicationYear: "",
@@ -690,9 +690,16 @@ export function createBookshelfImportController({
       }
 
       setStatus("Adding " + (index + 1) + " of " + selected.length + ": " + record.title);
-      const { data, error } = await saveBookRecord(getSupabaseClient(), record);
-      if (error) {
-        failed.push({ title: record.title, message: error.message || "Save failed." });
+      let result;
+      try {
+        result = await saveBookRecord(getSupabaseClient(), record);
+      } catch (error) {
+        failed.push({ title: record.title, message: error?.message || "The save request failed." });
+        continue;
+      }
+      const { data, error } = result || {};
+      if (error || !data) {
+        failed.push({ title: record.title, message: error?.message || "The book could not be saved." });
         continue;
       }
 
@@ -716,7 +723,13 @@ export function createBookshelfImportController({
       );
       console.warn("[BOOKSHELF IMPORT SAVE ERRORS]", failed);
     } else {
-      setStatus(saved + " book(s) added to the library.", "success");
+      clearPhotos();
+      state.unknown = [];
+      state.imageNotes = "";
+      $("bookshelfImportResults").hidden = true;
+      $("bookshelfImportUnknown").replaceChildren();
+      $("bookshelfImportImageNotes").textContent = "";
+      setStatus(saved + " book(s) added. Choose another set of photos whenever you're ready.", "success");
       toast(saved + " book(s) added to the library.");
     }
   }
