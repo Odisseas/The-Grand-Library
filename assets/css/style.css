@@ -6943,7 +6943,9 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
   border-radius: 7px;
   background: var(--surface-input);
   color: var(--ink);
-  font: 400 var(--type-body) var(--font-ui);
+  font-family: inherit;
+  font-size: var(--type-body);
+  font-weight: 400;
 }
 .bookshelf-import__field input:focus,
 .bookshelf-import__field select:focus {
