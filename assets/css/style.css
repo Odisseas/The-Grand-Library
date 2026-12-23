@@ -6786,6 +6786,57 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
 .isbn-scanner__status { min-height:22px; color:var(--text-muted); font-size:var(--type-small); }
 .isbn-scanner__manual { display:flex; align-items:end; gap:10px; padding-top:14px; border-top:1px solid var(--line); }
 .isbn-scanner__manual .field { flex:1; min-width:0; }
+.isbn-catalogue-preview {
+  margin: 0 0 18px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in oklch, var(--card) 90%, var(--wine) 10%);
+}
+.isbn-catalogue-preview__heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.isbn-catalogue-preview__heading > div { display: grid; gap: 4px; min-width: 0; }
+.isbn-catalogue-preview__heading strong { color: var(--ink); }
+.isbn-catalogue-preview__heading small,
+.isbn-catalogue-preview__heading .eyebrow { color: var(--text-muted); }
+.isbn-catalogue-preview__cover {
+  width: 58px;
+  max-height: 84px;
+  object-fit: contain;
+  border-radius: 5px;
+  flex: 0 0 auto;
+}
+.isbn-catalogue-preview__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.isbn-catalogue-preview__facts > div { display: grid; gap: 2px; min-width: 0; }
+.isbn-catalogue-preview__facts span,
+.isbn-catalogue-preview__categories > span {
+  color: var(--text-muted);
+  font-size: var(--type-small);
+}
+.isbn-catalogue-preview__facts strong { overflow-wrap: anywhere; font-size: var(--type-small); }
+.isbn-catalogue-preview__categories { margin: 10px 0 0; font-size: var(--type-small); }
+.isbn-catalogue-preview__synopsis { margin-top: 10px; font-size: var(--type-small); }
+.isbn-catalogue-preview__synopsis summary { cursor: pointer; color: var(--wine); font-weight: 600; }
+.isbn-catalogue-preview__synopsis p { max-height: 180px; overflow: auto; white-space: pre-line; color: var(--text-soft); }
+.isbn-catalogue-preview__note,
+.isbn-catalogue-preview__warning,
+.isbn-catalogue-preview > p { margin: 10px 0 0; color: var(--text-muted); font-size: var(--type-small); }
+.isbn-catalogue-preview__warning { color: var(--wine); }
+.isbn-catalogue-preview__status { color: var(--text-muted); font-size: var(--type-small); }
+@media(max-width:520px) {
+  .isbn-catalogue-preview__facts { grid-template-columns: 1fr; }
+}
 @media(max-width:520px) { .isbn-scanner__manual { align-items:stretch; flex-direction:column; } }
 
 .bookshelf-import-dialog {
