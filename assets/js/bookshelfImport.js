@@ -440,6 +440,10 @@ export function createBookshelfImportController({
 
   function renderResults() {
     const host = $("bookshelfImportBookList");
+    state.books.forEach(book => {
+      book._subgenrePicker?.destroy();
+      book._themePicker?.destroy();
+    });
     host.replaceChildren();
     const taxonomy = taxonomyLists();
 
