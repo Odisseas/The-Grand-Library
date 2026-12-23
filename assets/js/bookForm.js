@@ -5,6 +5,24 @@ import { searchBookSuggestions, searchAuthorSuggestions, writeMetadataCache } fr
 import { escapeHtml, optionsFrom } from "./utils.js";
 import { createSearchableMultiSelect } from "./searchableMultiSelect.js";
 
+function normaliseIsbn(value) {
+  return String(value || "").replace(/[^0-9X]/gi, "").toUpperCase();
+}
+
+function isValidIsbn13(value) {
+  if (!/^97[89]\d{10}$/.test(value)) return false;
+  const sum = value.slice(0, 12).split("").reduce((total, digit, index) =>
+    total + Number(digit) * (index % 2 === 0 ? 1 : 3), 0);
+  return (10 - (sum % 10)) % 10 === Number(value[12]);
+}
+
+function isValidIsbn10(value) {
+  if (!/^\d{9}[\dX]$/.test(value)) return false;
+  const sum = value.split("").reduce((total, digit, index) =>
+    total + (digit === "X" ? 10 : Number(digit)) * (10 - index), 0);
+  return sum % 11 === 0;
+}
+
 export function createBookFormController({
   $,
   getSupabaseClient,
@@ -337,6 +355,12 @@ export function createBookFormController({
     book.themes = selectedValues("themes");
     book.wishlist_override = $("wishlistOverride").checked;
   
+    book.isbn = normaliseIsbn(book.isbn);
+    if (book.isbn && !isValidIsbn13(book.isbn) && !isValidIsbn10(book.isbn)) {
+      toast("Enter a valid ISBN-10 or ISBN-13.");
+      return;
+    }
+
     const totalPages = Number(book.pages);
   
     if (!Number.isSafeInteger(book.pages_read) || book.pages_read < 0) {
