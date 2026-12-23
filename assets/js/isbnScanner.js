@@ -113,7 +113,7 @@ export function createIsbnScannerController({ $, onScan, toast, onOpen, onClose 
         audio: false,
         video: { facingMode: { ideal: "environment" } }
       });
-      if (!dialog.open) {
+      if (!dialog.open || handlingResult) {
         cameraStream.getTracks().forEach(track => track.stop());
         return;
       }
