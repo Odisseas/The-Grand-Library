@@ -793,6 +793,16 @@ export function createBookshelfImportController({
     addFiles(event.target.files);
     event.target.value = "";
   });
+  const dropzone = $("bookshelfImportDropzone");
+  ["dragenter", "dragover"].forEach(type => dropzone.addEventListener(type, event => {
+    event.preventDefault();
+    dropzone.classList.add("is-dragging");
+  }));
+  ["dragleave", "drop"].forEach(type => dropzone.addEventListener(type, event => {
+    event.preventDefault();
+    dropzone.classList.remove("is-dragging");
+  }));
+  dropzone.addEventListener("drop", event => addFiles(event.dataTransfer.files));
   $("bookshelfImportAnalyse").addEventListener("click", analysePhotos);
   $("bookshelfImportEnrich").addEventListener("click", enrichCatalogueDetails);
   $("bookshelfImportSave").addEventListener("click", saveSelectedBooks);
