@@ -17,6 +17,7 @@ export function wireAppEventHandlers({
   openBookForm,
   openAddBookChooser,
   bookshelfImport,
+  isbnScanner,
   openBookDetails,
   deleteBook,
   exportJson,
@@ -99,6 +100,10 @@ export function wireAppEventHandlers({
   $("bookshelfImportBack").addEventListener("click", () => {
     bookshelfImport.close();
     openAddBookChooser();
+  });
+  $("chooseIsbnScanBtn").addEventListener("click", () => {
+    $("addBookChoiceDialog").close();
+    isbnScanner.open();
   });
   $("chooseManualBookBtn").addEventListener("click", () => {
     $("addBookChoiceDialog").close();

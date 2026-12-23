@@ -318,6 +318,11 @@
         <button class="icon-button" id="closeAddBookChoice" type="button" aria-label="Close">×</button>
       </div>
       <div class="add-book-choice-dialog__options">
+        <button class="add-book-choice" id="chooseIsbnScanBtn" type="button">
+          <span class="add-book-choice__icon" aria-hidden="true">▥</span>
+          <span class="add-book-choice__copy"><strong>Scan ISBN</strong><small>Use your camera to identify one book and its exact edition.</small></span>
+          <span class="add-book-choice__arrow" aria-hidden="true">→</span>
+        </button>
         <button class="add-book-choice" id="chooseManualBookBtn" type="button">
           <span class="add-book-choice__icon" aria-hidden="true">✎</span>
           <span class="add-book-choice__copy"><strong>Manual entry</strong><small>Add one book and enter its details yourself.</small></span>
@@ -328,6 +333,26 @@
           <span class="add-book-choice__copy"><strong>Photo import</strong><small>Photograph one or more shelves and identify several books at once.</small></span>
           <span class="add-book-choice__arrow" aria-hidden="true">→</span>
         </button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="isbnScannerDialog" class="isbn-scanner-dialog" aria-labelledby="isbnScannerTitle">
+    <div class="isbn-scanner__content">
+      <header class="isbn-scanner__heading">
+        <div><p class="eyebrow">THE ROYAL ARCHIVE · EDITION LOOKUP</p><h2 id="isbnScannerTitle">Scan an ISBN</h2><p>Point your camera at the barcode on the back of the book.</p></div>
+        <button class="icon-button" id="isbnScannerClose" type="button" aria-label="Close scanner">×</button>
+      </header>
+      <div class="isbn-scanner__viewport">
+        <video id="isbnScannerVideo" autoplay muted playsinline></video>
+        <div class="isbn-scanner__target" aria-hidden="true"></div>
+      </div>
+      <p class="isbn-scanner__status" id="isbnScannerStatus" role="status" aria-live="polite">Starting camera…</p>
+      <div class="isbn-scanner__manual">
+        <label class="field" for="isbnManualInput">Or enter the ISBN manually
+          <input id="isbnManualInput" inputmode="text" autocomplete="off" placeholder="978…">
+        </label>
+        <button class="button button-primary" id="isbnManualLookup" type="button">Look up ISBN</button>
       </div>
     </div>
   </dialog>
@@ -405,6 +430,7 @@
     <input type="hidden" id="bookId">
     <div class="form-grid">
       <label class="field field-wide book-title-autocomplete">Book title *<input id="title" required maxlength="300" placeholder="Start typing a title…" autocomplete="off" aria-autocomplete="list" aria-controls="bookSuggestions"><div id="bookSuggestions" class="book-suggestions" role="listbox" aria-label="Book suggestions" hidden></div><small class="book-autocomplete-hint">Suggestions from Google Books and Open Library · choose an author first to narrow the results.</small></label>
+      <label class="field">ISBN<input id="isbn" maxlength="17" inputmode="text" placeholder="ISBN-13 or ISBN-10"><small>Identifies this specific edition.</small></label>
       <label class="field author-autocomplete">Author<input id="author" maxlength="300" placeholder="Start typing an author…" autocomplete="off" aria-autocomplete="list" aria-controls="authorSuggestions"><div id="authorSuggestions" class="book-suggestions author-suggestions" role="listbox" aria-label="Author suggestions" hidden></div><small class="book-autocomplete-hint">Suggestions from Open Library and Google Books · or enter manually.</small></label><label class="field">Series / Universe<input id="series" maxlength="300" placeholder="Series or universe"></label>
       <label class="field">Book number<input id="bookNumber" maxlength="50" placeholder="e.g. 1, 2.5"></label><label class="field">Genre<select id="genre"></select></label>
       <label class="field">Subgenres<div id="subgenresPicker"></div></label><label class="field">Themes<div id="themesPicker"></div></label>

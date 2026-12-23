@@ -5,6 +5,32 @@ import { searchBookSuggestions, searchAuthorSuggestions, writeMetadataCache } fr
 import { escapeHtml, optionsFrom } from "./utils.js";
 import { createSearchableMultiSelect } from "./searchableMultiSelect.js";
 
+function normaliseIsbn(value) {
+  return String(value || "").replace(/[^0-9X]/gi, "").toUpperCase();
+}
+
+function isValidIsbn13(value) {
+  if (!/^97[89]\d{10}$/.test(value)) return false;
+  const sum = value.slice(0, 12).split("").reduce((total, digit, index) =>
+    total + Number(digit) * (index % 2 === 0 ? 1 : 3), 0);
+  return (10 - (sum % 10)) % 10 === Number(value[12]);
+}
+
+function isValidIsbn10(value) {
+  if (!/^\d{9}[\dX]$/.test(value)) return false;
+  const sum = value.split("").reduce((total, digit, index) =>
+    total + (digit === "X" ? 10 : Number(digit)) * (10 - index), 0);
+  return sum % 11 === 0;
+}
+
+function canonicalIsbn(value) {
+  if (value.length !== 10) return value;
+  const base = `978${value.slice(0, 9)}`;
+  const sum = base.split("").reduce((total, digit, index) =>
+    total + Number(digit) * (index % 2 === 0 ? 1 : 3), 0);
+  return base + String((10 - (sum % 10)) % 10);
+}
+
 export function createBookFormController({
   $,
   getSupabaseClient,
@@ -25,7 +51,7 @@ export function createBookFormController({
   let activeAuthorSuggestionIndex = -1;
 
   const fields = [
-    "title", "author", "series", "bookNumber", "genre",
+    "title", "author", "isbn", "series", "bookNumber", "genre",
     "publicationYear", "pages", "pages_read",
     "readingStatus", "ownershipStatus", "purchasePriority",
     "rating", "notes"
@@ -119,6 +145,9 @@ export function createBookFormController({
     $("author").value = (item.authors || []).join(", ");
     $("publicationYear").value = String(item.publishedDate || "").slice(0, 4);
     $("pages").value = item.pageCount || "";
+    const isbnIdentifier = (item.identifiers || []).find(value => /ISBN_13|ISBN-13|ISBN:/i.test(value)) ||
+      (item.identifiers || []).find(value => /ISBN_10|ISBN-10/i.test(value));
+    $("isbn").value = isbnIdentifier ? isbnIdentifier.split(":").pop().trim() : "";
 
     if (item.title) {
       writeMetadataCache(
@@ -297,7 +326,7 @@ export function createBookFormController({
     bindAutocomplete();
     bindAuthorAutocomplete();
     $("bookId").value = book?.id || "";
-    $("dialogTitle").textContent = book ? "Edit book" : "Add a book";
+    $("dialogTitle").textContent = book?.id ? "Edit book" : "Add a book";
     fields.forEach(id => { $(id).value = book?.[id] ?? ""; });
     $("wishlistOverride").checked = Boolean(book?.wishlist_override);
     setSelected("subgenres", book?.subgenres || []);
@@ -334,6 +363,13 @@ export function createBookFormController({
     book.themes = selectedValues("themes");
     book.wishlist_override = $("wishlistOverride").checked;
   
+    book.isbn = normaliseIsbn(book.isbn);
+    if (book.isbn && !isValidIsbn13(book.isbn) && !isValidIsbn10(book.isbn)) {
+      toast("Enter a valid ISBN-10 or ISBN-13.");
+      return;
+    }
+    if (book.isbn) book.isbn = canonicalIsbn(book.isbn);
+
     const totalPages = Number(book.pages);
   
     if (!Number.isSafeInteger(book.pages_read) || book.pages_read < 0) {

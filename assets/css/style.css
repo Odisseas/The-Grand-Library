@@ -6741,6 +6741,54 @@ body.has-custom-cursor.cursor-hover .grand-cursor--ring[data-cursor-style="preci
 /* Add Book entry point and responsive bookshelf import workflow */
 .add-book-choice-dialog,
 .bookshelf-import-dialog {
+  width: min(520px, calc(100vw - 28px));
+  max-width: 520px;
+  max-height: 92dvh;
+  overflow: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 28px 100px rgba(0,0,0,.38);
+}
+.isbn-scanner-dialog {
+  width: min(520px, calc(100vw - 28px));
+  max-width: 520px;
+  max-height: 92dvh;
+  overflow: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 28px 100px rgba(0,0,0,.38);
+}
+.isbn-scanner-dialog::backdrop {
+  background: rgba(18,20,27,.7);
+  backdrop-filter: blur(5px);
+}
+.isbn-scanner__content { padding: clamp(18px, 4vw, 28px); }
+.isbn-scanner__heading { display:flex; justify-content:space-between; gap:16px; }
+.isbn-scanner__heading h2 { margin:0; color:var(--wine); font:600 var(--type-heading-lg)/var(--leading-tight) var(--font-display); }
+.isbn-scanner__heading p:last-child { color:var(--text-soft); font-size:var(--type-small-plus); }
+.isbn-scanner__viewport {
+  position:relative; display:grid; place-items:center; overflow:hidden;
+  min-height:220px; aspect-ratio:4/3; border:1px solid var(--line);
+  border-radius:12px; background:#111;
+}
+.isbn-scanner__viewport video { width:100%; height:100%; object-fit:cover; }
+.isbn-scanner__target {
+  position:absolute; left:8%; right:8%; top:35%; height:30%;
+  border:2px solid rgba(255,255,255,.82); border-radius:8px;
+  box-shadow:0 0 0 999px rgba(0,0,0,.16); pointer-events:none;
+}
+.isbn-scanner__status { min-height:22px; color:var(--text-muted); font-size:var(--type-small); }
+.isbn-scanner__manual { display:flex; align-items:end; gap:10px; padding-top:14px; border-top:1px solid var(--line); }
+.isbn-scanner__manual .field { flex:1; min-width:0; }
+@media(max-width:520px) { .isbn-scanner__manual { align-items:stretch; flex-direction:column; } }
+
+.bookshelf-import-dialog {
   padding: 0;
   border: 1px solid var(--line);
   background: var(--card);

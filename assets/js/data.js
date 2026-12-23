@@ -246,7 +246,7 @@ export async function transitionReading(client, bookId, action, pagesRead) {
 }
 
 export async function saveBookRecord(client, book) {
-  return client.rpc("save_book_record", {
+  return client.rpc("save_book_record_with_isbn", {
     p_book: book
   });
 }

@@ -274,6 +274,113 @@ async function fetchJsonWithTimeout(url, timeoutMs = 9000) {
   }
 }
 
+function normaliseIsbn(value) {
+  return String(value || "").replace(/[^0-9X]/gi, "").toUpperCase();
+}
+
+function isValidIsbn13(value) {
+  if (!/^97[89]\d{10}$/.test(value)) return false;
+  const sum = value.slice(0, 12).split("").reduce((total, digit, index) =>
+    total + Number(digit) * (index % 2 === 0 ? 1 : 3), 0);
+  return (10 - (sum % 10)) % 10 === Number(value[12]);
+}
+
+function isValidIsbn10(value) {
+  if (!/^\d{9}[\dX]$/.test(value)) return false;
+  const sum = value.split("").reduce((total, digit, index) =>
+    total + (digit === "X" ? 10 : Number(digit)) * (10 - index), 0);
+  return sum % 11 === 0;
+}
+
+function canonicalIsbn(value) {
+  if (value.length !== 10) return value;
+  const base = `978${value.slice(0, 9)}`;
+  const sum = base.split("").reduce((total, digit, index) =>
+    total + Number(digit) * (index % 2 === 0 ? 1 : 3), 0);
+  return base + String((10 - (sum % 10)) % 10);
+}
+
+function isbnIdentifierMatches(value, isbn) {
+  const candidate = normaliseIsbn(value);
+  return candidate === isbn ||
+    (isValidIsbn10(candidate) && canonicalIsbn(candidate) === isbn);
+}
+
+function googleIsbnMatches(info, isbn) {
+  return (info.industryIdentifiers || []).some(item =>
+    isbnIdentifierMatches(item.identifier, isbn)
+  );
+}
+
+function openLibraryIsbnMatches(doc, isbn) {
+  return (doc.isbn || []).some(value => isbnIdentifierMatches(value, isbn));
+}
+
+// ISBN lookups are edition-specific: accept only records that explicitly
+// contain the requested identifier, never a title-similarity substitute.
+export async function lookupBookByIsbn(value) {
+  let isbn = normaliseIsbn(value);
+  if (!isValidIsbn13(isbn) && !isValidIsbn10(isbn)) {
+    throw new Error("Enter a valid ISBN-10 or ISBN-13.");
+  }
+  isbn = canonicalIsbn(isbn);
+
+  const googleSearch = async () => {
+    const params = new URLSearchParams({ q: `isbn:${isbn}`, maxResults: "10", printType: "books" });
+    const cfg = window.GRAND_LIBRARY_CONFIG || {};
+    if (cfg.googleBooksApiKey) params.set("key", cfg.googleBooksApiKey.trim());
+    const data = await fetchJsonWithTimeout(`https://www.googleapis.com/books/v1/volumes?${params}`, 9000);
+    const match = (data.items || []).map(item => item.volumeInfo || {})
+      .find(info => googleIsbnMatches(info, isbn));
+    return match ? {
+      source: "Google Books",
+      title: match.title || "",
+      subtitle: match.subtitle || "",
+      authors: match.authors || [],
+      description: cleanDescription(match.description),
+      publisher: match.publisher || "",
+      publishedDate: match.publishedDate || "",
+      pageCount: match.pageCount || "",
+      categories: match.categories || [],
+      language: match.language || "",
+      identifiers: (match.industryIdentifiers || []).map(item => `${item.type}: ${item.identifier}`),
+      cover: (match.imageLinks?.thumbnail || match.imageLinks?.smallThumbnail || "").replace(/^http:/, "https:"),
+      infoLink: match.infoLink || "",
+      isbn
+    } : null;
+  };
+
+  const openLibrarySearch = async () => {
+    const params = new URLSearchParams({ isbn, limit: "10" });
+    const data = await fetchJsonWithTimeout(`https://openlibrary.org/search.json?${params}`, 9000);
+    const doc = (data.docs || []).find(item => openLibraryIsbnMatches(item, isbn));
+    if (!doc) return null;
+    return {
+      source: "Open Library",
+      title: doc.title || "",
+      authors: doc.author_name || [],
+      description: cleanDescription(doc.first_sentence),
+      publisher: (doc.publisher || []).slice(0, 3).join(", "),
+      publishedDate: doc.first_publish_year ? String(doc.first_publish_year) : "",
+      pageCount: doc.number_of_pages_median || "",
+      categories: (doc.subject || []).slice(0, 8),
+      language: (doc.language || []).slice(0, 3).join(", "),
+      identifiers: (doc.isbn || []).slice(0, 3).map(item => `ISBN: ${item}`),
+      cover: doc.cover_i ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg` : "",
+      infoLink: doc.key ? `https://openlibrary.org${doc.key}` : "",
+      isbn
+    };
+  };
+
+  const results = await Promise.allSettled([googleSearch(), openLibrarySearch()]);
+  const matches = results.filter(result => result.status === "fulfilled" && result.value)
+    .map(result => result.value);
+  if (!matches.length) return null;
+  const google = matches.find(item => item.source === "Google Books");
+  const openLibrary = matches.find(item => item.source === "Open Library");
+  return google && openLibrary ? mergeMetadata(google, openLibrary) : (google || openLibrary);
+}
+
 async function fetchGoogleBooks(book) {
   async function search(includeAuthor) {
     const params = new URLSearchParams({
