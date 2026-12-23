@@ -105,8 +105,8 @@ export function createBookDetailsRenderer({ $, getSettings, statusHues }) {
   
       <div class="detail-meta-grid">
         ${detailMeta("Our rating", book.rating ? `${book.rating} / 5` : "")}
-        ${detailMeta("Our edition", hasTotalPages ? `${totalPages} pages` : ""),
-        detailMeta("ISBN", book.isbn || "")}
+        ${detailMeta("Our edition", hasTotalPages ? `${totalPages} pages` : "")}
+        ${detailMeta("ISBN", book.isbn || "")}
       </div>
   
       ${book.notes ? `
